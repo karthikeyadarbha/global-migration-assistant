@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:19.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5435:5432"
+    environment:
+      POSTGRES_DB: gma
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      GMA_OWNER_PASSWORD: ${GMA_OWNER_PASSWORD:?set GMA_OWNER_PASSWORD}
+      GMA_APP_PASSWORD: ${GMA_APP_PASSWORD:?set GMA_APP_PASSWORD}
+    volumes:
+      # PostgreSQL 18+ images expect the volume here, not at .../data
+      - pgdata:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  pgdata:

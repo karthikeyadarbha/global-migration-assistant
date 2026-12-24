@@ -1,0 +1,19 @@
+# Secrets and local databases
+.env
+*.db
+*.sqlite
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Scratch exports, not part of the project
+Claude outputs/
