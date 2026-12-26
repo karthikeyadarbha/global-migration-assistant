@@ -12,6 +12,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect
 
+from app.data.audit import acting_as
 from app.data.models_reference import Country, Destination, HouseholdProfile, Source
 from app.data.session import make_engine, make_session_factory
 
@@ -58,13 +59,19 @@ def audit():
 
 
 @pytest.fixture
-def session(database_url, alembic):
+def session_factory(database_url, alembic):
+    """Sessions on the migrated database, with no actor set."""
     alembic("upgrade", "head")
     engine = make_engine(database_url)
-    with make_session_factory(engine)() as session:
-        yield session
+    yield make_session_factory(engine)
     # Release every connection before the downgrade drops the tables.
     engine.dispose()
+
+
+@pytest.fixture
+def session(session_factory):
+    with session_factory() as session, acting_as("test"):
+        yield session
 
 
 @pytest.fixture
