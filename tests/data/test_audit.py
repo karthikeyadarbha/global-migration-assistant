@@ -132,6 +132,7 @@ def test_app_role_can_add_to_audit_log_but_not_change_it(database_url, alembic):
             "UPDATE audit_log SET changed_by = 'someone else'",
             "DELETE FROM audit_log",
             "TRUNCATE audit_log",
+            "UPDATE alembic_version SET version_num = '0001'",
         ):
             with engine.connect() as connection:
                 with pytest.raises(ProgrammingError, match="permission denied"):
