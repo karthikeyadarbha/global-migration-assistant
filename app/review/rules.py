@@ -14,6 +14,7 @@ from decimal import Decimal
 from sqlalchemy import Integer, Numeric, inspect, select
 from sqlalchemy.orm import Session
 
+from app.core.visibility import is_web_link
 from app.data.audit import acting_as
 from app.data.base import FactColumns
 from app.data.load.read import MEASURE_UNITS
@@ -59,10 +60,6 @@ class RuleError(ValueError):
 
 class StaleRecord(Exception):
     """The record changed after the reviewer opened it."""
-
-
-def is_web_link(link: str) -> bool:
-    return link.lower().startswith(("http://", "https://"))
 
 
 def _today() -> date:
