@@ -179,3 +179,10 @@ def test_roles_page_shows_status(tester):
 @pytest.mark.parametrize("path", ["/safety", "/roles"])
 def test_new_pages_need_sign_in(client, data, path):
     assert client.get(path, follow_redirects=False).status_code == 303
+
+
+def test_money_says_which_roles_it_is_for(tester, data):
+    line = "No seniority level is stated."
+    assert line in tester.get(f"/destinations/{data['Alpha']}").text
+    # Zeta has no figure of its own, but shows India's beside it.
+    assert line in tester.get(f"/destinations/{data['Zeta']}").text

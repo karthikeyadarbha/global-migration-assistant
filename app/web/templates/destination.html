@@ -25,6 +25,9 @@
 {% else %}<p>Not covered yet</p>{% endfor %}
 
 <h3>Money</h3>
+{% if money_tables|map("last")|select|list %}
+<p><strong>For the PDF's target roles (architect, analyst, senior engineer and AI/FDE tracks). No seniority level is stated. There are no figures for junior engineers.</strong></p>
+{% endif %}
 <form method="get">
   <label for="currency" style="display:inline">Currency</label>
   <select id="currency" name="currency">
