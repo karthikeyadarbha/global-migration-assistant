@@ -52,7 +52,7 @@ Add an optional Text column "flag" to MoneyFigure. Write Alembic migration 0004 
 | --- | --- |
 | `sources.csv` | `link, type, owner, check_frequency` (one row per source; the PDF is the first) |
 | `countries.csv` | `country_code, name` |
-| `destinations.csv` | `dest_key, country_code, name, kind, is_baseline, coverage_status` |
+| `destinations.csv` | `dest_key, country_code, name, kind, is_baseline, coverage_status, currency` |
 | `household_profiles.csv` | `profile_key, earners, adults, children, housing, schooling` |
 | `exchange_rates.csv` | `currency, rate_date, inr_per_unit, provider, source_link` |
 | `terms.csv` | `concept, word, dest_key` |

@@ -32,3 +32,9 @@ def test_row_count(data, name, count):
 
 def test_money_currency_is_inr_or_blank(data):
     assert {row.currency for row in data.money_figures} <= {"INR", None}
+
+
+def test_every_destination_currency_has_a_rate(data):
+    rates = {row.currency for row in data.exchange_rates}
+    # The rupee is the base, so it has no rate row.
+    assert {row.currency for row in data.destinations} - {"INR"} <= rates

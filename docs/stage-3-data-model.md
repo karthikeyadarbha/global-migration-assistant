@@ -11,7 +11,7 @@ Every key column carries its table’s name, such as `destination_id`, so it rea
 | Table | One row holds | Key fields |
 | --- | --- | --- |
 | `country` | A country | `country_code`, name |
-| `destination` | A place a person can move to, or the India baseline | `destination_id`, `country_code`, name, country or city, baseline flag, coverage status |
+| `destination` | A place a person can move to, or the India baseline | `destination_id`, `country_code`, name, country or city, baseline flag, coverage status, local currency |
 | `source` | A document or web page | `source_id`, type, link, owner, terms reviewed, check frequency, content fingerprint, last fetched |
 | `visa_route` | A route for one destination and origin | `visa_route_id`, `destination_id`, route type, name, purpose, criteria, dependant rules, fees, processing time, years to permanent residence, years to citizenship |
 | `route_requirement` | One condition of a route | `route_requirement_id`, `visa_route_id`, kind (such as salary threshold), value, currency, period |

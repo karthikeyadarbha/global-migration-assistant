@@ -57,6 +57,7 @@ class DestinationRow(Row):
     kind: str
     is_baseline: bool
     coverage_status: str
+    currency: str
 
 
 @dataclass(frozen=True)
@@ -233,7 +234,7 @@ _FILES = {
     "countries": (CountryRow, dict(country_code=_code(2), name=_text), {}),
     "destinations": (DestinationRow, dict(
         dest_key=_text, country_code=_text, name=_text, kind=_one_of(*KINDS),
-        is_baseline=_yes_no, coverage_status=_one_of(*COVERAGE),
+        is_baseline=_yes_no, coverage_status=_one_of(*COVERAGE), currency=_code(3),
     ), {}),
     "household_profiles": (HouseholdProfileRow, dict(
         profile_key=_text, earners=_whole, adults=_whole, children=_whole,

@@ -1,24 +1,24 @@
-dest_key,country_code,name,kind,is_baseline,coverage_status
-sg,SG,Singapore,country,no,unverified
-hk,HK,Hong Kong,city,no,unverified
-dubai,AE,Dubai,city,no,unverified
-ch,CH,Switzerland,country,no,unverified
-lu,LU,Luxembourg,country,no,unverified
-nl,NL,Netherlands,country,no,unverified
-dk,DK,Denmark,country,no,unverified
-au,AU,Australia,country,no,unverified
-no,NO,Norway,country,no,unverified
-ie,IE,Ireland,country,no,unverified
-ca,CA,Canada,country,no,unverified
-nz,NZ,New Zealand,country,no,unverified
-uk,GB,United Kingdom,country,no,unverified
-de,DE,Germany,country,no,unverified
-pl,PL,Poland,country,no,unverified
-be,BE,Belgium,country,no,unverified
-tw,TW,Taiwan,country,no,unverified
-fi,FI,Finland,country,no,unverified
-barcelona,ES,Barcelona,city,no,unverified
-us,US,United States,country,no,unverified
-fr,FR,France,country,no,unverified
-jp,JP,Japan,country,no,unverified
-in,IN,India,country,yes,unverified
+dest_key,country_code,name,kind,is_baseline,coverage_status,currency
+sg,SG,Singapore,country,no,unverified,SGD
+hk,HK,Hong Kong,city,no,unverified,HKD
+dubai,AE,Dubai,city,no,unverified,AED
+ch,CH,Switzerland,country,no,unverified,CHF
+lu,LU,Luxembourg,country,no,unverified,EUR
+nl,NL,Netherlands,country,no,unverified,EUR
+dk,DK,Denmark,country,no,unverified,DKK
+au,AU,Australia,country,no,unverified,AUD
+no,NO,Norway,country,no,unverified,NOK
+ie,IE,Ireland,country,no,unverified,EUR
+ca,CA,Canada,country,no,unverified,CAD
+nz,NZ,New Zealand,country,no,unverified,NZD
+uk,GB,United Kingdom,country,no,unverified,GBP
+de,DE,Germany,country,no,unverified,EUR
+pl,PL,Poland,country,no,unverified,PLN
+be,BE,Belgium,country,no,unverified,EUR
+tw,TW,Taiwan,country,no,unverified,TWD
+fi,FI,Finland,country,no,unverified,EUR
+barcelona,ES,Barcelona,city,no,unverified,EUR
+us,US,United States,country,no,unverified,USD
+fr,FR,France,country,no,unverified,EUR
+jp,JP,Japan,country,no,unverified,JPY
+in,IN,India,country,yes,unverified,INR

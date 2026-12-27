@@ -194,7 +194,8 @@ def apply(session: Session, data: Baseline) -> Report:
 
     rows = _upsert(session, report, Destination, ["country_code", "name"], [
         dict(country_code=r.country_code, name=r.name, kind=r.kind,
-             is_baseline=r.is_baseline, coverage_status=r.coverage_status)
+             is_baseline=r.is_baseline, coverage_status=r.coverage_status,
+             currency=r.currency)
         for r in data.destinations
     ])
     destination_ids = {

@@ -33,6 +33,8 @@ class Destination(AuditColumns, Base):
     name: Mapped[str] = mapped_column(String)
     kind: Mapped[str] = mapped_column(String(20))
     is_baseline: Mapped[bool] = mapped_column(default=False)
+    # The local currency; money figures themselves are stored in INR.
+    currency: Mapped[str | None] = mapped_column(String(3))
     coverage_status: Mapped[str] = mapped_column(String(20))
 
 
