@@ -96,7 +96,7 @@ A rough check of take-home against the gross band and tax rate (band ÷ 12, less
 | Unverified money figures | Shown to invited testers only, each labelled “from PDF, not yet verified” |
 | Belgium take-home | Published as printed, with a visible flag |
 | Japan yen figures | Published as printed, with a flag: the rupee band implies a rate 3–4% above the PDF’s ₹0.57 |
-| PDF exchange rates (₹ per unit) | EUR 98.53, USD 92.39, GBP 117.94, SGD 70.87, CHF 105.91, AED 25.14, HKD 11.78, CAD 64.03, NZD 49.42, NOK 9.24, DKK 13.17, PLN 22.25, TWD 2.79, JPY 0.57; AUD is not in the PDF’s rate table; Australia’s salary band implies about 59.5 |
+| PDF exchange rates (₹ per unit) | EUR 98.53, USD 92.39, GBP 117.94, SGD 70.87, CHF 105.91, AED 25.14, HKD 11.78, CAD 64.03, NZD 49.42, NOK 9.24, DKK 13.17, PLN 22.25, TWD 2.79, JPY 0.57, AUD 59.66. That makes 15 rates: page 1 prints all but AUD, which page 19 prints |
 | Review dates | Exchange rate: 2 days. Tax rules: next budget, at most 12 months. Costs and salaries: 12 months from the source date |
 
 **Still to do**

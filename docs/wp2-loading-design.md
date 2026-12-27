@@ -23,10 +23,10 @@ There are about 500 main records, small enough to check by eye in a spreadsheet.
 | Safety notes | 23, with the score out of 10 | 3–4 | `note` |
 | Healthcare notes | 138 (6 topics for 23 places) | 9–11 | `note` |
 | Family essentials | 8, tagged with the countries named | 17 | `note`, `note_destination` |
-| Exchange rates | 14 currencies, dated 20 December 2026 | as in the savings design | `exchange_rate` |
+| Exchange rates | 15 currencies, dated 20 December 2026 | as in the savings design | `exchange_rate` |
 | Vocabulary | 17 alternative words | from the vocabulary design | `term` |
 
-The PDF prints no Australian dollar rate, so none is loaded.
+The Australian dollar rate, ₹59.66, is printed on page 19 rather than in the page 1 table.
 
 ## How the data gets in
 

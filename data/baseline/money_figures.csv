@@ -1,136 +1,136 @@
 record_key,dest_key,profile_key,measure,low,high,unit,currency,rate_date,flag,source_link,source_locator,as_of
-money-sg-gross-pay,sg,single-earner-family,gross_pay,13400000,18400000,per_year,SGD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-sg-gross-pay,sg,single-earner-family,gross_pay,13400000,18400000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
 money-sg-tax-rate,sg,single-earner-family,tax_rate,12,15,percent,,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-sg-take-home,sg,single-earner-family,take_home,990000,1320000,per_month,SGD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-sg-savings,sg,single-earner-family,savings,357000,558000,per_month,SGD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-sg-upfront-cash,sg,single-earner-family,upfront_cash,730000,1170000,once,SGD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-sg-total-cash,sg,single-earner-family,total_cash,3180000,4410000,once,SGD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-hk-gross-pay,hk,single-earner-family,gross_pay,12200000,16600000,per_year,HKD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-sg-take-home,sg,single-earner-family,take_home,990000,1320000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-sg-savings,sg,single-earner-family,savings,357000,558000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-sg-upfront-cash,sg,single-earner-family,upfront_cash,730000,1170000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-sg-total-cash,sg,single-earner-family,total_cash,3180000,4410000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-hk-gross-pay,hk,single-earner-family,gross_pay,12200000,16600000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
 money-hk-tax-rate,hk,single-earner-family,tax_rate,13,13,percent,,,PDF prints this as approximate,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-hk-take-home,hk,single-earner-family,take_home,1039000,1039000,per_month,HKD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-hk-savings,hk,single-earner-family,savings,332000,444000,per_month,HKD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-hk-upfront-cash,hk,single-earner-family,upfront_cash,540000,910000,once,HKD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-hk-total-cash,hk,single-earner-family,total_cash,2890000,4020000,once,HKD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-dubai-gross-pay,dubai,single-earner-family,gross_pay,10200000,13600000,per_year,AED,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-hk-take-home,hk,single-earner-family,take_home,1039000,1039000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-hk-savings,hk,single-earner-family,savings,332000,444000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-hk-upfront-cash,hk,single-earner-family,upfront_cash,540000,910000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-hk-total-cash,hk,single-earner-family,total_cash,2890000,4020000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-dubai-gross-pay,dubai,single-earner-family,gross_pay,10200000,13600000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
 money-dubai-tax-rate,dubai,single-earner-family,tax_rate,0,0,percent,,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-dubai-take-home,dubai,single-earner-family,take_home,979000,979000,per_month,AED,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-dubai-savings,dubai,single-earner-family,savings,385000,481000,per_month,AED,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-dubai-upfront-cash,dubai,single-earner-family,upfront_cash,430000,750000,once,AED,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-dubai-total-cash,dubai,single-earner-family,total_cash,2350000,3320000,once,AED,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ch-gross-pay,ch,single-earner-family,gross_pay,14900000,20400000,per_year,CHF,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-dubai-take-home,dubai,single-earner-family,take_home,979000,979000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-dubai-savings,dubai,single-earner-family,savings,385000,481000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-dubai-upfront-cash,dubai,single-earner-family,upfront_cash,430000,750000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-dubai-total-cash,dubai,single-earner-family,total_cash,2350000,3320000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ch-gross-pay,ch,single-earner-family,gross_pay,14900000,20400000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
 money-ch-tax-rate,ch,single-earner-family,tax_rate,22,26,percent,,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ch-take-home,ch,single-earner-family,take_home,940000,1270000,per_month,CHF,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ch-savings,ch,single-earner-family,savings,353000,552000,per_month,CHF,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ch-upfront-cash,ch,single-earner-family,upfront_cash,830000,1320000,once,CHF,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ch-total-cash,ch,single-earner-family,total_cash,3590000,4960000,once,CHF,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-lu-gross-pay,lu,single-earner-family,gross_pay,10800000,13800000,per_year,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ch-take-home,ch,single-earner-family,take_home,940000,1270000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ch-savings,ch,single-earner-family,savings,353000,552000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ch-upfront-cash,ch,single-earner-family,upfront_cash,830000,1320000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ch-total-cash,ch,single-earner-family,total_cash,3590000,4960000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-lu-gross-pay,lu,single-earner-family,gross_pay,10800000,13800000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
 money-lu-tax-rate,lu,single-earner-family,tax_rate,29,29,percent,,,PDF prints this as approximate,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-lu-take-home,lu,single-earner-family,take_home,709000,709000,per_month,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-lu-savings,lu,single-earner-family,savings,249000,319000,per_month,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-lu-upfront-cash,lu,single-earner-family,upfront_cash,490000,810000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-lu-total-cash,lu,single-earner-family,total_cash,2440000,3300000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-nl-gross-pay,nl,single-earner-family,gross_pay,9300000,12800000,per_year,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-lu-take-home,lu,single-earner-family,take_home,709000,709000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-lu-savings,lu,single-earner-family,savings,249000,319000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-lu-upfront-cash,lu,single-earner-family,upfront_cash,490000,810000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-lu-total-cash,lu,single-earner-family,total_cash,2440000,3300000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-nl-gross-pay,nl,single-earner-family,gross_pay,9300000,12800000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
 money-nl-tax-rate,nl,single-earner-family,tax_rate,26,26,percent,,,PDF applies an expat tax break; PDF prints this as approximate,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-nl-take-home,nl,single-earner-family,take_home,655000,655000,per_month,EUR,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-nl-savings,nl,single-earner-family,savings,141000,211000,per_month,EUR,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-nl-upfront-cash,nl,single-earner-family,upfront_cash,540000,920000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-nl-total-cash,nl,single-earner-family,total_cash,2600000,3520000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-dk-gross-pay,dk,single-earner-family,gross_pay,9900000,13500000,per_year,DKK,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-nl-take-home,nl,single-earner-family,take_home,655000,655000,per_month,INR,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-nl-savings,nl,single-earner-family,savings,141000,211000,per_month,INR,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-nl-upfront-cash,nl,single-earner-family,upfront_cash,540000,920000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-nl-total-cash,nl,single-earner-family,total_cash,2600000,3520000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-dk-gross-pay,dk,single-earner-family,gross_pay,9900000,13500000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
 money-dk-tax-rate,dk,single-earner-family,tax_rate,38,42,percent,,,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-dk-take-home,dk,single-earner-family,take_home,570000,740000,per_month,DKK,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-dk-savings,dk,single-earner-family,savings,151000,259000,per_month,DKK,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-dk-upfront-cash,dk,single-earner-family,upfront_cash,590000,970000,once,DKK,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-dk-total-cash,dk,single-earner-family,total_cash,2540000,3560000,once,DKK,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-au-gross-pay,au,single-earner-family,gross_pay,10100000,13700000,per_year,AUD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-dk-take-home,dk,single-earner-family,take_home,570000,740000,per_month,INR,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-dk-savings,dk,single-earner-family,savings,151000,259000,per_month,INR,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-dk-upfront-cash,dk,single-earner-family,upfront_cash,590000,970000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-dk-total-cash,dk,single-earner-family,total_cash,2540000,3560000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-au-gross-pay,au,single-earner-family,gross_pay,10100000,13700000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
 money-au-tax-rate,au,single-earner-family,tax_rate,30,34,percent,,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-au-take-home,au,single-earner-family,take_home,590000,770000,per_month,AUD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-au-savings,au,single-earner-family,savings,160000,277000,per_month,AUD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-au-upfront-cash,au,single-earner-family,upfront_cash,800000,1330000,once,AUD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-au-total-cash,au,single-earner-family,total_cash,2720000,3890000,once,AUD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-no-gross-pay,no,single-earner-family,gross_pay,9200000,12400000,per_year,NOK,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-au-take-home,au,single-earner-family,take_home,590000,770000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-au-savings,au,single-earner-family,savings,160000,277000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-au-upfront-cash,au,single-earner-family,upfront_cash,800000,1330000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-au-total-cash,au,single-earner-family,total_cash,2720000,3890000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-no-gross-pay,no,single-earner-family,gross_pay,9200000,12400000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
 money-no-tax-rate,no,single-earner-family,tax_rate,32,36,percent,,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-no-take-home,no,single-earner-family,take_home,530000,690000,per_month,NOK,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-no-savings,no,single-earner-family,savings,118000,225000,per_month,NOK,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-no-upfront-cash,no,single-earner-family,upfront_cash,650000,1010000,once,NOK,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-no-total-cash,no,single-earner-family,total_cash,2670000,3730000,once,NOK,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ie-gross-pay,ie,single-earner-family,gross_pay,9900000,13300000,per_year,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-no-take-home,no,single-earner-family,take_home,530000,690000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-no-savings,no,single-earner-family,savings,118000,225000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-no-upfront-cash,no,single-earner-family,upfront_cash,650000,1010000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-no-total-cash,no,single-earner-family,total_cash,2670000,3730000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ie-gross-pay,ie,single-earner-family,gross_pay,9900000,13300000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
 money-ie-tax-rate,ie,single-earner-family,tax_rate,35,39,percent,,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ie-take-home,ie,single-earner-family,take_home,570000,700000,per_month,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ie-savings,ie,single-earner-family,savings,97000,195000,per_month,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ie-upfront-cash,ie,single-earner-family,upfront_cash,540000,870000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ie-total-cash,ie,single-earner-family,total_cash,2490000,3460000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ca-gross-pay,ca,single-earner-family,gross_pay,8500000,11600000,per_year,CAD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ie-take-home,ie,single-earner-family,take_home,570000,700000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ie-savings,ie,single-earner-family,savings,97000,195000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ie-upfront-cash,ie,single-earner-family,upfront_cash,540000,870000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ie-total-cash,ie,single-earner-family,total_cash,2490000,3460000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ca-gross-pay,ca,single-earner-family,gross_pay,8500000,11600000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
 money-ca-tax-rate,ca,single-earner-family,tax_rate,30,35,percent,,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ca-take-home,ca,single-earner-family,take_home,500000,640000,per_month,CAD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ca-savings,ca,single-earner-family,savings,114000,217000,per_month,CAD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ca-upfront-cash,ca,single-earner-family,upfront_cash,570000,930000,once,CAD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-ca-total-cash,ca,single-earner-family,total_cash,2320000,3200000,once,CAD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-nz-gross-pay,nz,single-earner-family,gross_pay,6880000,9110000,per_year,NZD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ca-take-home,ca,single-earner-family,take_home,500000,640000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ca-savings,ca,single-earner-family,savings,114000,217000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ca-upfront-cash,ca,single-earner-family,upfront_cash,570000,930000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-ca-total-cash,ca,single-earner-family,total_cash,2320000,3200000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-nz-gross-pay,nz,single-earner-family,gross_pay,6880000,9110000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
 money-nz-tax-rate,nz,single-earner-family,tax_rate,28,32,percent,,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-nz-take-home,nz,single-earner-family,take_home,410000,520000,per_month,NZD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-nz-savings,nz,single-earner-family,savings,87000,165000,per_month,NZD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-nz-upfront-cash,nz,single-earner-family,upfront_cash,580000,970000,once,NZD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-nz-total-cash,nz,single-earner-family,total_cash,2130000,3000000,once,NZD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-money-uk-gross-pay,uk,single-earner-family,gross_pay,11500000,15800000,per_year,GBP,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-nz-take-home,nz,single-earner-family,take_home,410000,520000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-nz-savings,nz,single-earner-family,savings,87000,165000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-nz-upfront-cash,nz,single-earner-family,upfront_cash,580000,970000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-nz-total-cash,nz,single-earner-family,total_cash,2130000,3000000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+money-uk-gross-pay,uk,single-earner-family,gross_pay,11500000,15800000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-uk-tax-rate,uk,single-earner-family,tax_rate,34,38,percent,,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-uk-take-home,uk,single-earner-family,take_home,680000,850000,per_month,GBP,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-uk-savings,uk,single-earner-family,savings,109000,229000,per_month,GBP,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-uk-upfront-cash,uk,single-earner-family,upfront_cash,870000,1420000,once,GBP,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-uk-total-cash,uk,single-earner-family,total_cash,3060000,4260000,once,GBP,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-de-gross-pay,de,single-earner-family,gross_pay,9300000,12300000,per_year,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-uk-take-home,uk,single-earner-family,take_home,680000,850000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-uk-savings,uk,single-earner-family,savings,109000,229000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-uk-upfront-cash,uk,single-earner-family,upfront_cash,870000,1420000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-uk-total-cash,uk,single-earner-family,total_cash,3060000,4260000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-de-gross-pay,de,single-earner-family,gross_pay,9300000,12300000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-de-tax-rate,de,single-earner-family,tax_rate,33,33,percent,,,PDF prints this as approximate,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-de-take-home,de,single-earner-family,take_home,585000,585000,per_month,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-de-savings,de,single-earner-family,savings,92000,157000,per_month,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-de-upfront-cash,de,single-earner-family,upfront_cash,490000,810000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-de-total-cash,de,single-earner-family,total_cash,2110000,2980000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-pl-gross-pay,pl,single-earner-family,gross_pay,5800000,7970000,per_year,PLN,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-de-take-home,de,single-earner-family,take_home,585000,585000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-de-savings,de,single-earner-family,savings,92000,157000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-de-upfront-cash,de,single-earner-family,upfront_cash,490000,810000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-de-total-cash,de,single-earner-family,total_cash,2110000,2980000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-pl-gross-pay,pl,single-earner-family,gross_pay,5800000,7970000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-pl-tax-rate,pl,single-earner-family,tax_rate,24,30,percent,,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-pl-take-home,pl,single-earner-family,take_home,370000,500000,per_month,PLN,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-pl-savings,pl,single-earner-family,savings,114000,197000,per_month,PLN,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-pl-upfront-cash,pl,single-earner-family,upfront_cash,360000,570000,once,PLN,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-pl-total-cash,pl,single-earner-family,total_cash,1400000,1910000,once,PLN,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-be-gross-pay,be,single-earner-family,gross_pay,8700000,11700000,per_year,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-pl-take-home,pl,single-earner-family,take_home,370000,500000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-pl-savings,pl,single-earner-family,savings,114000,197000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-pl-upfront-cash,pl,single-earner-family,upfront_cash,360000,570000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-pl-total-cash,pl,single-earner-family,total_cash,1400000,1910000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-be-gross-pay,be,single-earner-family,gross_pay,8700000,11700000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-be-tax-rate,be,single-earner-family,tax_rate,40,45,percent,,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-be-take-home,be,single-earner-family,take_home,480000,580000,per_month,EUR,2026-12-20,"About 8% above gross less tax, with no tax break marked",GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-be-savings,be,single-earner-family,savings,87000,162000,per_month,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-be-upfront-cash,be,single-earner-family,upfront_cash,490000,810000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-be-total-cash,be,single-earner-family,total_cash,2110000,2980000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-tw-gross-pay,tw,single-earner-family,gross_pay,6110000,8630000,per_year,TWD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-be-take-home,be,single-earner-family,take_home,480000,580000,per_month,INR,2026-12-20,"About 8% above gross less tax, with no tax break marked",GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-be-savings,be,single-earner-family,savings,87000,162000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-be-upfront-cash,be,single-earner-family,upfront_cash,490000,810000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-be-total-cash,be,single-earner-family,total_cash,2110000,2980000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-tw-gross-pay,tw,single-earner-family,gross_pay,6110000,8630000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-tw-tax-rate,tw,single-earner-family,tax_rate,18,22,percent,,,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-tw-take-home,tw,single-earner-family,take_home,400000,550000,per_month,TWD,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-tw-savings,tw,single-earner-family,savings,116000,211000,per_month,TWD,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-tw-upfront-cash,tw,single-earner-family,upfront_cash,370000,630000,once,TWD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-tw-total-cash,tw,single-earner-family,total_cash,1530000,2210000,once,TWD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-fi-gross-pay,fi,single-earner-family,gross_pay,7900000,10400000,per_year,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-tw-take-home,tw,single-earner-family,take_home,400000,550000,per_month,INR,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-tw-savings,tw,single-earner-family,savings,116000,211000,per_month,INR,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-tw-upfront-cash,tw,single-earner-family,upfront_cash,370000,630000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-tw-total-cash,tw,single-earner-family,total_cash,1530000,2210000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-fi-gross-pay,fi,single-earner-family,gross_pay,7900000,10400000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-fi-tax-rate,fi,single-earner-family,tax_rate,34,38,percent,,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-fi-take-home,fi,single-earner-family,take_home,450000,560000,per_month,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-fi-savings,fi,single-earner-family,savings,65000,141000,per_month,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-fi-upfront-cash,fi,single-earner-family,upfront_cash,430000,700000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-fi-total-cash,fi,single-earner-family,total_cash,1950000,2650000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-barcelona-gross-pay,barcelona,single-earner-family,gross_pay,6930000,9640000,per_year,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-fi-take-home,fi,single-earner-family,take_home,450000,560000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-fi-savings,fi,single-earner-family,savings,65000,141000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-fi-upfront-cash,fi,single-earner-family,upfront_cash,430000,700000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-fi-total-cash,fi,single-earner-family,total_cash,1950000,2650000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-barcelona-gross-pay,barcelona,single-earner-family,gross_pay,6930000,9640000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-barcelona-tax-rate,barcelona,single-earner-family,tax_rate,24,24,percent,,,PDF applies an expat tax break; PDF prints this as approximate,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-barcelona-take-home,barcelona,single-earner-family,take_home,430000,580000,per_month,EUR,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-barcelona-savings,barcelona,single-earner-family,savings,97000,173000,per_month,EUR,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-barcelona-upfront-cash,barcelona,single-earner-family,upfront_cash,430000,700000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-barcelona-total-cash,barcelona,single-earner-family,total_cash,1890000,2600000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-us-gross-pay,us,single-earner-family,gross_pay,15800000,22800000,per_year,USD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-barcelona-take-home,barcelona,single-earner-family,take_home,430000,580000,per_month,INR,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-barcelona-savings,barcelona,single-earner-family,savings,97000,173000,per_month,INR,2026-12-20,PDF applies an expat tax break,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-barcelona-upfront-cash,barcelona,single-earner-family,upfront_cash,430000,700000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-barcelona-total-cash,barcelona,single-earner-family,total_cash,1890000,2600000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-us-gross-pay,us,single-earner-family,gross_pay,15800000,22800000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-us-tax-rate,us,single-earner-family,tax_rate,26,32,percent,,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-us-take-home,us,single-earner-family,take_home,960000,1330000,per_month,USD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-us-savings,us,single-earner-family,savings,283000,522000,per_month,USD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-us-upfront-cash,us,single-earner-family,upfront_cash,650000,1090000,once,USD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-us-total-cash,us,single-earner-family,total_cash,3260000,4570000,once,USD,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-fr-gross-pay,fr,single-earner-family,gross_pay,8300000,11400000,per_year,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-us-take-home,us,single-earner-family,take_home,960000,1330000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-us-savings,us,single-earner-family,savings,283000,522000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-us-upfront-cash,us,single-earner-family,upfront_cash,650000,1090000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-us-total-cash,us,single-earner-family,total_cash,3260000,4570000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-fr-gross-pay,fr,single-earner-family,gross_pay,8300000,11400000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-fr-tax-rate,fr,single-earner-family,tax_rate,30,35,percent,,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-fr-take-home,fr,single-earner-family,take_home,500000,630000,per_month,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-fr-savings,fr,single-earner-family,savings,76000,162000,per_month,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-fr-upfront-cash,fr,single-earner-family,upfront_cash,490000,760000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-fr-total-cash,fr,single-earner-family,total_cash,2220000,3030000,once,EUR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-jp-gross-pay,jp,single-earner-family,gross_pay,7050000,8910000,per_year,JPY,2026-12-20,Rupee band implies a yen rate 3-4% above the PDF's 0.57,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-fr-take-home,fr,single-earner-family,take_home,500000,630000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-fr-savings,fr,single-earner-family,savings,76000,162000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-fr-upfront-cash,fr,single-earner-family,upfront_cash,490000,760000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-fr-total-cash,fr,single-earner-family,total_cash,2220000,3030000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-jp-gross-pay,jp,single-earner-family,gross_pay,7050000,8910000,per_year,INR,2026-12-20,Rupee band implies a yen rate 3-4% above the PDF's 0.57,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-jp-tax-rate,jp,single-earner-family,tax_rate,28,28,percent,,,PDF prints this as approximate,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-jp-take-home,jp,single-earner-family,take_home,472000,472000,per_month,JPY,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-jp-savings,jp,single-earner-family,savings,62000,124000,per_month,JPY,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-jp-upfront-cash,jp,single-earner-family,upfront_cash,410000,670000,once,JPY,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-money-jp-total-cash,jp,single-earner-family,total_cash,1760000,2440000,once,JPY,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-jp-take-home,jp,single-earner-family,take_home,472000,472000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-jp-savings,jp,single-earner-family,savings,62000,124000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-jp-upfront-cash,jp,single-earner-family,upfront_cash,410000,670000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+money-jp-total-cash,jp,single-earner-family,total_cash,1760000,2440000,once,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-in-gross-pay,in,single-earner-family,gross_pay,4200000,7500000,per_year,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-in-tax-rate,in,single-earner-family,tax_rate,25,30,percent,,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
 money-in-take-home,in,single-earner-family,take_home,270000,440000,per_month,INR,2026-12-20,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20

@@ -1,0 +1,144 @@
+# global-migration-assistant
+
+Stored, sourced facts for an India-origin IT professional weighing a move abroad: visa routes, money figures, IT domains, and safety, health and family notes. The same tables run on PostgreSQL (hosted service) and SQLite (installed app).
+
+All loaded data is **unverified**. It is information, not legal, tax or medical advice.
+
+## Requirements
+
+- Python 3.11 or later
+- Docker Desktop, for PostgreSQL (not needed for SQLite)
+
+Run every command from the project folder. The commands are written for macOS with zsh. zsh does not accept `#` comments typed at the prompt until you run this once per terminal:
+
+```sh
+setopt interactivecomments
+```
+
+## 1. Set up Python (once)
+
+```sh
+python3.12 -m venv .venv          # any Python 3.11+ will do
+source .venv/bin/activate         # repeat in each new terminal
+pip install -e '.[dev]'           # the app, plus pytest
+```
+
+## 2. Create `.env` (once)
+
+```sh
+# Copy .env.example to .env with three random passwords.
+# Never overwrites an existing .env, and only your account can read it.
+( set -C; umask 077
+  su=$(openssl rand -hex 16); own=$(openssl rand -hex 16); app=$(openssl rand -hex 16)
+  sed -e "s/<superuser-password>/$su/" -e "s/<owner-password>/$own/g" \
+      -e "s/<app-password>/$app/g" .env.example > .env )
+```
+
+`.env` is ignored by git. Never commit it.
+
+## 3. Start PostgreSQL
+
+```sh
+docker desktop start              # if Docker is not already running
+docker compose up -d              # PostgreSQL on localhost:5435
+docker compose ps                 # the status should read "Up"
+```
+
+The first start creates two roles. The passwords are fixed at that moment, so editing `.env` later does not change them.
+
+| Role | Used for | Can change the schema |
+| --- | --- | --- |
+| `gma_owner` | migrations | yes |
+| `gma_app` | the application and the loader | no |
+
+## 4. Create or update the tables
+
+```sh
+set -a; source .env; set +a       # load .env into this terminal
+alembic upgrade head              # apply any new migrations
+alembic current                   # shows the revision you are on
+```
+
+## 5. Load the data
+
+The data is in `data/baseline/`, one CSV file per kind of data.
+
+```sh
+set -a; source .env; set +a
+
+# Rehearsal: checks the files and reports what would change. Writes nothing.
+python -m app.data.load --actor <your-name> --dry-run
+
+# Real load. AUDIT_LOG=on records each change in the audit_log table.
+AUDIT_LOG=on python -m app.data.load --actor <your-name>
+```
+
+Running it again is safe:
+
+- an unchanged row is left alone
+- a changed fact gets a new version, and the old one is kept
+- a row that a person has edited or reviewed is skipped and reported
+- nothing is deleted; a row missing from the files is reported
+
+Superseded versions stay in the tables. To see only current facts, filter on `superseded_at is null`.
+
+## 6. Run the tests
+
+```sh
+pytest                            # SQLite only; PostgreSQL tests are skipped
+```
+
+To include PostgreSQL, the tests need their own **empty** database:
+
+```sh
+# Once: create the test database.
+docker compose exec postgres psql -U postgres -c "CREATE DATABASE gma_test OWNER gma_owner"
+
+set -a; source .env; set +a
+export TEST_POSTGRES_URL="${MIGRATION_DATABASE_URL%/gma}/gma_test"
+pytest
+```
+
+## Using SQLite instead
+
+No Docker or `.env` is needed.
+
+```sh
+MIGRATION_DATABASE_URL=sqlite:///gma.db alembic upgrade head
+DATABASE_URL=sqlite:///gma.db python -m app.data.load --actor <your-name>
+```
+
+`*.db` files are ignored by git.
+
+## Connect with a database client
+
+| Field | Value |
+| --- | --- |
+| Host | `localhost` |
+| Port | `5435` |
+| Database | `gma` |
+| User | `gma_app` for everyday browsing, `gma_owner` for schema work |
+| Password | `GMA_APP_PASSWORD` or `GMA_OWNER_PASSWORD` in `.env` |
+| SSL mode | `disable` |
+
+Changes made by hand skip the audit log.
+
+## Stop the database
+
+```sh
+docker compose stop               # keeps the data
+```
+
+`docker compose down -v` also removes the volume, which **deletes all the data**.
+
+## Project layout
+
+| Folder | Holds |
+| --- | --- |
+| `app/data` | tables, sessions, audit trail, versioning and the loader |
+| `app/api`, `web`, `core`, `gateway`, `monitor`, `review` | empty for now |
+| `migrations` | schema changes |
+| `data/baseline` | the starting data |
+| `db/init` | role creation on first start |
+| `docs` | designs and task notes |
+| `tests` | tests |
