@@ -1,0 +1,4 @@
+record_key,dest_key,topic,text,safety_score,states_visa_rule,named_dest_keys,source_link,source_locator,as_of
+note-ta-safety,ta,safety,"Made-up safety note, with a comma.",7.5,no,,https://example.org/report,p. 3,2026-12-20
+note-ta-insurance,ta,healthcare_insurance,Made-up insurance note.,,yes,,https://example.org/report,p. 9,2026-12-20
+note-schools,,schools,Made-up schooling note.,,,ta;hb,https://example.org/report,p. 17,2026-12-20
