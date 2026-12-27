@@ -1,170 +1,170 @@
 record_key,dest_key,topic,text,safety_score,states_visa_rule,named_dest_keys,source_link,source_locator,as_of
-note-sg-safety,sg,safety,"Near-zero crime, strict law enforcement, 24/7 safe MRT/streets; elite child autonomy.",9.7,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-note-hk-safety,hk,safety,Very low violent crime and safe late-night transit; monitor summer typhoons & policy shifts.,8.9,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-note-dubai-safety,dubai,safety,"Heavy CCTV, zero-tolerance policing, very safe nights; monitor broader regional geopolitics.",9.2,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-note-ch-safety,ch,safety,"Ultra-stable neutral country, high social trust & calm streets; minor station pickpocketing.",9.4,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-note-lu-safety,lu,safety,"Affluent, politically stable EU hub with safe free transit; minor thefts near main train station.",9.1,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-note-nl-safety,nl,safety,Very safe suburbs (Amstelveen) and bike paths; bike theft & tourist pickpocketing occur.,8.5,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-note-dk-safety,dk,safety,"High-trust Nordic society and safe kids' cycling; bike theft common, violent crime rare.",9.3,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-note-au-safety,au,safety,"Safe family suburbs and strict gun laws; seasonal bushfires, floods & late-night CBD watch.",8.2,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-note-no-safety,no,safety,Minimal street crime and strong institutional trust; winter snow & icy roads require caution.,9.3,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-note-ie-safety,ie,safety,Safe coastal suburbs and family towns; rising anti-social behavior in inner Dublin at night.,7.8,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-note-ca-safety,ca,safety,Very safe family suburbs; rising auto theft and downtown petty crime in Toronto/Vancouver.,7.8,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-note-nz-safety,nz,safety,High trust and relaxed outdoor safety; occasional urban car break-ins & earthquake readiness.,8.4,,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
-note-uk-safety,uk,safety,Safe in outer suburbs and Reading; phone snatching & knife crime pockets in East/South London.,7.4,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-note-de-safety,de,safety,Safe residential suburbs and strong rule of law; petty theft around main stations (Frankfurt Hbf).,8.1,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-note-pl-safety,pl,safety,Very clean and safe city streets and parks; NATO eastern flank proximity to Ukraine conflict.,8.4,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-note-be-safety,be,safety,Calm expat communes (Woluwe/Uccle); rough transit zones (Midi/Nord) & occasional strikes.,7.2,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-note-tw-safety,tw,safety,"Very safe streets and MRT daily; earthquakes, typhoons & cross-strait geopolitical risk.",8.8,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-note-fi-safety,fi,safety,"Top child autonomy, orderly nights, and high trust; cold dark winters require ice/snow care.",9.4,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-note-barcelona-safety,barcelona,safety,Low violent crime and safe family districts; notorious pickpocketing in metro & tourist areas.,7.1,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-note-us-safety,us,safety,Affluent suburbs are very safe; gun violence risk and sharp urban crime disparity by zip code.,6.4,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-note-fr-safety,fr,safety,"Safe western suburbs and La Défense; metro pickpocketing, strikes & banlieue tensions.",7.0,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-note-jp-safety,jp,safety,Ultra-orderly with near-zero crime (kids ride alone); high earthquake & typhoon preparedness.,9.5,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-note-in-safety,in,safety,Gated societies & family support feel very safe; traffic safety & urban crime vary by area.,7.2,,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
-note-sg-insurance,sg,healthcare_insurance,Dual public (Medisave/PR) + emp. private (EP).,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-sg-cost-wait,sg,healthcare_cost_wait,Fast walk-in specialists; zero private wait; costly uninsured.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-sg-doctors,sg,healthcare_doctors,"World-class (Mount E, SGH); abundant Indian docs.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-sg-medicines,sg,healthcare_medicines,Strict controlled-med rules; Watsons/Guardian.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-sg-language,sg,healthcare_language,100% English (+ Tamil/Hindi).,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-sg-hospitality,sg,healthcare_hospitality,"Excellent: Veg/halal/Indian meals, multicultural staff, family private rooms.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-hk-insurance,hk,healthcare_insurance,Dual: public (HKID) + employer private ins.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-hk-cost-wait,hk,healthcare_cost_wait,"Public ~₹1,400/day (long elective wait); private fast.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-hk-doctors,hk,healthcare_doctors,"Elite private (HKSH, Matilda); good expat/Indian docs.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-hk-medicines,hk,healthcare_medicines,Mannings/Watsons; standard Indian OTC fine.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-hk-language,hk,healthcare_language,English (private); Cantonese (public).,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-hk-hospitality,hk,healthcare_hospitality,Good (Private): Efficient care & custom meals in private; public wards basic.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-dubai-insurance,dubai,healthcare_insurance,Mandatory employer private ins. (family tier).,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-dubai-cost-wait,dubai,healthcare_cost_wait,"Very fast: cashless direct billing, zero wait.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-dubai-doctors,dubai,healthcare_doctors,"Highest Indian doc comfort (Aster, NMC, Mediclinic).",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-dubai-medicines,dubai,healthcare_medicines,Strict DHA/MoHAP rules on painkillers/syrups.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-dubai-language,dubai,healthcare_language,100% English (+ Indian langs).,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-dubai-hospitality,dubai,healthcare_hospitality,"Best-in-Class: Indian staff, veg/South Indian food, attendant stay allowed.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ch-insurance,ch,healthcare_insurance,Mandatory basic private (KVG) + supp. tiers.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ch-cost-wait,ch,healthcare_cost_wait,Top-tier hospitals & fast access; high deductibles.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ch-doctors,ch,healthcare_doctors,"Global benchmark; multilingual, smaller Indian pool.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ch-medicines,ch,healthcare_medicines,High standards; strict Rx; bring initial Rx copy.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ch-language,ch,healthcare_language,English (docs); DE/FR (nurses).,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ch-hospitality,ch,healthcare_hospitality,High (Hotel-like): 4-star private rooms; Indian food via family delivery.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-lu-insurance,lu,healthcare_insurance,Mandatory CNS public + cheap CMCM top-up.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-lu-cost-wait,lu,healthcare_cost_wait,88–100% inpatient reimbursed; faster than NL/DE.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-lu-doctors,lu,healthcare_doctors,"Modern hospitals; multilingual, small Indian base.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-lu-medicines,lu,healthcare_medicines,Well-stocked EU pharmacies; mostly Rx.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-lu-language,lu,healthcare_language,English (docs); French (admin).,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-lu-hospitality,lu,healthcare_hospitality,"Good: Calm, clean modern rooms; limited Indian meals (bring home food).",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-nl-insurance,nl,healthcare_insurance,Mandatory basic (~€150/ad/mo); kids free.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-nl-cost-wait,nl,healthcare_cost_wait,Covered after €385 deductible; slow specialist wait.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-nl-doctors,nl,healthcare_doctors,Conservative (fewer antibiotics); modest Indian pool.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-nl-medicines,nl,healthcare_medicines,Strict Rx (Etos/Apotheek); limited strong OTC.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-nl-language,nl,healthcare_language,Fluent English with staff.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-nl-hospitality,nl,healthcare_hospitality,"Moderate–Good: Polite, egalitarian; minimalist wards & basic EU meals.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-dk-insurance,dk,healthcare_insurance,Tax-funded public (CPR card) for residents.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-dk-cost-wait,dk,healthcare_cost_wait,"Free hospitalisation; GP-gated, moderate waits.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-dk-doctors,dk,healthcare_doctors,High-trust Nordic care; smaller Indian pool.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-dk-medicines,dk,healthcare_medicines,Strictly regulated Apotek; basic OTC only.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-dk-language,dk,healthcare_language,Fluent English with staff.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-dk-hospitality,dk,healthcare_hospitality,"Good: Calm, child-friendly wards; limited Indian diet without outside food.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-au-insurance,au,healthcare_insurance,Medicare (PR) free public + private option.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-au-cost-wait,au,healthcare_cost_wait,Free public inpatient (elective waits); private fast.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-au-doctors,au,healthcare_doctors,Excellent care; large Indian doctor network.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-au-medicines,au,healthcare_medicines,Chemist Warehouse; PBS heavily subsidizes Rx.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-au-language,au,healthcare_language,100% English everywhere.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-au-hospitality,au,healthcare_hospitality,"Very Good: Warm nursing culture, respectful of veg/vegan needs, inclusive.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-no-insurance,no,healthcare_insurance,Tax-funded public; low annual cap (~NOK 3.2k).,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-no-cost-wait,no,healthcare_cost_wait,Free inpatient; GP-gated elective waits.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-no-doctors,no,healthcare_doctors,Top Nordic standards; mostly local doctors.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-no-medicines,no,healthcare_medicines,Strict EU/EEA Apotek 1; low capped Rx fees.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-no-language,no,healthcare_language,Fluent English with staff.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-no-hospitality,no,healthcare_hospitality,"Good: Dignified, quiet Nordic care; standard Western meals, reserved manner.",,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ie-insurance,ie,healthcare_insurance,HSE public + employer private (VHI/Laya).,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ie-cost-wait,ie,healthcare_cost_wait,Public affordable (long A&E waits); private fast.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ie-doctors,ie,healthcare_doctors,Good standards; many Indian docs & nurses.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ie-medicines,ie,healthcare_medicines,Boots/local pharmacies; strict Rx on antibiotics.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ie-language,ie,healthcare_language,100% English everywhere.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ie-hospitality,ie,healthcare_hospitality,Very Warm: Friendly bedside manner & high Indian staff presence.,,,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
-note-ca-insurance,ca,healthcare_insurance,Provincial public (OHIP) + emp. dental/Rx.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-ca-cost-wait,ca,healthcare_cost_wait,Free public inpatient; long ER & specialist waits.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-ca-doctors,ca,healthcare_doctors,Strong standards; abundant Indian docs (GTA/Van).,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-ca-medicines,ca,healthcare_medicines,Shoppers Drug Mart; emp. plan covers most Rx.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-ca-language,ca,healthcare_language,100% English (FR in QC).,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-ca-hospitality,ca,healthcare_hospitality,Very Good: Multicultural staff & veg meals in GTA/Van; public wards rushed.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-nz-insurance,nz,healthcare_insurance,Free public (residents/2+ yr visa) + ACC.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-nz-cost-wait,nz,healthcare_cost_wait,Free public inpatient; elective waits can be slow.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-nz-doctors,nz,healthcare_doctors,High quality; growing Indian pool in Auckland.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-nz-medicines,nz,healthcare_medicines,Cheap subsidized Rx (Pharmac); strict OTC.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-nz-language,nz,healthcare_language,100% English everywhere.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-nz-hospitality,nz,healthcare_hospitality,"Very Warm: Empathetic, family-inclusive nursing; growing Indian staff.",,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-uk-insurance,uk,healthcare_insurance,NHS (via upfront IHS) + optional Bupa/AXA.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-uk-cost-wait,uk,healthcare_cost_wait,Free at point of use; long NHS elective waits.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-uk-doctors,uk,healthcare_doctors,Good acute care; huge Indian doc/nurse base.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-uk-medicines,uk,healthcare_medicines,Boots/Lloyds; flat £9.90 NHS Rx (free for kids).,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-uk-language,uk,healthcare_language,100% English everywhere.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-uk-hospitality,uk,healthcare_hospitality,Very Good: Veg/curry options on NHS menus; Bupa offers quieter rooms.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-de-insurance,de,healthcare_insurance,Mandatory GKV (~14.6% shared) or PKV.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-de-cost-wait,de,healthcare_cost_wait,Cashless inpatient (~€10/day co-pay); weeks wait.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-de-doctors,de,healthcare_doctors,Strong infrastructure; moderate Indian docs.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-de-medicines,de,healthcare_medicines,Apotheke strictly Rx for antibiotics; capped co-pay.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-de-language,de,healthcare_language,English (docs); German (wards).,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-de-hospitality,de,healthcare_hospitality,"Moderate: Efficient care, direct/blunt ward style; basic bread/soup diet.",,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-pl-insurance,pl,healthcare_insurance,Public NFZ + bundled private (LuxMed).,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-pl-cost-wait,pl,healthcare_cost_wait,"Public slow; private fast, English, cashless.",,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-pl-doctors,pl,healthcare_doctors,Very good private clinics; small Indian pool.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-pl-medicines,pl,healthcare_medicines,Affordable DOZ/Gemini; wide OTC access.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-pl-language,pl,healthcare_language,English (private); Polish (public).,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-pl-hospitality,pl,healthcare_hospitality,Good (Private): Attentive private clinics; public wards basic.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-be-insurance,be,healthcare_insurance,Mandatory Mutuality + cheap emp. top-up.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-be-cost-wait,be,healthcare_cost_wait,75–100% inpatient; faster specialist access than NL.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-be-doctors,be,healthcare_doctors,High hospital density; multilingual EU clinics.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-be-medicines,be,healthcare_medicines,Well-stocked; very affordable subsidized Rx.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-be-language,be,healthcare_language,English (docs); FR/NL (wards).,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-be-hospitality,be,healthcare_hospitality,"Good: Courteous, organized care; basic EU meals (bring Indian food).",,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-tw-insurance,tw,healthcare_insurance,NHI (#1 globally) mandatory for residents.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-tw-cost-wait,tw,healthcare_cost_wait,Same-day walk-in specialists; ultra-low OOP.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-tw-doctors,tw,healthcare_doctors,Top-tier modern hospitals; small Indian pool.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-tw-medicines,tw,healthcare_medicines,Abundant local pharmacies; easy basic access.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-tw-language,tw,healthcare_language,English (Taipei docs); Mandarin.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-tw-hospitality,tw,healthcare_hospitality,"Good: Friendly, fast & affordable; Mandarin helpful for daily ward stays.",,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-fi-insurance,fi,healthcare_insurance,Tax-funded public + emp. occupational health.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-fi-cost-wait,fi,healthcare_cost_wait,Fast GP via occupational health; free public inpatient.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-fi-doctors,fi,healthcare_doctors,High-trust Nordic care; mostly local doctors.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-fi-medicines,fi,healthcare_medicines,Strictly regulated Apteekki; capped Rx costs.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-fi-language,fi,healthcare_language,Fluent English with staff.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-fi-hospitality,fi,healthcare_hospitality,"Good: Quiet, respectful, child-friendly care; standard Nordic hospital meals.",,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-barcelona-insurance,barcelona,healthcare_insurance,Universal public SNS + cheap private (~€60/mo).,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-barcelona-cost-wait,barcelona,healthcare_cost_wait,Public free (moderate wait); private very fast.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-barcelona-doctors,barcelona,healthcare_doctors,Strong private expat clinics; small Indian pool.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-barcelona-medicines,barcelona,healthcare_medicines,Abundant Farmacias; affordable subsidized Rx.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-barcelona-language,barcelona,healthcare_language,English (private); Spanish/Catalan.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-barcelona-hospitality,barcelona,healthcare_hospitality,Good: Warm Mediterranean bedside manner; bring Indian meals if needed.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-us-insurance,us,healthcare_insurance,Employer private ins. (PPO/HMO/HSA).,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-us-cost-wait,us,healthcare_cost_wait,Fast world-class care; extremely costly uninsured.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-us-doctors,us,healthcare_doctors,Top global specialists; massive Indian doc base.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-us-medicines,us,healthcare_medicines,CVS/Walgreens; high Rx prices without good plan.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-us-language,us,healthcare_language,100% English everywhere.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-us-hospitality,us,healthcare_hospitality,Very Good: High private room comfort & Indian docs; insurance-dependent.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-fr-insurance,fr,healthcare_insurance,Public PUMA + mandatory emp. Mutuelle.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-fr-cost-wait,fr,healthcare_cost_wait,~₹0 inpatient OOP with Mutuelle; good speed.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-fr-doctors,fr,healthcare_doctors,High-quality public/private; small Indian pool.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-fr-medicines,fr,healthcare_medicines,Pharmacies everywhere; heavily subsidized Rx.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-fr-language,fr,healthcare_language,English (senior docs); French.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-fr-hospitality,fr,healthcare_hospitality,Moderate–Good: Strong clinical standards; French needed on general wards.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-jp-insurance,jp,healthcare_insurance,Mandatory NHI / emp. ins. (70% covered).,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-jp-cost-wait,jp,healthcare_cost_wait,"Fast walk-in, zero GP gate; capped monthly OOP.",,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-jp-doctors,jp,healthcare_doctors,High-precision tech hospitals; small Indian pool.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-jp-medicines,jp,healthcare_medicines,Strict customs on Indian OTC/inhalers.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-jp-language,jp,healthcare_language,English (Tokyo); Japanese.,,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-jp-hospitality,jp,healthcare_hospitality,"Ultra-Polite, Strict: Impeccable cleanliness; rigid visiting & Japanese meals.",,,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
-note-in-insurance,in,healthcare_insurance,Employer group private + personal top-up.,,,,GlobalMigrationAnalyses.pdf,p. 11,2026-12-20
-note-in-cost-wait,in,healthcare_cost_wait,Instant walk-in (Apollo/Manipal); cashless.,,,,GlobalMigrationAnalyses.pdf,p. 11,2026-12-20
-note-in-doctors,in,healthcare_doctors,100% familiarity: Top specialists in local langs.,,,,GlobalMigrationAnalyses.pdf,p. 11,2026-12-20
-note-in-medicines,in,healthcare_medicines,"Abundant, cheap pharmacies; easy OTC.",,,,GlobalMigrationAnalyses.pdf,p. 11,2026-12-20
-note-in-language,in,healthcare_language,100% English + Regional.,,,,GlobalMigrationAnalyses.pdf,p. 11,2026-12-20
-note-in-hospitality,in,healthcare_hospitality,"Home Comfort (10/10): Family attendant stays, homemade food, zero barrier.",,,,GlobalMigrationAnalyses.pdf,p. 11,2026-12-20
-note-family-spouse-work,,spouse_work,"Single-earner setups can feel financially/emotionally tiring; open work permits let spouses restart careers. Before relocating: Confirm automatic open work rights (NL, UK, IE, CA, AU, Lux vs. restricted US H-4 / SG DP).",,,nl;uk;ie;ca;au;lu;us;sg,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
-note-family-schools,,schools,"Top IB/IGCSE & subsidized intl schools in SG, HK, Dubai, NL have 6–12 mo waitlists & strict age cut-offs. Before relocating: Shortlist schools and apply immediately upon offer acceptance; align move with Aug/Sept term.",,,sg;hk;dubai;nl,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
-note-family-housing,,housing,"Zero local credit history can trigger 2–6 months upfront rent/deposit or guarantor rules (UK, NL, JP, DE). Before relocating: Negotiate 30–60 days temporary corporate housing + relocation allowance; keep liquid FX buffer.",,,uk;nl;jp;de,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
-note-family-driving,,driving,"Indian licenses work only 3–12 months; DE, NL, UK, JP require full driving theory/road tests afterward. Before relocating: Carry an International Driving Permit (IDP) & extract; book local tests early in car suburbs.",,,de;nl;uk;jp,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
-note-family-tax-compliance,,tax_compliance,"Unplanned transitions cause double taxation, frozen KYC, or NRE/NRO issues on MFs, PPF & property. Before relocating: Convert savings to NRO/NRE, update FATCA/CRS, and consult a cross-border CA on DTAA.",,,,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
-note-family-parents,,parents,"Long-term peace of mind depends on flight time back to India and parent visitor visa flexibility. Before relocating: Factor flight times (Dubai 3.5–4h, SG 4.5h vs EU/US 10–20h) & Super Visa / multi-yr options.",,,dubai;sg;us,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
-note-family-documents,,documents,"Marriage, birth certificates & degrees require MEA apostille or embassy attestation for visas/schools. Before relocating: Complete apostille/attestation (+ certified translations for DE/FR/ES/JP) 6–8 weeks pre-travel.",,,de;fr;barcelona;jp,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
-note-family-weather-diet,,weather_diet,"Dark winters (Nordics, UK, NL, CA) cause Vitamin D drops & isolation; veg/Indian food access varies. Before relocating: Choose neighborhoods near Indian grocers & transit; plan Vitamin D & winter kid activities.",,,uk;nl;ca,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
+note-sg-safety,sg,safety,"Near-zero crime, strict law enforcement, 24/7 safe MRT/streets; elite child autonomy.",9.7,no,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+note-hk-safety,hk,safety,Very low violent crime and safe late-night transit; monitor summer typhoons & policy shifts.,8.9,no,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+note-dubai-safety,dubai,safety,"Heavy CCTV, zero-tolerance policing, very safe nights; monitor broader regional geopolitics.",9.2,no,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+note-ch-safety,ch,safety,"Ultra-stable neutral country, high social trust & calm streets; minor station pickpocketing.",9.4,no,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+note-lu-safety,lu,safety,"Affluent, politically stable EU hub with safe free transit; minor thefts near main train station.",9.1,no,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+note-nl-safety,nl,safety,Very safe suburbs (Amstelveen) and bike paths; bike theft & tourist pickpocketing occur.,8.5,no,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+note-dk-safety,dk,safety,"High-trust Nordic society and safe kids' cycling; bike theft common, violent crime rare.",9.3,no,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+note-au-safety,au,safety,"Safe family suburbs and strict gun laws; seasonal bushfires, floods & late-night CBD watch.",8.2,no,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+note-no-safety,no,safety,Minimal street crime and strong institutional trust; winter snow & icy roads require caution.,9.3,no,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+note-ie-safety,ie,safety,Safe coastal suburbs and family towns; rising anti-social behavior in inner Dublin at night.,7.8,no,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+note-ca-safety,ca,safety,Very safe family suburbs; rising auto theft and downtown petty crime in Toronto/Vancouver.,7.8,no,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+note-nz-safety,nz,safety,High trust and relaxed outdoor safety; occasional urban car break-ins & earthquake readiness.,8.4,no,,GlobalMigrationAnalyses.pdf,p. 3,2026-12-20
+note-uk-safety,uk,safety,Safe in outer suburbs and Reading; phone snatching & knife crime pockets in East/South London.,7.4,no,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+note-de-safety,de,safety,Safe residential suburbs and strong rule of law; petty theft around main stations (Frankfurt Hbf).,8.1,no,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+note-pl-safety,pl,safety,Very clean and safe city streets and parks; NATO eastern flank proximity to Ukraine conflict.,8.4,no,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+note-be-safety,be,safety,Calm expat communes (Woluwe/Uccle); rough transit zones (Midi/Nord) & occasional strikes.,7.2,no,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+note-tw-safety,tw,safety,"Very safe streets and MRT daily; earthquakes, typhoons & cross-strait geopolitical risk.",8.8,no,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+note-fi-safety,fi,safety,"Top child autonomy, orderly nights, and high trust; cold dark winters require ice/snow care.",9.4,no,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+note-barcelona-safety,barcelona,safety,Low violent crime and safe family districts; notorious pickpocketing in metro & tourist areas.,7.1,no,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+note-us-safety,us,safety,Affluent suburbs are very safe; gun violence risk and sharp urban crime disparity by zip code.,6.4,no,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+note-fr-safety,fr,safety,"Safe western suburbs and La Défense; metro pickpocketing, strikes & banlieue tensions.",7.0,no,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+note-jp-safety,jp,safety,Ultra-orderly with near-zero crime (kids ride alone); high earthquake & typhoon preparedness.,9.5,no,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+note-in-safety,in,safety,Gated societies & family support feel very safe; traffic safety & urban crime vary by area.,7.2,no,,GlobalMigrationAnalyses.pdf,p. 4,2026-12-20
+note-sg-insurance,sg,healthcare_insurance,Dual public (Medisave/PR) + emp. private (EP).,,yes,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-sg-cost-wait,sg,healthcare_cost_wait,Fast walk-in specialists; zero private wait; costly uninsured.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-sg-doctors,sg,healthcare_doctors,"World-class (Mount E, SGH); abundant Indian docs.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-sg-medicines,sg,healthcare_medicines,Strict controlled-med rules; Watsons/Guardian.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-sg-language,sg,healthcare_language,100% English (+ Tamil/Hindi).,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-sg-hospitality,sg,healthcare_hospitality,"Excellent: Veg/halal/Indian meals, multicultural staff, family private rooms.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-hk-insurance,hk,healthcare_insurance,Dual: public (HKID) + employer private ins.,,yes,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-hk-cost-wait,hk,healthcare_cost_wait,"Public ~₹1,400/day (long elective wait); private fast.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-hk-doctors,hk,healthcare_doctors,"Elite private (HKSH, Matilda); good expat/Indian docs.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-hk-medicines,hk,healthcare_medicines,Mannings/Watsons; standard Indian OTC fine.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-hk-language,hk,healthcare_language,English (private); Cantonese (public).,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-hk-hospitality,hk,healthcare_hospitality,Good (Private): Efficient care & custom meals in private; public wards basic.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-dubai-insurance,dubai,healthcare_insurance,Mandatory employer private ins. (family tier).,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-dubai-cost-wait,dubai,healthcare_cost_wait,"Very fast: cashless direct billing, zero wait.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-dubai-doctors,dubai,healthcare_doctors,"Highest Indian doc comfort (Aster, NMC, Mediclinic).",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-dubai-medicines,dubai,healthcare_medicines,Strict DHA/MoHAP rules on painkillers/syrups.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-dubai-language,dubai,healthcare_language,100% English (+ Indian langs).,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-dubai-hospitality,dubai,healthcare_hospitality,"Best-in-Class: Indian staff, veg/South Indian food, attendant stay allowed.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ch-insurance,ch,healthcare_insurance,Mandatory basic private (KVG) + supp. tiers.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ch-cost-wait,ch,healthcare_cost_wait,Top-tier hospitals & fast access; high deductibles.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ch-doctors,ch,healthcare_doctors,"Global benchmark; multilingual, smaller Indian pool.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ch-medicines,ch,healthcare_medicines,High standards; strict Rx; bring initial Rx copy.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ch-language,ch,healthcare_language,English (docs); DE/FR (nurses).,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ch-hospitality,ch,healthcare_hospitality,High (Hotel-like): 4-star private rooms; Indian food via family delivery.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-lu-insurance,lu,healthcare_insurance,Mandatory CNS public + cheap CMCM top-up.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-lu-cost-wait,lu,healthcare_cost_wait,88–100% inpatient reimbursed; faster than NL/DE.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-lu-doctors,lu,healthcare_doctors,"Modern hospitals; multilingual, small Indian base.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-lu-medicines,lu,healthcare_medicines,Well-stocked EU pharmacies; mostly Rx.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-lu-language,lu,healthcare_language,English (docs); French (admin).,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-lu-hospitality,lu,healthcare_hospitality,"Good: Calm, clean modern rooms; limited Indian meals (bring home food).",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-nl-insurance,nl,healthcare_insurance,Mandatory basic (~€150/ad/mo); kids free.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-nl-cost-wait,nl,healthcare_cost_wait,Covered after €385 deductible; slow specialist wait.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-nl-doctors,nl,healthcare_doctors,Conservative (fewer antibiotics); modest Indian pool.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-nl-medicines,nl,healthcare_medicines,Strict Rx (Etos/Apotheek); limited strong OTC.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-nl-language,nl,healthcare_language,Fluent English with staff.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-nl-hospitality,nl,healthcare_hospitality,"Moderate–Good: Polite, egalitarian; minimalist wards & basic EU meals.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-dk-insurance,dk,healthcare_insurance,Tax-funded public (CPR card) for residents.,,yes,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-dk-cost-wait,dk,healthcare_cost_wait,"Free hospitalisation; GP-gated, moderate waits.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-dk-doctors,dk,healthcare_doctors,High-trust Nordic care; smaller Indian pool.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-dk-medicines,dk,healthcare_medicines,Strictly regulated Apotek; basic OTC only.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-dk-language,dk,healthcare_language,Fluent English with staff.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-dk-hospitality,dk,healthcare_hospitality,"Good: Calm, child-friendly wards; limited Indian diet without outside food.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-au-insurance,au,healthcare_insurance,Medicare (PR) free public + private option.,,yes,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-au-cost-wait,au,healthcare_cost_wait,Free public inpatient (elective waits); private fast.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-au-doctors,au,healthcare_doctors,Excellent care; large Indian doctor network.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-au-medicines,au,healthcare_medicines,Chemist Warehouse; PBS heavily subsidizes Rx.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-au-language,au,healthcare_language,100% English everywhere.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-au-hospitality,au,healthcare_hospitality,"Very Good: Warm nursing culture, respectful of veg/vegan needs, inclusive.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-no-insurance,no,healthcare_insurance,Tax-funded public; low annual cap (~NOK 3.2k).,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-no-cost-wait,no,healthcare_cost_wait,Free inpatient; GP-gated elective waits.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-no-doctors,no,healthcare_doctors,Top Nordic standards; mostly local doctors.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-no-medicines,no,healthcare_medicines,Strict EU/EEA Apotek 1; low capped Rx fees.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-no-language,no,healthcare_language,Fluent English with staff.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-no-hospitality,no,healthcare_hospitality,"Good: Dignified, quiet Nordic care; standard Western meals, reserved manner.",,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ie-insurance,ie,healthcare_insurance,HSE public + employer private (VHI/Laya).,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ie-cost-wait,ie,healthcare_cost_wait,Public affordable (long A&E waits); private fast.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ie-doctors,ie,healthcare_doctors,Good standards; many Indian docs & nurses.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ie-medicines,ie,healthcare_medicines,Boots/local pharmacies; strict Rx on antibiotics.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ie-language,ie,healthcare_language,100% English everywhere.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ie-hospitality,ie,healthcare_hospitality,Very Warm: Friendly bedside manner & high Indian staff presence.,,no,,GlobalMigrationAnalyses.pdf,p. 9,2026-12-20
+note-ca-insurance,ca,healthcare_insurance,Provincial public (OHIP) + emp. dental/Rx.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-ca-cost-wait,ca,healthcare_cost_wait,Free public inpatient; long ER & specialist waits.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-ca-doctors,ca,healthcare_doctors,Strong standards; abundant Indian docs (GTA/Van).,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-ca-medicines,ca,healthcare_medicines,Shoppers Drug Mart; emp. plan covers most Rx.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-ca-language,ca,healthcare_language,100% English (FR in QC).,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-ca-hospitality,ca,healthcare_hospitality,Very Good: Multicultural staff & veg meals in GTA/Van; public wards rushed.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-nz-insurance,nz,healthcare_insurance,Free public (residents/2+ yr visa) + ACC.,,yes,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-nz-cost-wait,nz,healthcare_cost_wait,Free public inpatient; elective waits can be slow.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-nz-doctors,nz,healthcare_doctors,High quality; growing Indian pool in Auckland.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-nz-medicines,nz,healthcare_medicines,Cheap subsidized Rx (Pharmac); strict OTC.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-nz-language,nz,healthcare_language,100% English everywhere.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-nz-hospitality,nz,healthcare_hospitality,"Very Warm: Empathetic, family-inclusive nursing; growing Indian staff.",,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-uk-insurance,uk,healthcare_insurance,NHS (via upfront IHS) + optional Bupa/AXA.,,yes,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-uk-cost-wait,uk,healthcare_cost_wait,Free at point of use; long NHS elective waits.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-uk-doctors,uk,healthcare_doctors,Good acute care; huge Indian doc/nurse base.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-uk-medicines,uk,healthcare_medicines,Boots/Lloyds; flat £9.90 NHS Rx (free for kids).,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-uk-language,uk,healthcare_language,100% English everywhere.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-uk-hospitality,uk,healthcare_hospitality,Very Good: Veg/curry options on NHS menus; Bupa offers quieter rooms.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-de-insurance,de,healthcare_insurance,Mandatory GKV (~14.6% shared) or PKV.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-de-cost-wait,de,healthcare_cost_wait,Cashless inpatient (~€10/day co-pay); weeks wait.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-de-doctors,de,healthcare_doctors,Strong infrastructure; moderate Indian docs.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-de-medicines,de,healthcare_medicines,Apotheke strictly Rx for antibiotics; capped co-pay.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-de-language,de,healthcare_language,English (docs); German (wards).,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-de-hospitality,de,healthcare_hospitality,"Moderate: Efficient care, direct/blunt ward style; basic bread/soup diet.",,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-pl-insurance,pl,healthcare_insurance,Public NFZ + bundled private (LuxMed).,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-pl-cost-wait,pl,healthcare_cost_wait,"Public slow; private fast, English, cashless.",,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-pl-doctors,pl,healthcare_doctors,Very good private clinics; small Indian pool.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-pl-medicines,pl,healthcare_medicines,Affordable DOZ/Gemini; wide OTC access.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-pl-language,pl,healthcare_language,English (private); Polish (public).,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-pl-hospitality,pl,healthcare_hospitality,Good (Private): Attentive private clinics; public wards basic.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-be-insurance,be,healthcare_insurance,Mandatory Mutuality + cheap emp. top-up.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-be-cost-wait,be,healthcare_cost_wait,75–100% inpatient; faster specialist access than NL.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-be-doctors,be,healthcare_doctors,High hospital density; multilingual EU clinics.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-be-medicines,be,healthcare_medicines,Well-stocked; very affordable subsidized Rx.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-be-language,be,healthcare_language,English (docs); FR/NL (wards).,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-be-hospitality,be,healthcare_hospitality,"Good: Courteous, organized care; basic EU meals (bring Indian food).",,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-tw-insurance,tw,healthcare_insurance,NHI (#1 globally) mandatory for residents.,,yes,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-tw-cost-wait,tw,healthcare_cost_wait,Same-day walk-in specialists; ultra-low OOP.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-tw-doctors,tw,healthcare_doctors,Top-tier modern hospitals; small Indian pool.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-tw-medicines,tw,healthcare_medicines,Abundant local pharmacies; easy basic access.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-tw-language,tw,healthcare_language,English (Taipei docs); Mandarin.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-tw-hospitality,tw,healthcare_hospitality,"Good: Friendly, fast & affordable; Mandarin helpful for daily ward stays.",,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-fi-insurance,fi,healthcare_insurance,Tax-funded public + emp. occupational health.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-fi-cost-wait,fi,healthcare_cost_wait,Fast GP via occupational health; free public inpatient.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-fi-doctors,fi,healthcare_doctors,High-trust Nordic care; mostly local doctors.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-fi-medicines,fi,healthcare_medicines,Strictly regulated Apteekki; capped Rx costs.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-fi-language,fi,healthcare_language,Fluent English with staff.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-fi-hospitality,fi,healthcare_hospitality,"Good: Quiet, respectful, child-friendly care; standard Nordic hospital meals.",,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-barcelona-insurance,barcelona,healthcare_insurance,Universal public SNS + cheap private (~€60/mo).,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-barcelona-cost-wait,barcelona,healthcare_cost_wait,Public free (moderate wait); private very fast.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-barcelona-doctors,barcelona,healthcare_doctors,Strong private expat clinics; small Indian pool.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-barcelona-medicines,barcelona,healthcare_medicines,Abundant Farmacias; affordable subsidized Rx.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-barcelona-language,barcelona,healthcare_language,English (private); Spanish/Catalan.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-barcelona-hospitality,barcelona,healthcare_hospitality,Good: Warm Mediterranean bedside manner; bring Indian meals if needed.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-us-insurance,us,healthcare_insurance,Employer private ins. (PPO/HMO/HSA).,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-us-cost-wait,us,healthcare_cost_wait,Fast world-class care; extremely costly uninsured.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-us-doctors,us,healthcare_doctors,Top global specialists; massive Indian doc base.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-us-medicines,us,healthcare_medicines,CVS/Walgreens; high Rx prices without good plan.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-us-language,us,healthcare_language,100% English everywhere.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-us-hospitality,us,healthcare_hospitality,Very Good: High private room comfort & Indian docs; insurance-dependent.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-fr-insurance,fr,healthcare_insurance,Public PUMA + mandatory emp. Mutuelle.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-fr-cost-wait,fr,healthcare_cost_wait,~₹0 inpatient OOP with Mutuelle; good speed.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-fr-doctors,fr,healthcare_doctors,High-quality public/private; small Indian pool.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-fr-medicines,fr,healthcare_medicines,Pharmacies everywhere; heavily subsidized Rx.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-fr-language,fr,healthcare_language,English (senior docs); French.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-fr-hospitality,fr,healthcare_hospitality,Moderate–Good: Strong clinical standards; French needed on general wards.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-jp-insurance,jp,healthcare_insurance,Mandatory NHI / emp. ins. (70% covered).,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-jp-cost-wait,jp,healthcare_cost_wait,"Fast walk-in, zero GP gate; capped monthly OOP.",,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-jp-doctors,jp,healthcare_doctors,High-precision tech hospitals; small Indian pool.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-jp-medicines,jp,healthcare_medicines,Strict customs on Indian OTC/inhalers.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-jp-language,jp,healthcare_language,English (Tokyo); Japanese.,,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-jp-hospitality,jp,healthcare_hospitality,"Ultra-Polite, Strict: Impeccable cleanliness; rigid visiting & Japanese meals.",,no,,GlobalMigrationAnalyses.pdf,p. 10,2026-12-20
+note-in-insurance,in,healthcare_insurance,Employer group private + personal top-up.,,no,,GlobalMigrationAnalyses.pdf,p. 11,2026-12-20
+note-in-cost-wait,in,healthcare_cost_wait,Instant walk-in (Apollo/Manipal); cashless.,,no,,GlobalMigrationAnalyses.pdf,p. 11,2026-12-20
+note-in-doctors,in,healthcare_doctors,100% familiarity: Top specialists in local langs.,,no,,GlobalMigrationAnalyses.pdf,p. 11,2026-12-20
+note-in-medicines,in,healthcare_medicines,"Abundant, cheap pharmacies; easy OTC.",,no,,GlobalMigrationAnalyses.pdf,p. 11,2026-12-20
+note-in-language,in,healthcare_language,100% English + Regional.,,no,,GlobalMigrationAnalyses.pdf,p. 11,2026-12-20
+note-in-hospitality,in,healthcare_hospitality,"Home Comfort (10/10): Family attendant stays, homemade food, zero barrier.",,no,,GlobalMigrationAnalyses.pdf,p. 11,2026-12-20
+note-family-spouse-work,,spouse_work,"Single-earner setups can feel financially/emotionally tiring; open work permits let spouses restart careers. Before relocating: Confirm automatic open work rights (NL, UK, IE, CA, AU, Lux vs. restricted US H-4 / SG DP).",,yes,nl;uk;ie;ca;au;lu;us;sg,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
+note-family-schools,,schools,"Top IB/IGCSE & subsidized intl schools in SG, HK, Dubai, NL have 6–12 mo waitlists & strict age cut-offs. Before relocating: Shortlist schools and apply immediately upon offer acceptance; align move with Aug/Sept term.",,no,sg;hk;dubai;nl,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
+note-family-housing,,housing,"Zero local credit history can trigger 2–6 months upfront rent/deposit or guarantor rules (UK, NL, JP, DE). Before relocating: Negotiate 30–60 days temporary corporate housing + relocation allowance; keep liquid FX buffer.",,no,uk;nl;jp;de,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
+note-family-driving,,driving,"Indian licenses work only 3–12 months; DE, NL, UK, JP require full driving theory/road tests afterward. Before relocating: Carry an International Driving Permit (IDP) & extract; book local tests early in car suburbs.",,no,de;nl;uk;jp,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
+note-family-tax-compliance,,tax_compliance,"Unplanned transitions cause double taxation, frozen KYC, or NRE/NRO issues on MFs, PPF & property. Before relocating: Convert savings to NRO/NRE, update FATCA/CRS, and consult a cross-border CA on DTAA.",,no,,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
+note-family-parents,,parents,"Long-term peace of mind depends on flight time back to India and parent visitor visa flexibility. Before relocating: Factor flight times (Dubai 3.5–4h, SG 4.5h vs EU/US 10–20h) & Super Visa / multi-yr options.",,yes,dubai;sg;us,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
+note-family-documents,,documents,"Marriage, birth certificates & degrees require MEA apostille or embassy attestation for visas/schools. Before relocating: Complete apostille/attestation (+ certified translations for DE/FR/ES/JP) 6–8 weeks pre-travel.",,yes,de;fr;barcelona;jp,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
+note-family-weather-diet,,weather_diet,"Dark winters (Nordics, UK, NL, CA) cause Vitamin D drops & isolation; veg/Indian food access varies. Before relocating: Choose neighborhoods near Indian grocers & transit; plan Vitamin D & winter kid activities.",,no,uk;nl;ca,GlobalMigrationAnalyses.pdf,p. 17,2026-12-20
