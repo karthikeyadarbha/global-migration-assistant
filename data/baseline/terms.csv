@@ -1,0 +1,18 @@
+concept,word,dest_key
+permanent_residence,PR,
+permanent_residence,settlement,
+permanent_residence,ILR,uk
+permanent_residence,Green Card,us
+permanent_residence,APRC,tw
+permanent_residence,C Permit,ch
+dependant,spouse,
+dependant,partner,
+dependant,child,
+dependant,family member,
+upfront_cash,relocation cost,
+upfront_cash,initial funds,
+total_cash,survival buffer,
+total_cash,upfront plus 6 months,
+take_home,net pay,
+take_home,in-hand salary,
+ai_fde,Forward Deployed Engineer,

@@ -1,0 +1,116 @@
+record_key,dest_key,name,list_order,source_link,source_locator,as_of
+domain-sg-1,sg,Regional Banking & Wealth,1,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-sg-2,sg,FinTech/Payments,2,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-sg-3,sg,Cloud & AI HQs,3,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-sg-4,sg,Maritime/Ports,4,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-sg-5,sg,Semis & Cyber,5,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-hk-1,hk,Wealth & Inv. Banking,1,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-hk-2,hk,Insurance/InsurTech,2,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-hk-3,hk,Logistics/Maritime,3,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-hk-4,hk,FinTech/Digital Assets,4,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-hk-5,hk,Retail/Telco HQs,5,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-dubai-1,dubai,Digital Banking/DIFC,1,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-dubai-2,dubai,Sovereign AI/GovTech,2,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-dubai-3,dubai,PropTech/Tourism,3,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-dubai-4,dubai,Aviation/Logistics,4,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-dubai-5,dubai,Oil & Gas Digital,5,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ch-1,ch,Private Banking/Wealth,1,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ch-2,ch,Pharma (Roche/Novartis),2,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ch-3,ch,Reinsurance/RiskTech,3,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ch-4,ch,AI/Robotics (ETH),4,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ch-5,ch,Trading/WatchTech,5,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-lu-1,lu,Private Banking/Funds,1,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-lu-2,lu,RegTech/Risk,2,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-lu-3,lu,SpaceTech/Satellites,3,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-lu-4,lu,EU Institutions/Cyber,4,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-lu-5,lu,Cloud/E-Com (Amazon),5,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-nl-1,nl,FinTech (Adyen/ING),1,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-nl-2,nl,Semis (ASML),2,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-nl-3,nl,E-Com & Ports,3,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-nl-4,nl,AgriTech,4,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-nl-5,nl,Enterprise Cloud & Telco,5,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-dk-1,dk,Pharma (Novo Nordisk),1,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-dk-2,dk,WindTech (Vestas/Ørsted),2,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-dk-3,dk,Shipping (Maersk),3,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-dk-4,dk,Nordic FinTech,4,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-dk-5,dk,Robotics/CleanTech,5,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-au-1,au,Big 4 Banking/Super,1,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-au-2,au,Mining/Energy Tech,2,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-au-3,au,Cloud/SaaS (Atlassian),3,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-au-4,au,HealthTech/EdTech,4,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-au-5,au,Retail/Telco,5,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-no-1,no,Energy & Renewables,1,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-no-2,no,Maritime/Offshore,2,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-no-3,no,Nordic FinTech/Ins.,3,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-no-4,no,Telco/GovTech,4,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-no-5,no,Aquaculture AI,5,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ie-1,ie,Big Tech EU HQs,1,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ie-2,ie,Pharma/MedTech Data,2,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ie-3,ie,Fund Admin/FinTech,3,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ie-4,ie,Aircraft Leasing,4,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ie-5,ie,Cyber & SaaS,5,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ca-1,ca,Big 5 Banking,1,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ca-2,ca,AI Research & SaaS,2,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ca-3,ca,Resources/Energy,3,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ca-4,ca,HealthTech/GovTech,4,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-ca-5,ca,Insurance/Telco,5,GlobalMigrationAnalyses.pdf,p. 12,2026-12-20
+domain-nz-1,nz,AgriTech/Dairy,1,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-nz-2,nz,Cloud SaaS (Xero),2,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-nz-3,nz,Retail Banking/Ins.,3,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-nz-4,nz,GovTech/HealthTech,4,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-nz-5,nz,Renewables/VFX,5,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-uk-1,uk,Inv. Banking/FinTech,1,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-uk-2,uk,Insurance (Lloyd's),2,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-uk-3,uk,"AI, SaaS & Consulting",3,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-uk-4,uk,Pharma/HealthTech,4,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-uk-5,uk,Energy/Retail,5,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-de-1,de,"Auto, EV & IoT",1,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-de-2,de,Enterprise ERP (SAP),2,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-de-3,de,Banking/InsurTech,3,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-de-4,de,MedTech/Pharma,4,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-de-5,de,Energy Transition,5,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-pl-1,pl,Banking GCCs,1,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-pl-2,pl,Nearshore Cloud/IT,2,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-pl-3,pl,E-Com Platforms,3,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-pl-4,pl,Gaming/Media,4,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-pl-5,pl,"Auto, Telco & Cyber",5,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-be-1,be,EU Institutions/GovTech,1,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-be-2,be,Pharma (UCB/Janssen),2,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-be-3,be,Payments (SWIFT),3,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-be-4,be,Ports (Antwerp),4,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-be-5,be,Telco/Cyber,5,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-tw-1,tw,Semis (TSMC),1,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-tw-2,tw,AI Servers & R&D,2,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-tw-3,tw,Cloud & IoT,3,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-tw-4,tw,Cyber & Telco,4,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-tw-5,tw,FinTech/Smart Mfg,5,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-fi-1,fi,Mobile Gaming (Supercell),1,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-fi-2,fi,5G/6G (Nokia),2,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-fi-3,fi,CleanTech/Grid,3,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-fi-4,fi,Ind. IoT/Maritime,4,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-fi-5,fi,HealthTech/Cyber,5,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-barcelona-1,barcelona,B2B SaaS (22@),1,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-barcelona-2,barcelona,Gaming/Media,2,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-barcelona-3,barcelona,TravelTech/E-Com,3,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-barcelona-4,barcelona,BioTech/HealthTech,4,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-barcelona-5,barcelona,Smart City/Bank Hubs,5,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-us-1,us,"AI, Cloud & Hyperscalers",1,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-us-2,us,FinTech/Cap. Mkts,2,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-us-3,us,Healthcare/BioTech,3,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-us-4,us,SaaS & Cyber,4,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-us-5,us,Defense/Retail,5,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-fr-1,fr,Aerospace (Airbus),1,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-fr-2,fr,Luxury Tech (LVMH),2,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-fr-3,fr,Energy/Telco,3,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-fr-4,fr,Banking/Ins.,4,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-fr-5,fr,AI Labs & Mobility,5,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-jp-1,jp,Robotics & AutoTech,1,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-jp-2,jp,Gaming/Media,2,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-jp-3,jp,E-Com (Rakuten),3,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-jp-4,jp,Global Inv. Banking,4,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-jp-5,jp,Semis & Telco,5,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-in-1,in,Global Cap. Centers (GCCs),1,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-in-2,in,Digital Banking/UPI,2,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-in-3,in,"Cloud, AI & SaaS",3,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-in-4,in,IT Services,4,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20
+domain-in-5,in,E-Com/Q-Com,5,GlobalMigrationAnalyses.pdf,p. 13,2026-12-20

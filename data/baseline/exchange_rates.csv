@@ -1,0 +1,17 @@
+currency,rate_date,inr_per_unit,provider,source_link
+EUR,2026-12-20,98.53,Not named in the PDF,GlobalMigrationAnalyses.pdf
+USD,2026-12-20,92.39,Not named in the PDF,GlobalMigrationAnalyses.pdf
+GBP,2026-12-20,117.94,Not named in the PDF,GlobalMigrationAnalyses.pdf
+SGD,2026-12-20,70.87,Not named in the PDF,GlobalMigrationAnalyses.pdf
+CHF,2026-12-20,105.91,Not named in the PDF,GlobalMigrationAnalyses.pdf
+AED,2026-12-20,25.14,Not named in the PDF,GlobalMigrationAnalyses.pdf
+HKD,2026-12-20,11.78,Not named in the PDF,GlobalMigrationAnalyses.pdf
+CAD,2026-12-20,64.03,Not named in the PDF,GlobalMigrationAnalyses.pdf
+NZD,2026-12-20,49.42,Not named in the PDF,GlobalMigrationAnalyses.pdf
+NOK,2026-12-20,9.24,Not named in the PDF,GlobalMigrationAnalyses.pdf
+DKK,2026-12-20,13.17,Not named in the PDF,GlobalMigrationAnalyses.pdf
+PLN,2026-12-20,22.25,Not named in the PDF,GlobalMigrationAnalyses.pdf
+TWD,2026-12-20,2.79,Not named in the PDF,GlobalMigrationAnalyses.pdf
+JPY,2026-12-20,0.57,Not named in the PDF,GlobalMigrationAnalyses.pdf
+AUD,2026-12-20,59.5,Implied by the PDF salary band (not printed),GlobalMigrationAnalyses.pdf
+INR,2026-12-20,1,Base currency,GlobalMigrationAnalyses.pdf
