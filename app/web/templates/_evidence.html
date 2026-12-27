@@ -1,0 +1,7 @@
+{% macro evidence(e) -%}
+<small>
+  <strong>{{ e.label }}</strong>{% for warning in e.warnings %} · <strong>{{ warning }}</strong>{% endfor %}<br>
+  {% if e.clickable %}<a href="{{ e.link }}" target="_blank" rel="noopener noreferrer">{{ e.link }}</a>{% else %}{{ e.link }}{% endif %}
+  · {{ e.owner }}{% if e.locator %} · {{ e.locator }}{% endif %}{% if e.as_of %} · dated {{ e.as_of }}{% endif %}
+</small>
+{%- endmacro %}

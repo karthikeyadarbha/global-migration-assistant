@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_evidence.html" import evidence %}
+{% block title %}{{ place.name }}{% endblock %}
+{% block content %}
+<p><a href="/destinations">All destinations</a></p>
+<h2>{{ place.name }}</h2>
+<p>Coverage: {{ place.coverage.replace("_", " ") }}</p>
+
+<h3>Visa routes</h3>
+{% for route in found.routes %}
+<h4>{{ route.name }} ({{ route.route_type.replace("_", " ") }})</h4>
+{{ evidence(route.evidence) }}
+{% if route.details %}<table>{% for name, text in route.details %}<tr><th>{{ name }}</th><td class="value">{{ text }}</td></tr>{% endfor %}</table>{% endif %}
+<ul>
+  {% for r in route.requirements %}
+  <li>{{ r.kind }}: {{ r.value if r.value is not none else "" }} {{ r.currency or "" }} {{ r.period or "" }}<br>{{ evidence(r.evidence) }}</li>
+  {% endfor %}
+</ul>
+{% else %}<p>Not covered yet</p>{% endfor %}
+
+<h3>Citizenship</h3>
+{% for item in found.citizenship %}
+<table>{% for name, text in item.details %}<tr><th>{{ name }}</th><td class="value">{{ text }}</td></tr>{% endfor %}</table>
+{{ evidence(item.evidence) }}
+{% else %}<p>Not covered yet</p>{% endfor %}
+
+<h3>Money</h3>
+{% block currency %}{% endblock %}
+{% for heading, rows in money_tables %}
+<h4>{{ heading }}</h4>
+{% if rows %}
+<table>
+  <tr><th>Measure</th><th>Amount</th><th>Source and status</th></tr>
+  {% for row in rows %}
+  <tr>
+    <td>{{ row.measure }}</td>
+    <td>{{ row.amount }}{% if row.flag %}<br><small>Note: {{ row.flag }}</small>{% endif %}<br><small>For {{ row.household }}</small></td>
+    <td>{{ evidence(row.evidence) }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}<p>Not covered yet</p>{% endif %}
+{% endfor %}
+
+<h3>IT domains</h3>
+<p><small>In the source's order, which is not a ranking.</small></p>
+<ul>
+  {% for domain in found.domains %}<li>{{ domain.name }}<br>{{ evidence(domain.evidence) }}</li>
+  {% else %}<li>Not covered yet</li>{% endfor %}
+</ul>
+
+<h3>Safety, health and family notes</h3>
+{% for topic, notes in found.notes|groupby("topic") %}
+<h4>{{ topic.replace("_", " ").capitalize() }}</h4>
+<ul>
+  {% for note in notes %}
+  <li><span class="value">{{ note.text }}</span>
+    {% if note.safety_score is not none %}<br>Score {{ note.safety_score }} out of 10 (PDF's rating, method not stated){% endif %}
+    <br>{{ evidence(note.evidence) }}</li>
+  {% endfor %}
+</ul>
+{% else %}<p>Not covered yet</p>{% endfor %}
+{% endblock %}
