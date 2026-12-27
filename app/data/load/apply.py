@@ -28,7 +28,7 @@ from app.data.versioning import new_version
 
 LOADER_PREFIX = "loader:"
 ORIGIN = "IN"
-REVIEWED = ("verified", "under_review")
+REVIEWED = ("verified", "under_review", "rejected")
 
 
 @dataclass

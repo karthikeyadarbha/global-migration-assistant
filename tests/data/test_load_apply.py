@@ -148,7 +148,7 @@ def test_changed_note_keeps_links_and_changed_list_updates_them(session_factory,
 
 
 # 5
-@pytest.mark.parametrize("status", ["verified", "under_review"])
+@pytest.mark.parametrize("status", ["verified", "under_review", "rejected"])
 def test_reviewed_record_is_skipped(session_factory, folder, status):
     load(session_factory, folder)
     # Set by a loader actor, so only the status rule can protect the row.

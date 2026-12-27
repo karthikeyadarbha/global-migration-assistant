@@ -16,7 +16,7 @@ from app.data.audit import acting_as
 from app.data.models_reference import Country, Destination, HouseholdProfile, Source
 from app.data.session import make_engine, make_session_factory
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(params=["sqlite", "postgresql"])
