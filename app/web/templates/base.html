@@ -23,7 +23,7 @@
     <h1><a href="/">Global Migration Assistant</a></h1>
     {% if member %}
     <nav>
-      <a href="/destinations">Destinations</a>
+      <a href="/destinations">Destinations</a> · <a href="/safety">Safety scores</a> · <a href="/roles">Role tracks</a>
       {% if member.role == "reviewer" %} · <a href="/records">Review portal</a>{% endif %}
     </nav>
     <form method="post" action="/signout">

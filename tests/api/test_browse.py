@@ -143,3 +143,39 @@ def test_unknown_destination_is_404(tester, number):
 
 def test_the_baseline_has_no_page(tester, data):
     assert tester.get(f"/destinations/{data['India']}").status_code == 404
+
+
+# Task 4: currency, safety scores and role tracks
+def test_chosen_currency_shows_amounts_rate_and_date(tester, data):
+    url = f"/destinations/{data['Alpha']}"
+    page = tester.get(f"{url}?currency=EUR").text
+    assert "about EUR 136,000 to 187,000 a year" in page
+    assert "about EUR 1,010 to 2,440 a month" in page  # the baseline too
+    assert "1 EUR = ₹98.53 on 2026-12-20" in page
+    assert "12 to 15%" in page
+    # Not remembered: the next visit is in rupees again.
+    assert "INR 13,400,000" in tester.get(url).text
+
+
+@pytest.mark.parametrize("currency", ["XXX", "", "INR"])
+def test_unknown_currency_shows_rupees(tester, data, currency):
+    page = tester.get(f"/destinations/{data['Alpha']}?currency={currency}").text
+    assert "INR 13,400,000 to 18,400,000 a year" in page
+    assert " = ₹" not in page
+
+
+def test_safety_page_lists_scores_first(tester):
+    page = tester.get("/safety").text
+    assert page.index(">Alpha<") < page.index(">Zeta<")
+    assert "9.7" in page and "method not stated" in page
+    assert "from PDF, not yet verified" in page
+
+
+def test_roles_page_shows_status(tester):
+    page = tester.get("/roles").text
+    assert "Data Analyst" in page and "from PDF, not yet verified" in page
+
+
+@pytest.mark.parametrize("path", ["/safety", "/roles"])
+def test_new_pages_need_sign_in(client, data, path):
+    assert client.get(path, follow_redirects=False).status_code == 303

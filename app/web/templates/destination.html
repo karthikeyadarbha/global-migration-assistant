@@ -25,7 +25,14 @@
 {% else %}<p>Not covered yet</p>{% endfor %}
 
 <h3>Money</h3>
-{% block currency %}{% endblock %}
+<form method="get">
+  <label for="currency" style="display:inline">Currency</label>
+  <select id="currency" name="currency">
+    {% for code in currencies %}<option {% if code == currency %}selected{% endif %}>{{ code }}</option>{% endfor %}
+  </select>
+  <button>Show</button>
+</form>
+{% if rate_line %}<p>{{ rate_line }}. Converted amounts are rounded.</p>{% endif %}
 {% for heading, rows in money_tables %}
 <h4>{{ heading }}</h4>
 {% if rows %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_evidence.html" import evidence %}
+{% block title %}Role tracks{% endblock %}
+{% block content %}
+<h2>Role tracks</h2>
+<ul>
+  {% for role in roles %}
+  <li><strong>{{ role.name }}</strong> ({{ role.group }}){% if role.description %}<br>{{ role.description }}{% endif %}<br>{{ evidence(role.evidence) }}</li>
+  {% else %}<li>Not covered yet</li>{% endfor %}
+</ul>
+{% endblock %}

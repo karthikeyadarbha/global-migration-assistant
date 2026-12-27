@@ -100,9 +100,9 @@ export TEST_POSTGRES_URL="${MIGRATION_DATABASE_URL%/gma}/gma_test"
 pytest
 ```
 
-## 7. Review portal
+## 7. Tester pages and review portal
 
-Named reviewers check records and mark them verified, needing work or rejected. It runs on this machine only.
+One web app. Invited testers read the stored facts: destinations, safety scores and role tracks, with money in rupees or another currency. Named reviewers also check records and mark them verified, needing work or rejected. It runs on this machine only.
 
 If your `.env` was made before the portal existed, add its three settings once:
 
@@ -168,8 +168,9 @@ docker compose stop               # keeps the data
 | --- | --- |
 | `app/data` | tables, sessions, audit trail, versioning and the loader |
 | `app/review` | approval rules and key commands |
-| `app/api`, `app/web` | the review portal: routes, then pages and queries |
-| `app/core`, `gateway`, `monitor` | empty for now |
+| `app/core` | what a tester may see, and currency conversion |
+| `app/api`, `app/web` | tester pages and review portal: routes, then templates and queries |
+| `app/gateway`, `monitor` | empty for now |
 | `migrations` | schema changes |
 | `data/baseline` | the starting data |
 | `db/init` | role creation on first start |

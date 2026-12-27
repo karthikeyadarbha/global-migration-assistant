@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_evidence.html" import evidence %}
+{% block title %}Safety scores{% endblock %}
+{% block content %}
+<h2>Safety scores</h2>
+<p>Scores out of 10 are the PDF's rating, method not stated. Highest first.</p>
+<table>
+  <tr><th>Destination</th><th>Score</th><th>Source and status</th></tr>
+  {% for item in scores %}
+  <tr>
+    <td><a href="/destinations/{{ item.place.destination_id }}">{{ item.place.name }}</a></td>
+    {% if item.note %}<td>{{ item.note.safety_score }}</td><td>{{ evidence(item.note.evidence) }}</td>
+    {% else %}<td colspan="2">Not covered yet</td>{% endif %}
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}
