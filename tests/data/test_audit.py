@@ -1,7 +1,7 @@
 """Actors, audit columns, the audit log, and who may change it."""
 
 import os
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pytest
 from sqlalchemy import inspect, select, text
@@ -10,7 +10,7 @@ from sqlalchemy.exc import ProgrammingError
 
 from app.data.audit import NoActorError, acting_as
 from app.data.models_facts import Note
-from app.data.models_ops import AuditLog
+from app.data.models_ops import AccessKey, AuditLog
 from app.data.models_reference import Country
 from app.data.session import make_engine, make_session_factory
 
@@ -110,8 +110,9 @@ def test_no_log_row_when_audit_log_is_off(session, monkeypatch, setting):
     assert country.created_by == "test"  # the audit columns are still filled
 
 
-# Integration 1 and 2
-def test_app_role_can_add_to_audit_log_but_not_change_it(database_url, alembic):
+@pytest.fixture
+def app_engine(database_url, alembic):
+    """The migrated PostgreSQL database, connected as gma_app."""
     url = make_url(database_url)
     if url.get_backend_name() != "postgresql":
         pytest.skip("permissions exist only in PostgreSQL")
@@ -121,21 +122,45 @@ def test_app_role_can_add_to_audit_log_but_not_change_it(database_url, alembic):
 
     alembic("upgrade", "head")
     engine = make_engine(url.set(username="gma_app", password=password))
-    try:
-        with make_session_factory(engine)() as session, acting_as("app"):
-            assert session.scalar(text("select current_user")) == "gma_app"
-            session.add(Country(country_code="IN", name="India"))
-            session.commit()
-            assert [e.table_name for e in log_rows(session)] == ["country"]
+    yield engine
+    engine.dispose()
 
-        for statement in (
-            "UPDATE audit_log SET changed_by = 'someone else'",
-            "DELETE FROM audit_log",
-            "TRUNCATE audit_log",
-            "UPDATE alembic_version SET version_num = '0001'",
-        ):
-            with engine.connect() as connection:
-                with pytest.raises(ProgrammingError, match="permission denied"):
-                    connection.execute(text(statement))
-    finally:
-        engine.dispose()
+
+def assert_denied(engine, *statements):
+    for statement in statements:
+        with engine.connect() as connection:
+            with pytest.raises(ProgrammingError, match="permission denied"):
+                connection.execute(text(statement))
+
+
+# Integration 1 and 2
+def test_app_role_can_add_to_audit_log_but_not_change_it(app_engine):
+    with make_session_factory(app_engine)() as session, acting_as("app"):
+        assert session.scalar(text("select current_user")) == "gma_app"
+        session.add(Country(country_code="IN", name="India"))
+        session.commit()
+        assert [e.table_name for e in log_rows(session)] == ["country"]
+
+    assert_denied(
+        app_engine,
+        "UPDATE audit_log SET changed_by = 'someone else'",
+        "DELETE FROM audit_log",
+        "TRUNCATE audit_log",
+        "UPDATE alembic_version SET version_num = '0001'",
+    )
+
+
+def test_app_role_cannot_delete_an_access_key(app_engine):
+    with make_session_factory(app_engine)() as session, acting_as("app"):
+        key = AccessKey(
+            name="Asha", role="reviewer", key_hash="a" * 64,
+            expires_at=datetime.now(timezone.utc),
+        )
+        session.add(key)
+        session.commit()
+        key.revoked_at = datetime.now(timezone.utc)
+        session.commit()
+
+    assert_denied(
+        app_engine, "DELETE FROM access_key", "TRUNCATE access_key"
+    )

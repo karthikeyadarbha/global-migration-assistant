@@ -23,6 +23,7 @@ _RESET = dict(
     checked_by=None,
     review_due=None,
     superseded_at=None,
+    review_comment=None,
 )
 _AUDIT = {"created_at", "created_by", "updated_at", "updated_by"}
 _MANAGED = _AUDIT | set(_RESET) | {"record_key", "version"}

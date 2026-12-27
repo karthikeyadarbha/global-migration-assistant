@@ -36,3 +36,19 @@ class AuditLog(Base):
     new_value: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     changed_by: Mapped[str] = mapped_column(String)
     changed_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class AccessKey(AuditColumns, Base):
+    """A personal invite key. Only its hash is stored; revoked, never deleted."""
+
+    __tablename__ = "access_key"
+    __table_args__ = (
+        CheckConstraint("role IN ('reviewer', 'tester')", name="role_valid"),
+    )
+
+    access_key_id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String)
+    role: Mapped[str] = mapped_column(String(20))
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)

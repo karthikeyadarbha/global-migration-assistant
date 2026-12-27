@@ -9,6 +9,7 @@ from sqlalchemy import (
     Index,
     MetaData,
     String,
+    Text,
     UniqueConstraint,
     event,
     text,
@@ -77,6 +78,7 @@ class FactColumns:
         String(20), default="unverified", server_default="unverified"
     )
     superseded_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    review_comment: Mapped[str | None] = mapped_column(Text)
 
 
 # Added by an event, not __table_args__, so that a model declaring its own
@@ -93,7 +95,7 @@ def _add_fact_constraints(mapper, cls):
     table.append_constraint(UniqueConstraint("record_key", "version"))
     table.append_constraint(
         CheckConstraint(
-            "status IN ('unverified', 'verified', 'under_review')",
+            "status IN ('unverified', 'verified', 'under_review', 'rejected')",
             name="status_valid",
         )
     )

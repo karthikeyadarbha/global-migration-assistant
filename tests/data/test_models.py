@@ -17,6 +17,7 @@ from app.data.models_facts import (
     RouteRequirement,
     VisaRoute,
 )
+from app.data.models_ops import AccessKey
 from app.data.models_reference import Destination
 
 FACT_MODELS = [
@@ -175,4 +176,41 @@ def test_duplicate_note_destination_is_rejected(session, reference, audit):
         session, NoteDestination(**pair),
         "pk_note_destination",
         "UNIQUE constraint failed: note_destination.note_id",
+    )
+
+
+def test_rejected_status_with_a_comment_is_accepted(session, make_fact):
+    session.add(make_fact(status="rejected", review_comment="wrong figure"))
+    session.commit()
+
+
+def test_unknown_status_is_rejected(session, make_fact):
+    row = make_fact(status="bogus")
+    name = f"ck_{row.__tablename__}_status_valid"
+    assert_rejected(session, row, name, f"CHECK constraint failed: {name}")
+
+
+def _key(audit, **changes):
+    values = dict(
+        name="Asha", role="reviewer", key_hash="a" * 64,
+        expires_at=datetime.now(timezone.utc),
+    )
+    return AccessKey(**{**values, **audit, **changes})
+
+
+def test_access_key_with_unknown_role_is_rejected(session, audit):
+    assert_rejected(
+        session, _key(audit, role="admin"),
+        "ck_access_key_role_valid",
+        "CHECK constraint failed: ck_access_key_role_valid",
+    )
+
+
+def test_repeated_key_hash_is_rejected(session, audit):
+    session.add(_key(audit))
+    session.commit()
+    assert_rejected(
+        session, _key(audit, name="Ravi"),
+        "uq_access_key_key_hash",
+        "UNIQUE constraint failed: access_key.key_hash",
     )

@@ -25,6 +25,7 @@ Every key column carries its table’s name, such as `destination_id`, so it rea
 | `note` | A safety, health or family note | `note_id`, `destination_id` (optional), topic, text, safety score, states\_visa\_rule |
 | `note_destination` | A country a general note names | `note_id`, `destination_id` |
 | `term` | A word or synonym from the vocabulary | `term_id`, `destination_id` (if local), concept, word |
+| `access_key` | A personal invite key for a reviewer or tester | `access_key_id`, name, role, key hash, expiry, revoked date |
 | `change_item` | A detected source change | `change_item_id`, `source_id`, tier, detected, due, state, reviewer, decision |
 
 `states_visa_rule` on a note is yes, no or empty, and a reviewer sets it. A yes note follows the visa rule: nothing unverified reaches testers or the public. An empty note, not yet classified, stays hidden.
@@ -42,7 +43,8 @@ No source yet pairs roles with domains, so `role_track_it_domain` starts empty a
 | `source_id` and `source_locator` | Where it came from, with page or section |
 | `as_of` | When the source stated it |
 | `checked_on`, `checked_by`, `review_due` | Review trail |
-| `status` | Unverified, verified or under review |
+| `status` | Unverified, verified, under review or rejected. A rejected record is hidden from testers and users |
+| `review_comment` | Why the record needs work or was rejected |
 | `superseded_at` | Empty for the current version |
 
 An update adds a new version and marks the old one superseded, so nothing is overwritten. Public users see verified facts only; invited testers also see unverified money, domain, role and note facts, labelled. Unverified visa facts stay with the team, as the visa module requires.

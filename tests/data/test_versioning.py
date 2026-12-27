@@ -190,3 +190,23 @@ def test_rollback_undoes_the_new_version(session, route):
     assert session.scalars(select(VisaRoute)).all() == [old]
     assert session.scalars(select(RouteRequirement)).all() == [requirement]
     assert old.superseded_at is None and requirement.superseded_at is None
+
+
+def test_new_version_of_a_rejected_row_has_no_comment(session, route):
+    old, old_requirement = route
+    for row in (old, old_requirement):
+        row.status, row.review_comment = "rejected", "wrong"
+    session.commit()
+
+    new = new_version(session, old, {})
+    session.commit()
+
+    copy = session.scalars(
+        select(RouteRequirement).where(
+            RouteRequirement.visa_route_id == new.visa_route_id
+        )
+    ).one()
+    for row in (new, copy):
+        assert_fresh(row, version=2)
+        assert row.review_comment is None
+    assert old.review_comment == old_requirement.review_comment == "wrong"
