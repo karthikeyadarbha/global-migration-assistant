@@ -14,7 +14,7 @@ from app.review.keys import hash_key, main as keys
 
 
 def signed_in(client):
-    return client.get("/", follow_redirects=False).status_code == 200
+    return client.get("/records", follow_redirects=False).status_code == 200
 
 
 def change_key(session_factory, **values):
@@ -110,7 +110,7 @@ def test_post_without_the_token_is_refused(client, issue, sent):
 
 def test_sign_out(client, issue):
     sign_in(client, issue())
-    client.post("/signout", data={"csrf_token": token(client, "/")})
+    client.post("/signout", data={"csrf_token": token(client, "/signin")})
     assert not signed_in(client)
 
 

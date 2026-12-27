@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<p><a href="{{ list_link }}">Back to the list</a>{% if next_link %} · <a href="{{ next_link }}">Next record</a>{% endif %}</p>
+<h2>{{ title }}</h2>
+<p>
+  <strong>{{ row.status.replace("_", " ") }}</strong> · {{ kind.replace("_", " ") }} · version {{ row.version }}
+  {% if row.checked_on %} · checked {{ row.checked_on }} by {{ row.checked_by }}{% endif %}
+  {% if row.review_due %} · review due {{ row.review_due }}{% endif %}
+</p>
+{% if row.review_comment %}<p class="error">{{ row.review_comment }}</p>{% endif %}
+{% if not is_current %}<p class="error">This is an old version.{% if current_link %} <a href="{{ current_link }}">Open the current one</a>.{% endif %}</p>{% endif %}
+
+<table>
+  {% for name, value in values.items() %}<tr><th>{{ name }}</th><td class="value">{{ value }}</td></tr>{% endfor %}
+</table>
+
+<h3>Source</h3>
+<p>
+  {% if clickable %}<a href="{{ source.link }}" target="_blank" rel="noopener noreferrer">{{ source.link }}</a>
+  {% else %}{{ source.link }} (not a web address){% endif %}
+  · {{ source.owner }}<br>
+  Page or section: {{ row.source_locator or "not given" }} · Source date: {{ row.as_of or "not given" }}
+</p>
+
+{% if kind == "visa_route" %}
+<h3>Requirements</h3>
+<ul>
+  {% for child, link in requirements %}<li><a href="{{ link }}">{{ child.kind }}: {{ child.value if child.value is not none else "" }} {{ child.currency or "" }} {{ child.period or "" }}</a> ({{ child.status.replace("_", " ") }})</li>
+  {% else %}<li>None yet.</li>{% endfor %}
+</ul>
+{% endif %}
+
+{% if is_current %}
+<h3>Actions</h3>
+<p><a href="{{ edit_link }}">Edit</a></p>
+<fieldset>
+  <legend>Approve</legend>
+  <form method="post" action="{{ action('approve') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="seen" value="{{ row.updated_at.isoformat() }}">
+    <label for="review_due">Next review date (leave empty for {{ default_due or "none: add a source date first" }})</label>
+    <input type="date" id="review_due" name="review_due">
+    <button>Approve</button>
+  </form>
+</fieldset>
+{% for name, text in [("needs-work", "Needs work"), ("reject", "Reject")] %}
+<fieldset>
+  <legend>{{ text }}</legend>
+  <form method="post" action="{{ action(name) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="seen" value="{{ row.updated_at.isoformat() }}">
+    <label for="reason-{{ name }}">Reason</label>
+    <textarea id="reason-{{ name }}" name="reason" rows="2" required></textarea>
+    <button>{{ text }}</button>
+  </form>
+</fieldset>
+{% endfor %}
+{% endif %}
+
+<h3>History</h3>
+<ul>
+  {% for version, link, differs in versions %}
+  <li><a href="{{ link }}">Version {{ version.version }}</a>: {{ version.status.replace("_", " ") }}, last changed by {{ version.updated_by }}
+    {% if differs %}<table>
+      <tr><th>Changed</th><th>Before</th><th>After</th></tr>
+      {% for name, before, after in differs %}<tr><td>{{ name }}</td><td class="value">{{ before }}</td><td class="value">{{ after }}</td></tr>{% endfor %}
+    </table>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+<h3>Audit log</h3>
+<table>
+  <tr><th>When (UTC)</th><th>Who</th><th>What</th></tr>
+  {% for entry in log %}
+  <tr><td>{{ entry.changed_at.strftime("%Y-%m-%d %H:%M") }}</td><td>{{ entry.changed_by }}</td>
+    <td>{{ entry.action }}{% if entry.action == "update" %}: {{ entry.new_value.keys() | reject("in", ["updated_at", "updated_by"]) | join(", ") }}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="3">No entries.</td></tr>{% endfor %}
+</table>
+{% endblock %}

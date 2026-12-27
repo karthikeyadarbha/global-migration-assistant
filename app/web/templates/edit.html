@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<h2>{{ heading }}</h2>
+<p>Saving makes a new, unverified version. The old one stays in the history.</p>
+<form method="post" action="{{ action }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="seen" value="{{ seen }}">
+  <fieldset>
+    <legend>Values</legend>
+    {% for field in fields %}
+    <label for="{{ field.name }}">{{ field.label }}{% if field.hint %} ({{ field.hint }}){% endif %}</label>
+    {% if field.widget == "textarea" %}
+    <textarea id="{{ field.name }}" name="{{ field.name }}" rows="3">
+{{ values.get(field.name, "") }}</textarea>
+    {% elif field.widget == "select" %}
+    <select id="{{ field.name }}" name="{{ field.name }}">
+      <option value="">not set</option>
+      {% for choice in field.choices %}<option value="{{ choice }}" {% if values.get(field.name) == choice %}selected{% endif %}>{{ choice }}</option>{% endfor %}
+    </select>
+    {% else %}
+    <input class="wide" id="{{ field.name }}" name="{{ field.name }}" value="{{ values.get(field.name, '') }}">
+    {% endif %}
+    {% endfor %}
+    {% if destinations %}
+    <p>Countries named</p>
+    {% for id, name in destinations.items() %}<label style="display:inline-block; margin-right:1rem"><input type="checkbox" name="destinations" value="{{ id }}" {% if id in named %}checked{% endif %}> {{ name }}</label>{% endfor %}
+    {% endif %}
+  </fieldset>
+  <fieldset>
+    <legend>Where this came from</legend>
+    {% if source %}<p>Now: {{ source.link }} · {{ row.source_locator or "no page given" }} · {{ row.as_of or "no date" }}</p>{% endif %}
+    <label for="source_link">Source web address{% if source %} (leave as it is to keep the source){% endif %}</label>
+    <input class="wide" id="source_link" name="source_link" value="{{ values.get('source_link', '') }}">
+    <label for="source_locator">Page or section (required)</label>
+    <input class="wide" id="source_locator" name="source_locator" value="{{ values.get('source_locator', '') }}" required>
+    <label for="as_of">Date the source states (year-month-day; needed for a new address)</label>
+    <input id="as_of" name="as_of" value="{{ values.get('as_of', '') }}">
+    <label for="source_owner">Owner of a new address</label>
+    <input class="wide" id="source_owner" name="source_owner" value="{{ values.get('source_owner', '') }}">
+    <label for="source_type">Type of a new address</label>
+    <select id="source_type" name="source_type">
+      {% for type in source_types %}<option {% if values.get("source_type") == type %}selected{% endif %}>{{ type }}</option>{% endfor %}
+    </select>
+  </fieldset>
+  <p><button>Save</button> <a href="{{ cancel }}">Cancel</a></p>
+</form>
+{% endblock %}

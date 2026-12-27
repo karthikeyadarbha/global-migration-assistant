@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Records{% endblock %}
+{% block content %}
+<h2>Records</h2>
+<p>
+  {% for status, count in counts.items() %}
+  <a href="/records{{ filters.query_string(status=status, after=None) }}">{{ status.replace("_", " ") }}: {{ count }}</a>{% if not loop.last %} · {% endif %}
+  {% endfor %}
+</p>
+<form method="get" action="/records">
+  <select name="type" aria-label="Type">
+    <option value="">All types</option>
+    {% for type in types %}<option value="{{ type }}" {% if filters.type == type %}selected{% endif %}>{{ type.replace("_", " ") }}</option>{% endfor %}
+  </select>
+  <select name="destination" aria-label="Destination">
+    <option value="">All destinations</option>
+    {% for id, name in destinations.items() %}<option value="{{ id }}" {% if filters.destination == id %}selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <select name="status" aria-label="Status">
+    <option value="">All statuses</option>
+    {% for status in statuses %}<option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status.replace("_", " ") }}</option>{% endfor %}
+  </select>
+  <label style="display:inline"><input type="checkbox" name="overdue" value="1" {% if filters.overdue %}checked{% endif %}> Review overdue</label>
+  <button>Filter</button>
+</form>
+<p>{{ total }} record{{ "" if total == 1 else "s" }}. Page {{ page }}.</p>
+<table>
+  <tr><th>Type</th><th>Record</th><th>Status</th><th>Review due</th></tr>
+  {% for row, title, link in rows %}
+  <tr>
+    <td>{{ row.__tablename__.replace("_", " ") }}</td>
+    <td><a href="{{ link }}">{{ title }}</a></td>
+    <td>{{ row.status.replace("_", " ") }}</td>
+    <td>{{ row.review_due or "" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p>
+  {% if previous is not none %}<a href="/records{{ previous }}">Previous page</a>{% endif %}
+  {% if following is not none %}<a href="/records{{ following }}">Next page</a>{% endif %}
+</p>
+{% endblock %}

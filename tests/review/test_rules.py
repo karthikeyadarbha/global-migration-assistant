@@ -58,7 +58,7 @@ def add(session, reference, web_source):
                 **destination,
                 household_profile_id=reference["household_profile_id"],
                 measure="savings", low=Decimal("1"), high=Decimal("2"),
-                unit="month", currency="INR", as_of=TODAY,
+                unit="per_month", currency="INR", as_of=TODAY,
             ),
             Note: dict(topic="safety", text="text", states_visa_rule=False),
             ItDomain: dict(**destination, name="domain", list_order=1),
@@ -291,12 +291,13 @@ def test_countries_only_edit_is_kept_by_a_reload(session_factory, tmp_path):
     [
         (MoneyFigure, {}, {"low": Decimal("3")}, "Low"),
         (MoneyFigure, {}, {"currency": "EUR"}, "INR"),
+        (MoneyFigure, {}, {"unit": "per month"}, "per_month"),
         (MoneyFigure, {}, {"low": None}, "required"),
         (MoneyFigure, {}, {"high": Decimal("1.005")}, "decimal places"),
         (MoneyFigure, {}, {"high": Decimal("1e30")}, "too large"),
-        (MoneyFigure, {"measure": "tax_rate", "currency": None},
+        (MoneyFigure, {"measure": "tax_rate", "unit": "percent", "currency": None},
          {"high": Decimal("101")}, "0 to 100"),
-        (MoneyFigure, {"measure": "tax_rate", "currency": None},
+        (MoneyFigure, {"measure": "tax_rate", "unit": "percent", "currency": None},
          {"currency": "INR"}, "no currency"),
         (Note, {}, {"safety_score": Decimal("11")}, "0 to 10"),
         (Note, {"topic": "health"}, {"safety_score": Decimal("5")}, "safety note"),
@@ -328,7 +329,7 @@ def test_each_action_is_logged_with_the_reviewer(session, add, monkeypatch):
         assert entries
         return {e.changed_by for e in entries}, len(entries) + count
 
-    count = 0
+    count = len(session.scalars(select(AuditLog)).all())  # from the setup
     for name, action, extra in (
         ("asha", approve, {}),
         ("ravi", needs_work, {"reason": "hm"}),

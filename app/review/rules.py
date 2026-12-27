@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.data.audit import acting_as
 from app.data.base import FactColumns
+from app.data.load.read import MEASURE_UNITS
 from app.data.models_facts import (
     Citizenship,
     ItDomain,
@@ -195,6 +196,8 @@ def _check_values(row: FactColumns, values: dict) -> None:
     """Rules about the values the new version would hold."""
     if isinstance(row, MoneyFigure):
         low, high, currency = values["low"], values["high"], values["currency"]
+        if values["unit"] != MEASURE_UNITS[row.measure]:
+            raise RuleError(f"The unit of this figure is {MEASURE_UNITS[row.measure]}.")
         if low > high:
             raise RuleError("Low must not be more than high.")
         if row.measure == "tax_rate":

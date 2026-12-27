@@ -7,8 +7,7 @@ from fastapi.responses import RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import auth
-from app.api.pages import render
+from app.api import auth, records
 from app.api.security import (
     SESSION_LENGTH,
     AttemptLimit,
@@ -45,13 +44,14 @@ def create_app() -> FastAPI:
         allowed_hosts=[h.strip() for h in hosts.split(",") if h.strip()],
     )
     app.include_router(auth.router)
+    app.include_router(records.router)
 
     @app.exception_handler(NotSignedIn)
     def to_sign_in(request: Request, error: NotSignedIn):
         return RedirectResponse("/signin", status_code=303)
 
     @app.get("/", dependencies=[Depends(require_reviewer)])
-    def home(request: Request):
-        return render(request, "base.html")
+    def home():
+        return RedirectResponse("/records", status_code=303)
 
     return app
