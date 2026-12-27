@@ -10,7 +10,14 @@ from conftest import sign_in, token
 from sqlalchemy import select
 
 from app.data.audit import acting_as
-from app.data.models_facts import ItDomain, MoneyFigure, Note
+from app.data.models_facts import (
+    Citizenship,
+    ItDomain,
+    MoneyFigure,
+    Note,
+    RouteRequirement,
+    VisaRoute,
+)
 
 TODAY = datetime.now(timezone.utc).date()
 WEB = "https://example.org/rules"
@@ -253,3 +260,69 @@ def test_script_is_shown_as_text_and_other_links_are_not_clickable(
 ])
 def test_unknown_type_or_id_is_404(signed, path):
     assert signed.get(path).status_code == 404
+
+
+# Task 5: adding visa records
+def submit(client, url, **values):
+    csrf = hidden(client.get(url), "csrf_token")
+    source = dict(
+        source_link="https://gov.example/visa", source_owner="Gov",
+        source_type="government", source_locator="s1", as_of=str(TODAY),
+    )
+    return client.post(
+        url, data={"csrf_token": csrf, **source, **values},
+        follow_redirects=False,
+    )
+
+
+def test_add_a_route_a_requirement_and_citizenship(signed, data, session_factory):
+    alpha = str(data["alpha"])
+    response = submit(
+        signed, "/records/visa_route/new",
+        destination_id=alpha, route_type="work", name="Work Pass",
+    )
+    assert response.status_code == 303
+    route_url = response.headers["location"]
+    page = signed.get(route_url)
+    link = re.search(r'href="(/records/route_requirement/new\?route=\d+)"', page.text)
+
+    response = submit(signed, link.group(1), kind="salary", value="5000")
+    assert response.status_code == 303
+    assert "salary: 5000.00" in signed.get(route_url).text
+
+    response = submit(signed, "/records/citizenship/new", destination_id=alpha)
+    assert response.status_code == 303
+
+    with session_factory() as session:
+        keys = [
+            session.scalars(select(model.record_key)).one()
+            for model in (VisaRoute, RouteRequirement, Citizenship)
+        ]
+    assert keys == [
+        "visa-in-alpha-work-pass",
+        "visa-in-alpha-work-pass-req-salary-1",
+        "citizenship-in-alpha",
+    ]
+
+
+def test_refused_add_shows_the_reason_and_saves_nothing(
+    signed, data, session_factory
+):
+    response = submit(
+        signed, "/records/visa_route/new", destination_id=str(data["alpha"]),
+        route_type="work", name="Kept name", source_link="book.pdf",
+    )
+    assert response.status_code == 422
+    assert "http://" in response.text and 'value="Kept name"' in response.text
+    with session_factory() as session:
+        assert session.scalars(select(VisaRoute)).all() == []
+
+
+@pytest.mark.parametrize("kind", ["note", "money_figure", "it_domain",
+                                  "role_track", "nothing"])
+def test_only_visa_records_have_an_add_page(signed, kind):
+    assert signed.get(f"/records/{kind}/new").status_code == 404
+
+
+def test_requirement_needs_a_route(signed):
+    assert signed.get("/records/route_requirement/new").status_code == 404

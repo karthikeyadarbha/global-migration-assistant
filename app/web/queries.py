@@ -23,7 +23,8 @@ STATUSES = ("unverified", "verified", "under_review", "rejected")
 _MAX_ID = 2**31 - 1
 
 
-def _number(text) -> int | None:
+def to_id(text) -> int | None:
+    """An id from the address, or None if it cannot be one."""
     text = str(text or "")
     if text.isascii() and text.isdigit() and len(text) <= 10:
         value = int(text)
@@ -47,10 +48,10 @@ class Filters:
         kind, status = params.get("type"), params.get("status")
         return cls(
             type=kind if kind in TABLES else None,
-            destination=_number(params.get("destination")),
+            destination=to_id(params.get("destination")),
             status=status if status in STATUSES else None,
             overdue=params.get("overdue") == "1",
-            after=_number(params.get("after")),
+            after=to_id(params.get("after")),
         )
 
     def query_string(self, **extra) -> str:
@@ -72,7 +73,7 @@ def record_id(row) -> int:
 
 
 def get(session: Session, kind: str, number: str):
-    model, key = TABLES.get(kind), _number(number)
+    model, key = TABLES.get(kind), to_id(number)
     return session.get(model, key) if model and key else None
 
 
@@ -141,8 +142,11 @@ def next_record(session: Session, row, filters: Filters):
     return session.scalars(query.order_by(_id_column(model)).limit(1)).first()
 
 
-def destinations(session: Session) -> dict[int, str]:
+def destinations(session: Session, *, moving_to=False) -> dict[int, str]:
+    """Names by id; moving_to leaves out the baseline."""
     query = select(Destination).order_by(Destination.name)
+    if moving_to:
+        query = query.where(Destination.is_baseline.is_(False))
     return {d.destination_id: d.name for d in session.scalars(query)}
 
 

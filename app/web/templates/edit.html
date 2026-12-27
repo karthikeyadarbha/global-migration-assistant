@@ -2,12 +2,19 @@
 {% block title %}{{ heading }}{% endblock %}
 {% block content %}
 <h2>{{ heading }}</h2>
-<p>Saving makes a new, unverified version. The old one stays in the history.</p>
+<p>{% if adding %}The record starts as unverified.{% else %}Saving makes a new, unverified version. The old one stays in the history.{% endif %}</p>
 <form method="post" action="{{ action }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-  <input type="hidden" name="seen" value="{{ seen }}">
+  {% if not adding %}<input type="hidden" name="seen" value="{{ seen }}">{% endif %}
   <fieldset>
     <legend>Values</legend>
+    {% if choose is defined and choose is not none %}
+    <label for="destination_id">Destination</label>
+    <select id="destination_id" name="destination_id">
+      <option value="">choose</option>
+      {% for id, name in choose.items() %}<option value="{{ id }}" {% if values.get("destination_id") == id|string %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    {% endif %}
     {% for field in fields %}
     <label for="{{ field.name }}">{{ field.label }}{% if field.hint %} ({{ field.hint }}){% endif %}</label>
     {% if field.widget == "textarea" %}
@@ -34,7 +41,7 @@
     <input class="wide" id="source_link" name="source_link" value="{{ values.get('source_link', '') }}">
     <label for="source_locator">Page or section (required)</label>
     <input class="wide" id="source_locator" name="source_locator" value="{{ values.get('source_locator', '') }}" required>
-    <label for="as_of">Date the source states (year-month-day; needed for a new address)</label>
+    <label for="as_of">Date the source states (year-month-day; {% if adding %}required{% else %}needed for a new address{% endif %})</label>
     <input id="as_of" name="as_of" value="{{ values.get('as_of', '') }}">
     <label for="source_owner">Owner of a new address</label>
     <input class="wide" id="source_owner" name="source_owner" value="{{ values.get('source_owner', '') }}">

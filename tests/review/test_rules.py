@@ -22,10 +22,11 @@ from app.data.models_facts import (
     VisaRoute,
 )
 from app.data.models_ops import AuditLog
-from app.data.models_reference import Source
+from app.data.models_reference import Destination, Source
 from app.review.rules import (
     RuleError,
     StaleRecord,
+    add as add_record,
     approve,
     default_review_due,
     edit,
@@ -339,3 +340,115 @@ def test_each_action_is_logged_with_the_reviewer(session, add, monkeypatch):
         action(session, row, **by(row, name), **extra)
         actors, count = actors_since(count)
         assert actors == {name}
+
+
+# Task 5: adding visa records
+@pytest.fixture
+def new_values(session, reference, web_source):
+    """Valid values for add; the reference destination is not the baseline."""
+    provenance = dict(source_id=web_source, source_locator="s1", as_of=TODAY)
+    destination = dict(destination_id=reference["destination_id"])
+
+    def make(model, **changes):
+        own = {
+            VisaRoute: dict(**destination, route_type="work", name="Tech Pass (A)"),
+            Citizenship: dict(**destination),
+            RouteRequirement: dict(kind="Salary threshold", value=Decimal("10")),
+        }[model]
+        return {**own, **provenance, **changes}
+
+    return make
+
+
+def new_route(session, new_values):
+    return add_record(session, VisaRoute, new_values(VisaRoute), reviewer="asha")
+
+
+def assert_new(row, key):
+    assert (row.record_key, row.version, row.status) == (key, 1, "unverified")
+    assert (row.origin_country_code, row.created_by) == ("IN", "asha")
+
+
+def test_add_builds_the_record_key(session, new_values):
+    route = new_route(session, new_values)
+    assert_new(route, "visa-in-india-tech-pass-a")
+    citizenship = add_record(
+        session, Citizenship, new_values(Citizenship), reviewer="asha")
+    assert_new(citizenship, "citizenship-in-india")
+
+    for number, value in ((1, "10"), (2, "20")):
+        requirement = add_record(
+            session, RouteRequirement,
+            new_values(RouteRequirement, visa_route_id=route.visa_route_id,
+                       value=Decimal(value)),
+            reviewer="asha",
+        )
+        assert_new(
+            requirement,
+            f"visa-in-india-tech-pass-a-req-salary-threshold-{number}",
+        )
+
+
+@pytest.mark.parametrize("model", [VisaRoute, Citizenship])
+def test_duplicate_is_refused_even_when_rejected(session, new_values, model):
+    row = add_record(session, model, new_values(model), reviewer="asha")
+    reject(session, row, **by(row), reason="wrong")
+    with pytest.raises(RuleError, match="already exists"):
+        add_record(session, model, new_values(model), reviewer="ravi")
+
+
+def test_exact_copy_of_a_requirement_is_refused(session, new_values):
+    route = new_route(session, new_values)
+    values = new_values(RouteRequirement, visa_route_id=route.visa_route_id)
+    add_record(session, RouteRequirement, values, reviewer="asha")
+    with pytest.raises(RuleError, match="already has"):
+        add_record(session, RouteRequirement, values, reviewer="asha")
+
+
+def test_requirement_for_an_old_route_version_is_refused(session, new_values):
+    route = new_route(session, new_values)
+    edit(session, route, **by(route),
+         changes=dict(name="New", source_locator="s2"))
+    with pytest.raises(StaleRecord):
+        add_record(
+            session, RouteRequirement,
+            new_values(RouteRequirement, visa_route_id=route.visa_route_id),
+            reviewer="asha",
+        )
+
+
+@pytest.mark.parametrize("changes, message", [
+    ({"source_id": None}, "web address"),
+    ({"source_locator": ""}, "page or section"),
+    ({"as_of": None}, "date"),
+    ({"name": None}, "required"),
+    ({"route_type": "holiday"}, "Route type"),
+    ({"destination_id": None}, "destination"),
+])
+def test_incomplete_record_is_refused(session, new_values, changes, message):
+    with pytest.raises(RuleError, match=message):
+        add_record(session, VisaRoute, new_values(VisaRoute, **changes),
+                   reviewer="asha")
+    assert session.scalars(select(VisaRoute)).all() == []
+
+
+def test_the_pdf_is_not_a_web_source(session, new_values, reference):
+    with pytest.raises(RuleError, match="web address"):
+        add_record(
+            session, VisaRoute,
+            new_values(VisaRoute, source_id=reference["source_id"]),
+            reviewer="asha",
+        )
+
+
+def test_the_baseline_is_not_a_destination(session, new_values, reference):
+    session.get(Destination, reference["destination_id"]).is_baseline = True
+    session.commit()
+    with pytest.raises(RuleError, match="baseline"):
+        new_route(session, new_values)
+
+
+@pytest.mark.parametrize("model", [Note, MoneyFigure, ItDomain, RoleTrack])
+def test_other_tables_cannot_be_added(session, model):
+    with pytest.raises(RuleError, match="cannot be added"):
+        add_record(session, model, {}, reviewer="asha")

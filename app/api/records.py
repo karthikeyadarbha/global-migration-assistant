@@ -12,7 +12,7 @@ from starlette.datastructures import FormData
 from app.api.pages import render
 from app.api.security import Reviewer, checked_form, require_reviewer
 from app.data.audit import acting_as
-from app.data.models_facts import Note, VisaRoute
+from app.data.models_facts import Note, RouteRequirement, VisaRoute
 from app.data.models_reference import Source
 from app.review import rules
 from app.web import forms, queries
@@ -73,6 +73,98 @@ def records(request: Request, session=Depends(_session)):
     )
 
 
+def _addable(kind: str):
+    model = forms.TABLES.get(kind)
+    if model not in rules.ADDABLE:
+        raise HTTPException(404, "Records of this kind cannot be added.")
+    return model
+
+
+def _route(request, session):
+    """The route a new requirement belongs to, from the address."""
+    return _row(session, "visa_route", request.query_params.get("route", ""))
+
+
+def _add_page(request, session, model, route, form=None, status=200, **context):
+    filters = queries.Filters.read(request.query_params)
+    values = {} if form is None else {
+        k: v for k, v in form.items() if isinstance(v, str)
+    }
+    names = queries.destinations(session)
+    kind = forms.label(model.__tablename__).lower()
+    if model is RouteRequirement:
+        heading = f"Add a requirement to {queries.title(session, route, names)}"
+        action = f"/records/{model.__tablename__}/new?route={route.visa_route_id}"
+        cancel, choose = _url(route, filters), None
+    else:
+        heading = f"Add a {kind}"
+        action = f"/records/{model.__tablename__}/new"
+        cancel = "/records"
+        choose = queries.destinations(session, moving_to=True)
+    return render(
+        request, "edit.html", status, heading=heading, adding=True,
+        fields=forms.fields(model), values=values, choose=choose,
+        source_types=rules.SOURCE_TYPES, destinations=None, named=set(),
+        action=action, cancel=cancel, **context,
+    )
+
+
+@router.get("/{kind}/new")
+def add_page(kind: str, request: Request, session=Depends(_session)):
+    model = _addable(kind)
+    route = None
+    if model is RouteRequirement:
+        route = _route(request, session)
+        if route.superseded_at is not None:
+            return _stale(
+                request, session, "visa_route", str(route.visa_route_id),
+                queries.Filters(), "This is an old version of the route.",
+            )
+    return _add_page(request, session, model, route)
+
+
+@router.post("/{kind}/new")
+def add(
+    kind: str, request: Request,
+    form: FormData = Depends(checked_form),
+    reviewer: Reviewer = Depends(require_reviewer),
+    session=Depends(_session),
+):
+    model = _addable(kind)
+    route = _route(request, session) if model is RouteRequirement else None
+    try:
+        with acting_as(reviewer.name):  # a new source is written first
+            values = forms.parse(model, form)
+            values["source_locator"] = str(form.get("source_locator", "")).strip()
+            values["as_of"] = forms.parse_date(
+                str(form.get("as_of", "")), "source date")
+            values["source_id"] = rules.find_or_add_source(
+                session, str(form.get("source_link", "")),
+                str(form.get("source_owner", "")),
+                str(form.get("source_type", "")),
+            ).source_id
+            if route is not None:
+                values["visa_route_id"] = route.visa_route_id
+            else:
+                values["destination_id"] = queries.to_id(
+                    form.get("destination_id"))
+            row = rules.add(session, model, values, reviewer=reviewer.name)
+        url = _url(row, queries.Filters())
+        session.commit()
+    except rules.StaleRecord as error:
+        session.rollback()
+        return _stale(
+            request, session, "visa_route", request.query_params["route"],
+            queries.Filters(), str(error),
+        )
+    except rules.RuleError as error:
+        session.rollback()
+        route = _route(request, session) if model is RouteRequirement else None
+        return _add_page(
+            request, session, model, route, form, 422, error=str(error))
+    return RedirectResponse(url, status_code=303)
+
+
 def _record_page(request, session, row, filters, status=200, **context):
     names = queries.destinations(session)
     source = session.get(Source, row.source_id)
@@ -100,6 +192,9 @@ def _record_page(request, session, row, filters, status=200, **context):
         current_link=_url(current, filters) if current else None,
         next_link=_url(following, filters, after=None) if following else None,
         list_link="/records" + filters.query_string(after=None),
+        add_requirement=(
+            f"/records/route_requirement/new?route={row.visa_route_id}"
+            if isinstance(row, VisaRoute) else None),
         here=_url(row, filters), edit_link=_url(row, filters, "/edit"),
         action=lambda name: _url(row, filters, f"/{name}"),
         **context,

@@ -29,6 +29,7 @@
   {% for child, link in requirements %}<li><a href="{{ link }}">{{ child.kind }}: {{ child.value if child.value is not none else "" }} {{ child.currency or "" }} {{ child.period or "" }}</a> ({{ child.status.replace("_", " ") }})</li>
   {% else %}<li>None yet.</li>{% endfor %}
 </ul>
+{% if is_current %}<p><a href="{{ add_requirement }}">Add requirement</a></p>{% endif %}
 {% endif %}
 
 {% if is_current %}

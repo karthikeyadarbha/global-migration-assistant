@@ -6,6 +6,8 @@ the caller. RuleError messages are written to be shown to the reviewer.
 """
 
 import calendar
+import re
+import unicodedata
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
@@ -43,6 +45,8 @@ EDITABLE = {
     ),
 }
 PROVENANCE = ("source_id", "source_locator", "as_of")
+ADDABLE = (VisaRoute, RouteRequirement, Citizenship)
+ORIGIN = "IN"
 SOURCE_TYPES = ("government", "other web page")
 ROUTE_TYPES = ("work", "job_seeker", "investor_talent", "family")
 # Visa facts change quickly; everything else is looked at once a year.
@@ -302,3 +306,85 @@ def find_or_add_source(
     session.add(source)
     session.flush()
     return source
+
+
+def _slug(text: str) -> str:
+    """Lower case letters and digits, joined by hyphens."""
+    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    slug = re.sub(r"[^a-z0-9]+", "-", plain.lower()).strip("-")
+    if not slug:
+        raise RuleError(f"Use some English letters or digits in {text!r}.")
+    return slug
+
+
+def _requirement_key(session: Session, values: dict) -> str:
+    route = session.get(VisaRoute, values.get("visa_route_id") or 0)
+    if route is None:
+        raise RuleError("That visa route does not exist.")
+    # Locked, so two people cannot take the same number.
+    session.refresh(route, with_for_update=True)
+    if route.superseded_at is not None:
+        raise StaleRecord("The route changed after you opened it. Reload it.")
+
+    current = select(RouteRequirement).where(
+        RouteRequirement.visa_route_id == route.visa_route_id,
+        RouteRequirement.superseded_at.is_(None),
+    )
+    for row in session.scalars(current):
+        if all(getattr(row, n) == values.get(n) for n in EDITABLE[RouteRequirement]):
+            raise RuleError("This route already has that requirement.")
+
+    prefix = f"{route.record_key}-req-{_slug(values['kind'])}-"
+    keys = session.scalars(select(RouteRequirement.record_key).where(
+        RouteRequirement.record_key.startswith(prefix, autoescape=True)))
+    numbers = [int(k[len(prefix):]) for k in keys if k[len(prefix):].isdecimal()]
+    return f"{prefix}{max(numbers, default=0) + 1}"
+
+
+def _destination_key(session: Session, model, values: dict) -> str:
+    destination = session.get(Destination, values.get("destination_id") or 0)
+    if destination is None:
+        raise RuleError("Choose a destination.")
+    if destination.is_baseline:
+        raise RuleError(f"{destination.name} is the baseline, not a destination.")
+    parts = [destination.country_code.lower(), _slug(destination.name)]
+    if model is VisaRoute:
+        key = "-".join(["visa", *parts, _slug(values["name"])])
+    else:
+        key = "-".join(["citizenship", *parts])
+    # Any version counts, rejected ones too: that record is edited instead.
+    if session.scalars(select(model).where(model.record_key == key)).first():
+        raise RuleError("This record already exists. Edit it instead.")
+    return key
+
+
+def add(session: Session, model, values: dict, *, reviewer: str) -> FactColumns:
+    """A new visa route, requirement or citizenship record, unverified.
+
+    values holds the editable fields, the provenance, and destination_id or,
+    for a requirement, visa_route_id.
+    """
+    if model not in ADDABLE:
+        raise RuleError("Records of this kind cannot be added here.")
+    parent = "visa_route_id" if model is RouteRequirement else "destination_id"
+    if refused := set(values) - set(EDITABLE[model]) - set(PROVENANCE) - {parent}:
+        raise RuleError(f"These cannot be set: {', '.join(sorted(refused))}.")
+    with acting_as(reviewer):
+        source = session.get(Source, values.get("source_id") or 0)
+        if source is None or not is_web_link(source.link):
+            raise RuleError("Give the web address this comes from.")
+        if not (values.get("source_locator") or "").strip():
+            raise RuleError("Say which page or section of the source this is from.")
+        if values.get("as_of") is None:
+            raise RuleError("Give the date the source states.")
+        own = {name: values.get(name) for name in EDITABLE[model]}
+        _check_fits(model, own)
+        row = model(**values, origin_country_code=ORIGIN, version=1)
+        _check_values(row, own)
+        row.record_key = (
+            _requirement_key(session, values) if model is RouteRequirement
+            else _destination_key(session, model, values)
+        )
+        session.add(row)
+        session.flush()
+        return row

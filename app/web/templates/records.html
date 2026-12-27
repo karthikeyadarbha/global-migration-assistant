@@ -2,6 +2,7 @@
 {% block title %}Records{% endblock %}
 {% block content %}
 <h2>Records</h2>
+<p><a href="/records/visa_route/new">Add a visa route</a> · <a href="/records/citizenship/new">Add citizenship facts</a></p>
 <p>
   {% for status, count in counts.items() %}
   <a href="/records{{ filters.query_string(status=status, after=None) }}">{{ status.replace("_", " ") }}: {{ count }}</a>{% if not loop.last %} · {% endif %}
