@@ -10,7 +10,7 @@ from sqlalchemy import select
 from starlette.datastructures import FormData
 
 from app.data.models_ops import AccessKey
-from app.review.keys import hash_key
+from app.review.keys import ROLES, hash_key
 
 SESSION_LENGTH = timedelta(hours=12)
 ATTEMPT_WINDOW = timedelta(minutes=15)
@@ -22,54 +22,65 @@ class NotSignedIn(Exception):
 
 
 @dataclass(frozen=True)
-class Reviewer:
+class Member:
+    """Somebody signed in with a current key."""
+
     access_key_id: int
     name: str
+    role: str
 
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _usable(key: AccessKey | None) -> Reviewer | None:
-    """A current reviewer key, or nothing."""
+def _usable(key: AccessKey | None) -> Member | None:
+    """A current key of a known role, or nothing."""
     if (
         key is None
-        or key.role != "reviewer"
+        or key.role not in ROLES
         or key.revoked_at is not None
         or key.expires_at <= _now()
     ):
         return None
-    return Reviewer(key.access_key_id, key.name)
+    return Member(key.access_key_id, key.name, key.role)
 
 
-def reviewer_for_key(request: Request, key: str) -> Reviewer | None:
+def member_for_key(request: Request, key: str) -> Member | None:
     query = select(AccessKey).where(AccessKey.key_hash == hash_key(key))
     with request.app.state.sessions() as session:
         return _usable(session.scalars(query).first())
 
 
-def sign_in(request: Request, reviewer: Reviewer) -> None:
+def sign_in(request: Request, member: Member) -> None:
     request.session.clear()
-    request.session["access_key_id"] = reviewer.access_key_id
+    request.session["access_key_id"] = member.access_key_id
     request.session["signed_in_at"] = _now().timestamp()
 
 
-def require_reviewer(request: Request) -> Reviewer:
-    """The signed-in reviewer, checked against the database on every request."""
+def require_member(request: Request) -> Member:
+    """Whoever is signed in, checked against the database on every request."""
     key_id = request.session.get("access_key_id")
     signed_in_at = request.session.get("signed_in_at")
-    reviewer = None
+    member = None
     # Checked here: a cookie's own age is renewed by activity.
     if key_id and signed_in_at:
         if _now().timestamp() - signed_in_at < SESSION_LENGTH.total_seconds():
             with request.app.state.sessions() as session:
-                reviewer = _usable(session.get(AccessKey, key_id))
-    if reviewer is None:
+                member = _usable(session.get(AccessKey, key_id))
+    if member is None:
         request.session.clear()
         raise NotSignedIn()
-    request.state.reviewer = reviewer
-    return reviewer
+    request.state.member = member
+    return member
+
+
+def require_reviewer(request: Request) -> Member:
+    """A signed-in reviewer. A tester is refused, and stays signed in."""
+    member = require_member(request)
+    if member.role != "reviewer":
+        raise HTTPException(403, "The portal is for reviewers only.")
+    return member
 
 
 def csrf_token(request: Request) -> str:

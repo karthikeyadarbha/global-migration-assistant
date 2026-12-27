@@ -12,5 +12,5 @@ templates = Jinja2Templates(directory=Path(__file__).parents[1] / "web" / "templ
 
 def render(request: Request, name: str, status_code: int = 200, **context):
     context["csrf_token"] = csrf_token(request)
-    context["reviewer"] = getattr(request.state, "reviewer", None)
+    context["member"] = getattr(request.state, "member", None)
     return templates.TemplateResponse(request, name, context, status_code=status_code)

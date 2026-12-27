@@ -1,4 +1,4 @@
-"""The review portal. Run with: uvicorn app.api.main:create_app --factory"""
+"""The tester pages and the review portal. Run with: uvicorn app.api.main:create_app --factory"""
 
 import os
 
@@ -7,12 +7,13 @@ from fastapi.responses import RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import auth, records
+from app.api import auth, browse, records
 from app.api.security import (
     SESSION_LENGTH,
     AttemptLimit,
     NotSignedIn,
-    require_reviewer,
+    Member,
+    require_member,
 )
 from app.data.session import make_engine, make_session_factory
 
@@ -45,13 +46,15 @@ def create_app() -> FastAPI:
     )
     app.include_router(auth.router)
     app.include_router(records.router)
+    app.include_router(browse.router)
 
     @app.exception_handler(NotSignedIn)
     def to_sign_in(request: Request, error: NotSignedIn):
         return RedirectResponse("/signin", status_code=303)
 
-    @app.get("/", dependencies=[Depends(require_reviewer)])
-    def home():
-        return RedirectResponse("/records", status_code=303)
+    @app.get("/")
+    def home(member: Member = Depends(require_member)):
+        start = "/records" if member.role == "reviewer" else "/destinations"
+        return RedirectResponse(start, status_code=303)
 
     return app

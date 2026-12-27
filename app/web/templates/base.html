@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Review portal{% endblock %}</title>
+  <title>{% block title %}Global Migration Assistant{% endblock %}</title>
   <style>
     body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 64rem; padding: 1rem; line-height: 1.5; }
     header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; }
@@ -20,11 +20,15 @@
 </head>
 <body>
   <header>
-    <h1><a href="/">Review portal</a></h1>
-    {% if reviewer %}
+    <h1><a href="/">Global Migration Assistant</a></h1>
+    {% if member %}
+    <nav>
+      <a href="/destinations">Destinations</a>
+      {% if member.role == "reviewer" %} · <a href="/records">Review portal</a>{% endif %}
+    </nav>
     <form method="post" action="/signout">
       <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      {{ reviewer.name }} <button>Sign out</button>
+      {{ member.name }} <button>Sign out</button>
     </form>
     {% endif %}
   </header>
@@ -32,6 +36,6 @@
     {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
     {% block content %}{% endblock %}
   </main>
-  <footer><p>This content is information, not legal advice.</p></footer>
+  <footer><p>Information only, not legal, tax or medical advice. Check official sources before acting.</p></footer>
 </body>
 </html>

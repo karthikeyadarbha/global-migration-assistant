@@ -10,7 +10,7 @@ from fastapi.responses import RedirectResponse
 from starlette.datastructures import FormData
 
 from app.api.pages import render
-from app.api.security import Reviewer, checked_form, require_reviewer
+from app.api.security import Member, checked_form, require_reviewer
 from app.data.audit import acting_as
 from app.data.models_facts import Note, RouteRequirement, VisaRoute
 from app.data.models_reference import Source
@@ -127,7 +127,7 @@ def add_page(kind: str, request: Request, session=Depends(_session)):
 def add(
     kind: str, request: Request,
     form: FormData = Depends(checked_form),
-    reviewer: Reviewer = Depends(require_reviewer),
+    reviewer: Member = Depends(require_reviewer),
     session=Depends(_session),
 ):
     model = _addable(kind)
@@ -230,7 +230,7 @@ def _act(request, session, kind, number, form, reviewer, action):
 def approve(
     kind: str, number: str, request: Request,
     form: FormData = Depends(checked_form),
-    reviewer: Reviewer = Depends(require_reviewer),
+    reviewer: Member = Depends(require_reviewer),
     session=Depends(_session),
 ):
     def action(session, row, **who):
@@ -244,7 +244,7 @@ def approve(
 def needs_work(
     kind: str, number: str, request: Request,
     form: FormData = Depends(checked_form),
-    reviewer: Reviewer = Depends(require_reviewer),
+    reviewer: Member = Depends(require_reviewer),
     session=Depends(_session),
 ):
     def action(session, row, **who):
@@ -257,7 +257,7 @@ def needs_work(
 def reject(
     kind: str, number: str, request: Request,
     form: FormData = Depends(checked_form),
-    reviewer: Reviewer = Depends(require_reviewer),
+    reviewer: Member = Depends(require_reviewer),
     session=Depends(_session),
 ):
     def action(session, row, **who):
@@ -326,7 +326,7 @@ def _changes(session, row, form) -> dict:
 def edit(
     kind: str, number: str, request: Request,
     form: FormData = Depends(checked_form),
-    reviewer: Reviewer = Depends(require_reviewer),
+    reviewer: Member = Depends(require_reviewer),
     session=Depends(_session),
 ):
     filters = queries.Filters.read(request.query_params)

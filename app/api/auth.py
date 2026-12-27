@@ -5,7 +5,7 @@ from fastapi.responses import RedirectResponse
 from starlette.datastructures import FormData
 
 from app.api.pages import render
-from app.api.security import checked_form, reviewer_for_key, sign_in
+from app.api.security import checked_form, member_for_key, sign_in
 
 router = APIRouter()
 # One message for every failure, so it reveals nothing.
@@ -25,11 +25,11 @@ def signin(request: Request, form: FormData = Depends(checked_form)):
     if attempt is None:
         return render(request, "signin.html", 429, error=FAILED)
     key = str(form.get("key", "")).strip()
-    reviewer = reviewer_for_key(request, key)
-    if reviewer is None:
+    member = member_for_key(request, key)
+    if member is None:
         return render(request, "signin.html", 401, error=FAILED)
     limit.succeeded(address, attempt)
-    sign_in(request, reviewer)
+    sign_in(request, member)
     return RedirectResponse("/", status_code=303)
 
 

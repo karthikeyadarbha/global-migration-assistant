@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Destinations{% endblock %}
+{% block content %}
+<h2>Destinations</h2>
+<table>
+  <tr><th>Destination</th><th>Coverage</th></tr>
+  {% for place in places %}
+  <tr><td><a href="/destinations/{{ place.destination_id }}">{{ place.name }}</a></td><td>{{ place.coverage.replace("_", " ") }}</td></tr>
+  {% else %}<tr><td colspan="2">Not covered yet</td></tr>{% endfor %}
+</table>
+{% endblock %}

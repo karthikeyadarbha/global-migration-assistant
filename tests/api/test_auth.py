@@ -6,7 +6,7 @@ import pytest
 from conftest import sign_in, token
 from sqlalchemy import select
 
-from app.api import security
+from app.api import records, security
 from app.api.main import create_app
 from app.data.audit import acting_as
 from app.data.models_ops import AccessKey
@@ -68,8 +68,51 @@ def test_wrong_key_is_refused(client, issue):
     assert_refused(client, "wrong")
 
 
-def test_tester_key_is_refused(client, issue):
-    assert_refused(client, issue(role="tester"))
+# A tester signs in since WP4, but never reaches the portal.
+def test_tester_signs_in_and_lands_on_destinations(client, issue):
+    assert sign_in(client, issue(role="tester")).status_code == 303
+    page = client.get("/")
+    assert page.url.path == "/destinations"
+    assert "Review portal" not in page.text
+
+
+@pytest.mark.parametrize("method, path", [
+    ("get", "/records"), ("get", "/records/note/1"),
+    ("get", "/records/note/1/edit"), ("get", "/records/visa_route/new"),
+    ("post", "/records/visa_route/new"), ("post", "/records/note/1/approve"),
+    ("post", "/records/note/1/needs-work"), ("post", "/records/note/1/reject"),
+    ("post", "/records/note/1/edit"),
+])
+def test_tester_is_refused_by_every_portal_route(client, issue, method, path):
+    sign_in(client, issue(role="tester"))
+    data = {"data": {"csrf_token": token(client, "/signin")}} if method == "post" else {}
+    response = getattr(client, method)(path, follow_redirects=False, **data)
+    assert response.status_code == 403
+    assert client.get("/destinations", follow_redirects=False).status_code == 200
+
+
+def test_every_portal_route_is_covered_above(app):
+    routes = {
+        (method, route.path)
+        for route in records.router.routes for method in route.methods
+    }
+    assert len(routes) == 9
+
+
+@pytest.mark.parametrize("field", ["expires_at", "revoked_at"])
+def test_tester_key_stops_on_the_next_request(
+    client, issue, session_factory, field
+):
+    sign_in(client, issue(role="tester"))
+    change_key(session_factory, **{field: datetime.now(timezone.utc)})
+    response = client.get("/destinations", follow_redirects=False)
+    assert (response.status_code, response.headers["location"]) == (303, "/signin")
+
+
+def test_reviewer_can_open_both(client, issue):
+    sign_in(client, issue())
+    assert client.get("/").url.path == "/records"
+    assert client.get("/destinations").status_code == 200
 
 
 @pytest.mark.parametrize("field", ["expires_at", "revoked_at"])

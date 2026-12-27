@@ -128,7 +128,7 @@ uvicorn app.api.main:create_app --factory --host 127.0.0.1 --port 8000
 
 Visa routes, their requirements and citizenship facts are entered in the portal ("Add a visa route" on the record list, "Add requirement" on a route). Each needs a web source, and starts unverified.
 
-A session lasts 12 hours. Only `reviewer` keys can sign in. `ALLOWED_HOSTS` (comma separated) changes the accepted host names, which are `localhost` and `127.0.0.1`.
+A session lasts 12 hours. A `tester` key (`--role tester`) signs in to the read-only destination pages only; a `reviewer` key reaches those and the portal. `ALLOWED_HOSTS` (comma separated) changes the accepted host names, which are `localhost` and `127.0.0.1`.
 
 ## Using SQLite instead
 
