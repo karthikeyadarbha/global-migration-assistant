@@ -100,6 +100,7 @@ class MoneyFigure(FactColumns, AuditColumns, Base):
     unit: Mapped[str] = mapped_column(String)
     currency: Mapped[str | None] = mapped_column(String(3))
     rate_date: Mapped[date | None]
+    flag: Mapped[str | None] = mapped_column(Text)
 
 
 class Note(FactColumns, AuditColumns, Base):
