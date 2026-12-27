@@ -31,7 +31,8 @@ pip install -e '.[dev]'           # the app, plus pytest
 ( set -C; umask 077
   su=$(openssl rand -hex 16); own=$(openssl rand -hex 16); app=$(openssl rand -hex 16)
   sed -e "s/<superuser-password>/$su/" -e "s/<owner-password>/$own/g" \
-      -e "s/<app-password>/$app/g" .env.example > .env )
+      -e "s/<app-password>/$app/g" \
+      -e "s/<session-secret>/$(openssl rand -hex 32)/" .env.example > .env )
 ```
 
 `.env` is ignored by git. Never commit it.
@@ -99,6 +100,34 @@ export TEST_POSTGRES_URL="${MIGRATION_DATABASE_URL%/gma}/gma_test"
 pytest
 ```
 
+## 7. Review portal
+
+Named reviewers check records and mark them verified, needing work or rejected. It runs on this machine only.
+
+If your `.env` was made before the portal existed, add its three settings once:
+
+```sh
+printf '\nSESSION_SECRET=%s\nCOOKIE_SECURE=off\nAUDIT_LOG=on\n' "$(openssl rand -hex 32)" >> .env
+```
+
+Keys are personal, shown once, and only their hash is stored:
+
+```sh
+set -a; source .env; set +a
+python -m app.review.keys issue --name "<person>" --role reviewer   # lasts 90 days; --days changes it
+python -m app.review.keys list
+python -m app.review.keys revoke --id <number>                      # stops working on the next click
+```
+
+Start the portal, then open <http://localhost:8000>:
+
+```sh
+set -a; source .env; set +a
+uvicorn app.api.main:create_app --factory --host 127.0.0.1 --port 8000
+```
+
+A session lasts 12 hours. Only `reviewer` keys can sign in. `ALLOWED_HOSTS` (comma separated) changes the accepted host names, which are `localhost` and `127.0.0.1`.
+
 ## Using SQLite instead
 
 No Docker or `.env` is needed.
@@ -136,7 +165,9 @@ docker compose stop               # keeps the data
 | Folder | Holds |
 | --- | --- |
 | `app/data` | tables, sessions, audit trail, versioning and the loader |
-| `app/api`, `web`, `core`, `gateway`, `monitor`, `review` | empty for now |
+| `app/review` | approval rules and key commands |
+| `app/api`, `app/web` | the review portal: routes, then pages and queries |
+| `app/core`, `gateway`, `monitor` | empty for now |
 | `migrations` | schema changes |
 | `data/baseline` | the starting data |
 | `db/init` | role creation on first start |

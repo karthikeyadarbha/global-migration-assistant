@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Review portal{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 64rem; padding: 1rem; line-height: 1.5; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; }
+    footer { border-top: 1px solid #ccc; margin-top: 2rem; color: #555; font-size: .9rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border-bottom: 1px solid #ddd; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+    fieldset { border: 1px solid #ccc; margin: 1rem 0; }
+    label { display: block; margin-top: .6rem; }
+    input, select, textarea { font: inherit; padding: .25rem; }
+    textarea, input.wide { width: 100%; box-sizing: border-box; }
+    .error { background: #fdecea; border-left: 4px solid #b3261e; padding: .5rem .75rem; }
+    .value { white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><a href="/">Review portal</a></h1>
+    {% if reviewer %}
+    <form method="post" action="/signout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {{ reviewer.name }} <button>Sign out</button>
+    </form>
+    {% endif %}
+  </header>
+  <main>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer><p>This content is information, not legal advice.</p></footer>
+</body>
+</html>

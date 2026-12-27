@@ -1,0 +1,57 @@
+"""The review portal. Run with: uvicorn app.api.main:create_app --factory"""
+
+import os
+
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import RedirectResponse
+from starlette.middleware.sessions import SessionMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from app.api import auth
+from app.api.pages import render
+from app.api.security import (
+    SESSION_LENGTH,
+    AttemptLimit,
+    NotSignedIn,
+    require_reviewer,
+)
+from app.data.session import make_engine, make_session_factory
+
+
+def create_app() -> FastAPI:
+    """Build the app from the environment; refuse to start if it is unsafe."""
+    if os.environ.get("AUDIT_LOG") != "on":
+        raise RuntimeError("Set AUDIT_LOG=on: every change must be logged.")
+    if not os.environ.get("DATABASE_URL"):
+        raise RuntimeError("Set DATABASE_URL.")
+    secret = os.environ.get("SESSION_SECRET", "")
+    if len(secret) < 32:
+        raise RuntimeError("Set SESSION_SECRET to at least 32 characters.")
+    hosts = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1")
+
+    # No interactive API pages: they would be open without sign-in.
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.sessions = make_session_factory(make_engine())
+    app.state.attempts = AttemptLimit()
+    app.add_middleware(
+        SessionMiddleware,
+        secret_key=secret,
+        same_site="lax",
+        https_only=os.environ.get("COOKIE_SECURE") != "off",
+        max_age=int(SESSION_LENGTH.total_seconds()),
+    )
+    app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=[h.strip() for h in hosts.split(",") if h.strip()],
+    )
+    app.include_router(auth.router)
+
+    @app.exception_handler(NotSignedIn)
+    def to_sign_in(request: Request, error: NotSignedIn):
+        return RedirectResponse("/signin", status_code=303)
+
+    @app.get("/", dependencies=[Depends(require_reviewer)])
+    def home(request: Request):
+        return render(request, "base.html")
+
+    return app

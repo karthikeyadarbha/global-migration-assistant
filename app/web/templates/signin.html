@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h2>Sign in</h2>
+<form method="post" action="/signin">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label for="key">Your invite key</label>
+  <input type="password" id="key" name="key" class="wide" required autocomplete="off" autofocus>
+  <p><button>Sign in</button></p>
+</form>
+{% endblock %}
