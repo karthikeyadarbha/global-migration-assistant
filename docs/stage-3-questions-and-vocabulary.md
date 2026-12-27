@@ -2,11 +2,11 @@
 
 Dec 24, 2026 · @Kartheek Darbha
 
-Frozen on 24 December 2026. User questions define the vocabulary, and the vocabulary defines the data model.
+Frozen on 24 December 2026; questions 40–42, on seniority, added on 28 December 2026. User questions define the vocabulary, and the vocabulary defines the data model.
 
 ## Test questions
 
-Thirty-nine questions, from an India-origin IT professional with a family. “Record” means a stored fact, “Code” a calculation, “Text” a search of notes, and “Decline” that the product must say it can’t answer.
+Forty-two questions, from an India-origin IT professional with a family. “Record” means a stored fact, “Code” a calculation, “Text” a search of notes, and “Decline” that the product must say it can’t answer.
 
 | No. | Question | Area | Answered by |
 | --- | --- | --- | --- |
@@ -49,6 +49,9 @@ Thirty-nine questions, from an India-origin IT professional with a family. “Re
 | 37 | Which destinations save over ₹2 lakh a month and offer permanent residence within 5 years? | All | Code |
 | 38 | Would we save more there than by staying in India? | Savings | Code |
 | 39 | Show me destinations in order of safety score. | Safety | Code |
+| 40 | What does a junior engineer earn in Germany? | Savings | Decline |
+| 41 | I have 4 years’ experience. What would I save in Singapore? | Savings | Decline |
+| 42 | (After “I’m a junior developer. How much could we save in Singapore?”) And Ireland? | Savings | Decline |
 
 Questions 30–34 are covered by the [safety, health and family module](https://claude.ai/artifact/PbSQ7uDzNynHBNdAY7rwvy), also frozen.
 
