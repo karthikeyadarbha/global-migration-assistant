@@ -17,7 +17,7 @@ NOTICE = (
     "sources before acting."
 )
 UNVERIFIED = "Some of these facts are not yet verified."
-FACTS_BELOW = "The facts are listed below."
+FACTS_ABOVE = "The facts are listed above."
 WORDING = """You answer a question from an India-based IT professional about \
 moving abroad, using only the facts below.
 Write at most four short sentences, without a list.
@@ -66,44 +66,46 @@ def _fixed(packet: context.Packet, found) -> str | None:
             f.concept == "ai_fde" for f in found) else ""
         return f"The role tracks covered are: {tracks}.{fde}"
     if packet.table_only:
-        return f"The facts for {places} are in the table below."
+        return f"The facts for {places} are in the table above."
     return None
 
 
-def _notes(packet: context.Packet) -> tuple[str, ...]:
-    notes = []
+def notes(packet: context.Packet) -> tuple[str, ...]:
+    lines = []
     if packet.roles_line:
-        notes.append(context.ROLES_LINE)
+        lines.append(context.ROLES_LINE)
     if any("not yet verified" in i.label for i in packet.items):
-        notes.append(UNVERIFIED)
-    return (*notes, NOTICE)
+        lines.append(UNVERIFIED)
+    return (*lines, NOTICE)
 
 
 def word(
     session: Session, model: Model | None, packet: context.Packet,
-    question: str, history: tuple[str, ...] = (),
+    question: str,
 ) -> Answer:
-    """Word a packet. It never fails for want of a model."""
-    notes = _notes(packet)
+    """Word a packet. It never fails for want of a model.
+
+    Earlier questions are not sent: the packet already reflects them, and a
+    model given them writes about what is no longer asked.
+    """
+    shown = notes(packet)
     found = vocabulary.concepts(question, facts.vocabulary(session))
     if (sentence := _fixed(packet, found)) is not None:
-        return Answer(packet, sentence, notes=notes)
+        return Answer(packet, sentence, notes=shown)
     if model is None:
-        return Answer(packet, FACTS_BELOW, dropped="no model", notes=notes)
+        return Answer(packet, FACTS_ABOVE, dropped="no model", notes=shown)
 
-    asked = "\n".join(
-        [*(f"Earlier question: {q}" for q in history[-context.HISTORY_TURNS:]),
-         f"Question: {question}"])
     try:
         wording = model.chat(
-            f"{WORDING}\n\n{packet.prompt()}", asked, max_tokens=WORDING_TOKENS)
+            f"{WORDING}\n\n{packet.prompt()}", f"Question: {question}",
+            max_tokens=WORDING_TOKENS)
     except ModelUnavailable as error:
-        return Answer(packet, FACTS_BELOW, dropped=str(error), notes=notes)
+        return Answer(packet, FACTS_ABOVE, dropped=str(error), notes=shown)
 
     # The question is not a source: a number in it does not support an answer.
     supporting = "\n".join(
         f"{i.about} {i.text} {i.label} {i.as_of or ''}" for i in packet.items)
     names = [p.name for p in facts.destinations(session)] + ["India"]
     if reason := check.problem(wording, supporting, names):
-        return Answer(packet, FACTS_BELOW, dropped=reason, notes=notes)
-    return Answer(packet, wording, by_model=True, notes=notes)
+        return Answer(packet, FACTS_ABOVE, dropped=reason, notes=shown)
+    return Answer(packet, wording, by_model=True, notes=shown)

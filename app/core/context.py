@@ -100,6 +100,8 @@ class Item:
     link: str
     locator: str | None
     as_of: date | None
+    owner: str = ""
+    clickable: bool = False
 
 
 @dataclass(frozen=True)
@@ -287,7 +289,8 @@ def _checked(reply, question, history, names, found) -> tuple[Understood, str | 
 
 def _item(about, category, text, evidence) -> Item:
     return Item(about, category, text, evidence.label, evidence.warnings,
-                evidence.link, evidence.locator, evidence.as_of)
+                evidence.link, evidence.locator, evidence.as_of,
+                evidence.owner, evidence.clickable)
 
 
 def _money_items(about, figures, subject) -> list[Item]:

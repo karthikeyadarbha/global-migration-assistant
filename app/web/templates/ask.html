@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_evidence.html" import evidence %}
+{% block title %}Ask a question{% endblock %}
+{% block content %}
+<h2>Ask a question</h2>
+<form method="post" action="/ask">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% for q in earlier %}<input type="hidden" name="earlier" value="{{ q }}">{% endfor %}
+  <label for="question">{% if earlier %}Your next question{% else %}Your question{% endif %}</label>
+  <input class="wide" id="question" name="question" maxlength="500" value="{{ question }}" required autocomplete="off">
+  <p><button>Ask</button>{% if earlier %} <a href="/ask">Start over</a>{% endif %}</p>
+</form>
+{% if asked %}
+{% if previous %}<p><small>Earlier: {{ previous|join(" · ") }}</small></p>{% endif %}
+<h3>{{ asked }}</h3>
+{% if packet.items %}
+<table>
+  <tr><th>About</th><th>Fact</th><th>Source and status</th></tr>
+  {% for item in packet.items %}
+  <tr><td>{{ item.about }}</td><td class="value">{{ item.text }}</td><td>{{ evidence(item) }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% for note in notes %}<p><small>{{ note }}</small></p>{% endfor %}
+<p class="waiting" role="status">Writing the answer…</p>
+<!--answer-->
+{% else %}
+<p>Follow-ups work, such as "and Ireland?". Your questions are not stored.</p>
+{% endif %}
+{% endblock %}

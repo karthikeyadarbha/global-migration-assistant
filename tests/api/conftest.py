@@ -21,6 +21,7 @@ def database_url(tmp_path):
 @pytest.fixture
 def settings(monkeypatch, database_url):
     monkeypatch.delenv("ALLOWED_HOSTS", raising=False)
+    monkeypatch.delenv("MODEL_URL", raising=False)
     for name, value in {**SETTINGS, "DATABASE_URL": database_url}.items():
         monkeypatch.setenv(name, value)
 

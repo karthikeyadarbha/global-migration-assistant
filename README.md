@@ -146,6 +146,9 @@ export MODEL_URL=http://127.0.0.1:8080
 python -m app.gateway "Say hello in one sentence."
 ```
 
+For the question page at `/ask`, set `MODEL_URL` in `.env` or in the terminal that
+starts the portal. Without it the page says answering is not available.
+
 The candidates, both under the Apache 2.0 licence:
 
 | File | From |

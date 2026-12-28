@@ -7,7 +7,7 @@ from fastapi.responses import RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import auth, browse, records
+from app.api import ask, auth, browse, records
 from app.api.security import (
     SESSION_LENGTH,
     AttemptLimit,
@@ -16,6 +16,7 @@ from app.api.security import (
     require_member,
 )
 from app.data.session import make_engine, make_session_factory
+from app.gateway.client import from_env
 
 
 def create_app() -> FastAPI:
@@ -33,6 +34,8 @@ def create_app() -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.sessions = make_session_factory(make_engine())
     app.state.attempts = AttemptLimit()
+    app.state.model = from_env()  # none: the pages still work
+    app.state.questions = ask.QuestionQueue()
     app.add_middleware(
         SessionMiddleware,
         secret_key=secret,
@@ -47,6 +50,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(records.router)
     app.include_router(browse.router)
+    app.include_router(ask.router)
 
     @app.exception_handler(NotSignedIn)
     def to_sign_in(request: Request, error: NotSignedIn):
