@@ -27,6 +27,7 @@ from app.data.models_reference import (
     ExchangeRate,
     HouseholdProfile,
     Source,
+    Term,
 )
 
 
@@ -316,3 +317,20 @@ def exchange_rates(session: Session) -> dict[str, tuple[Decimal, date]]:
         rate.currency: (rate.inr_per_unit, rate.rate_date)
         for rate in session.scalars(query)
     }
+
+
+def general_notes(session: Session, today: date | None = None) -> list[NoteFact]:
+    """Notes that are about no destination in particular and name none."""
+    general = (Note.destination_id.is_(None)
+               & Note.note_id.not_in(select(NoteDestination.note_id)))
+    return [
+        _note(row, evidence)
+        for row, evidence in _visible(
+            session, Note, today or _today(), general, order=Note.topic)
+    ]
+
+
+def vocabulary(session: Session) -> list[tuple[str, str, int | None]]:
+    """(concept, word, destination id if the word belongs to one place)."""
+    query = select(Term).order_by(Term.concept, Term.word)
+    return [(t.concept, t.word, t.destination_id) for t in session.scalars(query)]

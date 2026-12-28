@@ -1,0 +1,317 @@
+"""From a question to the packet the model reads, on the baseline data."""
+
+import json
+from datetime import date
+from pathlib import Path
+
+import pytest
+from sqlalchemy import select
+
+from app.core import context, vocabulary
+from app.data.audit import acting_as
+from app.data.load.apply import apply
+from app.data.load.read import read_all
+from app.data.models_facts import Note, VisaRoute
+from app.data.models_reference import Destination, Source
+from app.gateway.standin import StandInModel
+
+BASELINE = Path(__file__).parents[2] / "data" / "baseline"
+TODAY = date(2027, 1, 15)
+
+
+@pytest.fixture
+def session(session_factory):
+    with session_factory() as session, acting_as("loader:test"):
+        apply(session, read_all(BASELINE))
+        session.commit()
+        yield session
+
+
+def reply(type="record", subject="other", other_place=False, level="",
+          decline="none", **extra):
+    return json.dumps(dict(
+        type=type, subject=subject, other_place=other_place, level=level,
+        decline=decline, **extra))
+
+
+def ask(session, question, *history, **says):
+    model = StandInModel(reply(**says))
+    return context.build(session, model, question, history, TODAY)
+
+
+def names(session, packet):
+    return {session.get(Destination, i).name
+            for i in packet.understood.destinations}
+
+
+def text(packet):
+    return " | ".join(f"{i.about}: {i.text}" for i in packet.items)
+
+
+# Record questions
+def test_savings_for_one_destination(session):
+    packet = ask(session, "How much could we save each month in Singapore?",
+                 subject="savings")
+    assert packet.status == "facts" and packet.roles_line
+    assert [i.about for i in packet.items] == ["Singapore"]
+    assert packet.items[0].text.startswith("Savings: INR ")
+    assert packet.items[0].label == "from PDF, not yet verified"
+
+
+def test_unverified_visa_question_is_not_covered(session):
+    packet = ask(session, "What work visa routes does Germany offer me?",
+                 subject="visa")
+    assert (packet.status, packet.message) == ("not_covered", "Not covered yet.")
+
+
+def test_role_tracks_and_domains(session):
+    tracks = ask(session, "Which role tracks do you cover?", subject="role_tracks")
+    assert len(tracks.items) == 4
+    listed = ask(session, "Which destinations list banking or FinTech?",
+                 subject="it_domains")
+    assert listed.items and listed.table_only
+    assert all("bank" in i.text.lower() or "fintech" in i.text.lower()
+               for i in listed.items)
+    semis = ask(session, "I work in semiconductors. Where is that listed?",
+                subject="it_domains")
+    assert semis.items and all("semi" in i.text.lower() for i in semis.items)
+
+
+# Code questions
+def test_comparing_two_destinations(session):
+    packet = ask(session, "Compare take-home pay in Germany and the Netherlands.",
+                 type="code", subject="take_home")
+    assert {i.about for i in packet.items} == {"Germany", "Netherlands"}
+
+
+def test_filtering_by_an_amount(session):
+    packet = ask(session, "Where does savings exceed ₹2 lakh a month?",
+                 type="code", subject="savings")
+    about = {i.about for i in packet.items}
+    assert "Singapore" in about and "Japan" not in about
+    partly = [i for i in packet.items if "upper part" in i.text]
+    assert partly, "a range that straddles the amount is marked"
+
+
+def test_safety_order(session):
+    packet = ask(session, "Show me destinations in order of safety score.",
+                 type="code", subject="safety")
+    assert len(packet.items) > 20 and packet.table_only
+    assert packet.items[0].about == "Singapore"
+
+
+def test_saving_more_than_in_india(session):
+    packet = ask(session, "Would we save more in Germany than in India?",
+                 type="code", subject="savings")
+    assert {i.about for i in packet.items} == {"Germany", "India"}
+
+
+def test_residence_years_need_visa_facts_we_do_not_have(session):
+    packet = ask(session, "Which destinations save over ₹2 lakh a month and offer "
+                          "permanent residence within 5 years?",
+                 type="code", subject="savings")
+    assert packet.status == "not_covered"
+
+
+# Text questions
+def test_health_notes(session):
+    packet = ask(session, "Do we need private health insurance in Switzerland?",
+                 type="text", subject="healthcare")
+    assert packet.status == "facts"
+    assert {i.category for i in packet.items} == {"note"}
+    assert not packet.roles_line
+
+
+# Declines: decided by code, whatever the model says
+@pytest.mark.parametrize("question, history, reason", [
+    ("What does a junior engineer earn in Germany?", (), "seniority"),
+    ("I have 4 years’ experience. What would I save in Singapore?", (), "seniority"),
+    ("And Ireland?",
+     ("I'm a junior developer. How much could we save in Singapore?",),
+     "seniority"),
+    ("What will a solution architect earn in Japan?", (), "seniority"),
+    ("What would a single person save in Poland?", (), "household"),
+    ("Will my visa be approved?", (), "prediction"),
+    ("Which visa is easiest to get?", (), "ranking"),
+    ("Which country is best for my family?", (), "ranking"),
+    ("Where will I find a job fastest?", (), "job_market"),
+    ("What is the average salary trend in Canada?", (), "history"),
+    ("What are Norway's savings at today's exchange rate?", (), "current_rate"),
+])
+def test_declined_even_if_the_model_calls_it_a_record(
+    session, question, history, reason
+):
+    packet = ask(session, question, *history, type="record", subject="savings")
+    assert packet.status == "declined"
+    assert packet.message == context.DECLINES[reason][0]
+    assert packet.items == () and "INR" not in packet.to_json()
+
+
+def test_junior_question_is_declined_even_with_an_odd_subject(session):
+    packet = ask(session, "What does a junior engineer earn in Germany?",
+                 subject="other")
+    assert packet.message == context.DECLINES["seniority"][0]
+
+
+def test_a_level_only_the_model_claims_is_ignored(session):
+    packet = ask(session, "How much could we save in Japan?", subject="savings", level="junior")
+    assert packet.status == "facts"
+
+
+def test_salary_threshold_of_a_visa_is_not_a_seniority_question(session):
+    packet = ask(session, "What salary do I need as an engineer for the "
+                          "Netherlands skilled migrant route?", subject="visa")
+    assert packet.status == "not_covered"
+
+
+def test_unknown_country(session):
+    packet = ask(session, "What about Portugal?", subject="savings",
+                 other_place=True)
+    assert packet.status == "not_covered" and packet.items == ()
+
+
+# Vocabulary
+def test_local_words_name_the_concept_and_place(session):
+    model = StandInModel(reply(subject="visa"))
+    packet = context.build(session, model, "How do I get ILR?", today=TODAY)
+    assert names(session, packet) == {"United Kingdom"}
+    assert "Known word: ILR means permanent residence" in model.asked[0][1]
+
+
+@pytest.mark.parametrize("question, expected", [
+    ("Green Card in the US?", {"United States"}),
+    ("Tell us about Japan", {"Japan"}),
+    ("Moving to the UAE or the UK", {"Dubai", "United Kingdom"}),
+])
+def test_place_names(session, question, expected):
+    assert names(session, ask(session, question, subject="visa")) == expected
+
+
+@pytest.mark.parametrize("words, amount", [
+    ("over ₹2 lakh", 200_000), ("above 1.5 crore", 15_000_000),
+    ("Rs 150,000 a month", 150_000), ("in 5 years", None),
+])
+def test_amounts(words, amount):
+    assert vocabulary.rupees(words) == amount
+
+
+# Failure and safety
+def test_no_model(session):
+    assert context.build(session, None, "hi").status == "no_model"
+    assert context.build(session, StandInModel(), "hi").status == "no_model"
+    assert context.build(session, StandInModel("nonsense"), "hi").status == "no_model"
+
+
+def test_values_outside_the_lists_are_not_covered_or_declined(session):
+    packet = ask(session, "Tell me something", type="invent", subject="secrets")
+    assert packet.status == "declined" and packet.understood.destinations == ()
+
+
+def test_no_hidden_record_can_reach_a_packet(session):
+    germany = session.scalars(
+        select(Destination).where(Destination.name == "Germany")).one()
+    source = session.scalars(select(Source)).first()
+    common = dict(origin_country_code="IN", source_id=source.source_id)
+    session.add_all([
+        VisaRoute(record_key="v", destination_id=germany.destination_id,
+                  route_type="work", name="HIDDENROUTE", **common),
+        Note(record_key="x", destination_id=germany.destination_id,
+             topic="safety", text="HIDDENREJECTED", states_visa_rule=False,
+             status="rejected", **common),
+        Note(record_key="y", destination_id=germany.destination_id,
+             topic="parents", text="HIDDENUNMARKED", **common),
+    ])
+    session.commit()
+    hidden = [n.text for n in session.scalars(select(Note))
+              if n.states_visa_rule is not False]
+    assert len(hidden) > 5
+
+    seen = []
+    for subject in context.SUBJECTS:
+        for question in ("tell me about Germany", "tell me"):
+            packet = ask(session, question, subject=subject)
+            seen.append(packet.to_json() + packet.prompt())
+    everything = "\n".join(seen)
+    assert "Germany" in everything
+    for marker in ["HIDDENROUTE", "HIDDENREJECTED", "HIDDENUNMARKED", *hidden]:
+        assert marker not in everything
+
+
+def test_long_packets_keep_facts_out_of_the_prompt(session):
+    packet = ask(session, "Show me destinations in order of safety score.",
+                 type="code", subject="safety")
+    assert "Use no numbers" in packet.prompt()
+    assert "safety score 9" not in packet.prompt()
+
+
+@pytest.mark.parametrize("question, history", [
+    ("What does a junior engineer earn in Germany?", ()),
+    ("And Ireland?",
+     ("I'm a junior developer. How much could we save in Singapore?",)),
+])
+def test_a_wrong_visa_label_does_not_skip_the_seniority_rule(
+    session, question, history
+):
+    packet = ask(session, question, *history, subject="visa")
+    assert packet.message == context.DECLINES["seniority"][0]
+
+
+def test_the_model_is_shown_the_lists(session):
+    model = StandInModel(reply())
+    context.build(session, model, "hi", today=TODAY)
+    system = model.asked[0][0]
+    for word in (*context.SUBJECTS, "Singapore", "United Kingdom"):
+        assert word in system
+
+
+@pytest.mark.parametrize("question, subject", [
+    ("Show me destinations in order of safety score.", "safety"),
+    ("Would we save more in Germany than by staying in India?", "savings"),
+])
+def test_the_model_cannot_refuse_what_code_can_answer(session, question, subject):
+    packet = ask(session, question, type="decline", subject=subject,
+                 decline="ranking")
+    assert packet.status == "facts"
+
+
+def test_spouse_working_on_a_visa_is_a_visa_question(session):
+    packet = ask(session, "Can my spouse work on my visa in Ireland?",
+                 subject="spouse_work")
+    assert packet.understood.subject == "visa"
+
+
+def test_places_a_model_names_are_not_used(session):
+    packet = ask(session, "Show me destinations in order of safety score.",
+                 type="code", subject="safety", destinations=["Japan"])
+    assert packet.understood.destinations == () and len(packet.items) > 20
+
+
+@pytest.mark.parametrize("question, expected", [
+    ("And what about there?", {"Japan"}),
+    ("And Ireland?", {"Ireland"}),
+    ("Show me destinations in order of safety score.", set()),
+])
+def test_an_earlier_place_carries_only_into_a_follow_up(
+    session, question, expected
+):
+    packet = ask(session, question, "How much could we save in Japan?",
+                 subject="savings")
+    assert names(session, packet) == expected
+
+
+def test_adjectives_name_the_place(session):
+    packet = ask(session, "What are the Swiss driving rules?", subject="driving")
+    assert names(session, packet) == {"Switzerland"}
+
+
+def test_a_follow_up_about_an_unknown_country_shows_nothing(session):
+    packet = ask(session, "And Portugal?", "How much could we save in Japan?",
+                 subject="savings", other_place=True)
+    assert packet.status == "not_covered" and packet.items == ()
+
+
+def test_asking_about_this_figure_keeps_the_place(session):
+    packet = ask(session, "How sure are you about this figure?",
+                 "How much could we save in Japan?", subject="savings",
+                 other_place=True)
+    assert [i.about for i in packet.items] == ["Japan"]
