@@ -130,6 +130,29 @@ Visa routes, their requirements and citizenship facts are entered in the portal 
 
 A session lasts 12 hours. A `tester` key (`--role tester`) signs in to the read-only destination pages only; a `reviewer` key reaches those and the portal. `ALLOWED_HOSTS` (comma separated) changes the accepted host names, which are `localhost` and `127.0.0.1`.
 
+## 8. Run a model on the Mac
+
+Optional: facts and pages work without it. Models are kept outside the project.
+
+```sh
+brew install llama.cpp            # once
+llama-server -m ~/models/granite-4.2-8b-Q4_K_M.gguf --host 127.0.0.1 --port 8080 -c 8192
+```
+
+In another terminal:
+
+```sh
+export MODEL_URL=http://127.0.0.1:8080
+python -m app.gateway "Say hello in one sentence."
+```
+
+The candidates, both under the Apache 2.0 licence:
+
+| File | From |
+| --- | --- |
+| `granite-4.2-8b-Q4_K_M.gguf` (5.4 GB) | [ibm-granite/granite-4.2-8b-GGUF](https://huggingface.co/ibm-granite/granite-4.2-8b-GGUF) |
+| `Qwen3.5-9B-Q4_K_M.gguf` (5.7 GB) | [unsloth/Qwen3.5-9B-GGUF](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF), a conversion of `Qwen/Qwen3.5-9B` |
+
 ## Using SQLite instead
 
 No Docker or `.env` is needed.
@@ -170,7 +193,8 @@ docker compose stop               # keeps the data
 | `app/review` | approval rules and key commands |
 | `app/core` | what a tester may see, and currency conversion |
 | `app/api`, `app/web` | tester pages and review portal: routes, then templates and queries |
-| `app/gateway`, `monitor` | empty for now |
+| `app/gateway` | calls to the model |
+| `app/monitor` | empty for now |
 | `migrations` | schema changes |
 | `data/baseline` | the starting data |
 | `db/init` | role creation on first start |
