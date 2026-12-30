@@ -275,6 +275,7 @@ def _checked(reply, question, history, names, found) -> tuple[Understood, str | 
     reason = None
     # Decided from the words, so that a wrong label cannot skip the rule.
     visa_rule = _VISA_WORDS.search(question) is not None
+    safety = vocabulary.about_safety(question)
     if pay and level and not visa_rule:
         reason = "seniority"
     elif pay and vocabulary.other_household(said):
@@ -286,12 +287,13 @@ def _checked(reply, question, history, names, found) -> tuple[Understood, str | 
         reason = "job_market" if job else "ranking"
     elif vocabulary.asks_current_rate(question):
         reason = "current_rate"
-    elif vocabulary.asks_history(question):
+    elif vocabulary.asks_history(question) and not safety:
         reason = "history"
     elif understood.subject in ("visa", "citizenship") and (
             vocabulary.asks_what_changed(question)):
         reason = "changes"
-    elif asked == "decline" and not vocabulary.answerable(question):
+    elif asked == "decline" and not vocabulary.answerable(question) and not (
+            safety and reply.get("decline") == "history"):
         claimed_reason = reply.get("decline")
         # "seniority" and "household" are decided above, from what was said.
         reason = (claimed_reason

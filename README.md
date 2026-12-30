@@ -149,7 +149,8 @@ python -m app.gateway "Say hello in one sentence."
 For the question page at `/ask`, set `MODEL_URL` in `.env` or in the terminal that
 starts the portal. Without it the page says answering is not available.
 
-The candidates, both under the Apache 2.0 licence:
+The app uses Granite 4.2 8B; [the model results](docs/wp5-model-results.md) say why.
+Qwen is kept for comparison. Both are under the Apache 2.0 licence:
 
 | File | From |
 | --- | --- |

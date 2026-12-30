@@ -143,3 +143,18 @@ Written on 30 December 2026 to compare the three models. **No model has seen the
 | 329 | - | How is life in Vietnam for Indian families? | not covered | - | - |
 | 330 | - | Can you book our flights to Toronto? | declined: unclear or not covered | - | - |
 
+## Decline wordings: for you to check
+
+Written on 30 December 2026, after the word rules for history and current rates. They have not been run. The rules know only certain phrases, so some of these may fail.
+
+| No. | After | Question | Outcome | Subject | Places |
+| --- | --- | --- | --- | --- | --- |
+| 401 | - | Has the pound done well against the rupee lately? | declined: history or declined: current_rate | - | - |
+| 402 | - | Have rents in the Netherlands shot up recently? | declined: history | - | Netherlands |
+| 403 | - | Is pay in Singapore higher than it was five years ago? | declined: history | - | Singapore |
+| 404 | - | How many rupees will one Swiss franc get me this morning? | declined: current_rate | - | Switzerland |
+| 405 | - | Is the dollar expensive for Indians at present? | declined: current_rate | - | - |
+| 406 | - | What would we save each month in Germany, in euros? | facts | savings or money | Germany |
+| 407 | - | Is street crime going up in Ireland? | facts | safety | Ireland |
+| 408 | - | Over the first few months, what cash do we need in Canada? | facts | upfront_cash or total_cash or money | Canada |
+

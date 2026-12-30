@@ -121,7 +121,9 @@ def report(name: str, results: list[Result]) -> str:
               ("New questions", [r for r in results if 100 <= r.case.number < 200]),
               ("Before the prompt change",
                [r for r in results if 200 <= r.case.number < 300]),
-              ("Comparison set", [r for r in results if r.case.number >= 300]))
+              ("Comparison set",
+               [r for r in results if 300 <= r.case.number < 400]),
+              ("Decline wordings", [r for r in results if r.case.number >= 400]))
     lines += ["| Set | As expected | Model wording shown | Dropped by the checks |",
               "| --- | --- | --- | --- |"]
     for title, group in groups:

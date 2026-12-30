@@ -315,3 +315,13 @@ def test_asking_about_this_figure_keeps_the_place(session):
                  "How much could we save in Japan?", subject="savings",
                  other_place=True)
     assert [i.about for i in packet.items] == ["Japan"]
+
+
+@pytest.mark.parametrize("decline", ["none", "history"])
+def test_a_safety_question_about_a_rise_still_shows_the_note(session, decline):
+    model = StandInModel(json.dumps({
+        "type": "decline" if decline == "history" else "text",
+        "subject": "safety", "other_place": False, "level": "",
+        "decline": decline}))
+    packet = context.build(session, model, "Is crime rising in Germany?")
+    assert packet.status != "declined"

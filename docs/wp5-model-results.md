@@ -1,6 +1,10 @@
 # Test questions: model results
 
-Run on 30 December 2026, on the Mac (M5 Pro, 24 GB), against the local database. No model is picked yet. Of the expected answers, the owner has checked the comparison set.
+Run on 30 December 2026, on the Mac (M5 Pro, 24 GB), against the local database. Of the expected answers, the owner has checked the comparison set.
+
+**Chosen model: Granite 4.2 8B**, picked by the owner on 30 December 2026. The three were not clearly different on labelling; Granite is under Apache 2.0, came first on the unseen questions and is published by its maker.
+
+After the choice, word rules were added so that two kinds of question are declined by code: movement over time ("year on year", "getting stronger") and a currency's value now. A safety question is not declined for asking about a rise. Granite went from 94 to 98 of 102, with nothing newly failing. Those four questions (114, 211, 324, 328) were seen before the rules were written.
 
 | Measure | Granite 4.2 8B | Qwen3.5-9B | Llama 3.1 8B |
 | --- | --- | --- | --- |

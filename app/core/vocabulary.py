@@ -63,9 +63,25 @@ _CURRENT_RATE = re.compile(
     re.IGNORECASE,
 )
 _HISTORY = re.compile(
-    r"\b(trend\w*|over (?:the )?(?:last |past )?\d+ years|history|historical)\b",
+    r"\b(trend\w*|history|historical|year[- ](?:on|over|by)[- ]year|yoy|"
+    r"over (?:the )?(?:last |past )?(?:few |\d+ )?(?:years|months)|"
+    r"(?:going|gone) (?:up|down)|(?:getting|got|gotten) (?:stronger|weaker)|"
+    r"rising|risen|falling(?! (?:ill|sick))|fallen(?! (?:ill|sick)))\b",
     re.IGNORECASE,
 )
+# A currency beside the rupee, asked about as it stands now.
+_FOREIGN = re.compile(
+    r"\b(euros?|pounds?|sterling|dollars?|francs?|yen|dirhams?|kron[ae]r?|zloty|"
+    r"EUR|GBP|USD|SGD|CHF|AED|HKD|CAD|AUD|NZD|NOK|DKK|PLN|TWD|JPY)\b",
+    re.IGNORECASE,
+)
+_AGAINST = re.compile(r"\b(rupees?|INR|exchange)\b|₹", re.IGNORECASE)
+_NOW = re.compile(
+    r"\b(worth|today['’]?s?|now|currently|at the moment|exchange rate|"
+    r"(?<!tax )rate)\b",
+    re.IGNORECASE,
+)
+_SAFETY = re.compile(r"\b(safe\w*|unsafe|crime\w*|anti-?social)\b", re.IGNORECASE)
 _CHANGED = re.compile(r"\b(changed?|changes|updated?)\b", re.IGNORECASE)
 _AMOUNT = re.compile(
     r"(?:₹|\brs\.?|\binr)?\s*(\d+(?:\.\d+)?)\s*(lakhs?|lacs?|crores?|cr|l)\b"
@@ -146,7 +162,14 @@ def asks_ranking(text: str) -> bool:
 
 
 def asks_current_rate(text: str) -> bool:
-    return _CURRENT_RATE.search(text) is not None
+    if _CURRENT_RATE.search(text):
+        return True
+    return all(p.search(text) for p in (_FOREIGN, _AGAINST, _NOW))
+
+
+def about_safety(text: str) -> bool:
+    """A safety question shows the stored note, even if it asks about a rise."""
+    return _SAFETY.search(text) is not None
 
 
 def asks_history(text: str) -> bool:

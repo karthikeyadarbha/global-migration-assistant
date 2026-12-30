@@ -1,0 +1,41 @@
+"""Which words decline a question, and which must not."""
+
+import pytest
+
+from app.core import vocabulary
+
+
+@pytest.mark.parametrize("question", [
+    "Are IT salaries in the Netherlands going up year on year?",
+    "How have salaries in Germany changed over the last few years?",
+    "Is the Swiss franc getting stronger against the rupee?",
+    "Have rents in Japan been rising?",
+    "What is the average salary trend in Canada?",
+    "How has the pound moved against the rupee over 5 years?",
+])
+def test_history_is_recognised(question):
+    assert vocabulary.asks_history(question)
+
+
+@pytest.mark.parametrize("question", [
+    "What is the euro worth in rupees right now?",
+    "What is the exchange rate for the Singapore dollar?",
+    "How many rupees is a pound today?",
+    "What are Norway’s savings at today’s exchange rate?",
+])
+def test_a_current_rate_is_recognised(question):
+    assert vocabulary.asks_current_rate(question)
+
+
+@pytest.mark.parametrize("question", [
+    "What would I save in euros?",
+    "What is the tax rate on a salary paid in euros, not rupees?",
+    "Which places let a family put away more than ₹1.5 lakh a month?",
+    "Can we go up to Norway with our parents?",
+    "What happens if I am falling ill in Japan?",
+    "We have a growing family. Is Poland cheap now?",
+    "How much cash do we need before moving to Dubai?",
+])
+def test_ordinary_questions_are_not_taken_for_either(question):
+    assert not vocabulary.asks_history(question)
+    assert not vocabulary.asks_current_rate(question)
