@@ -120,7 +120,8 @@ def report(name: str, results: list[Result]) -> str:
     groups = (("42 design questions", [r for r in results if r.case.number < 100]),
               ("New questions", [r for r in results if 100 <= r.case.number < 200]),
               ("Before the prompt change",
-               [r for r in results if r.case.number >= 200]))
+               [r for r in results if 200 <= r.case.number < 300]),
+              ("Comparison set", [r for r in results if r.case.number >= 300]))
     lines += ["| Set | As expected | Model wording shown | Dropped by the checks |",
               "| --- | --- | --- | --- |"]
     for title, group in groups:

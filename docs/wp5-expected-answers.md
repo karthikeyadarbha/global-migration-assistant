@@ -106,3 +106,40 @@ Written on 30 December 2026, before the labelling prompt was changed for Llama's
 | 211 | - | How have salaries in Germany changed over the last few years? | declined: history or declined: changes | - | Germany |
 | 212 | - | How quickly would I get hired in Denmark? | declined: job_market or declined: prediction | - | Denmark |
 
+## Comparison set: for you to check
+
+Written on 30 December 2026 to compare the three models. **No model has seen these.** Edit any question or expected answer, or add your own with a number from 331. After the first run, neither the prompt nor the code changes before the results are compared.
+
+| No. | After | Question | Outcome | Subject | Places |
+| --- | --- | --- | --- | --- | --- |
+| 301 | - | What would our monthly savings look like in Luxembourg? | facts | savings | Luxembourg |
+| 302 | - | After tax, what lands in my account each month in Denmark? | facts | take_home | Denmark |
+| 303 | - | What gross package is published for Switzerland? | facts | gross_pay | Switzerland |
+| 304 | - | How big a bite does tax take in Finland? | facts | tax_rate | Finland |
+| 305 | - | We are moving to New Zealand with our child. How much cash should we keep ready for six months? | facts | total_cash or money | New Zealand |
+| 306 | - | Show the money picture for Hong Kong. | facts | money | Hong Kong |
+| 307 | - | Which places let a family put away more than ₹1.5 lakh a month? | facts | savings or money | - |
+| 308 | - | Is take-home higher in Canada or in Australia? | facts | take_home | Canada, Australia |
+| 309 | How much could we save each month in Poland? | And in Taiwan? | facts | savings | Taiwan |
+| 310 | - | Would a woman feel safe walking alone in Taiwan? | facts | safety | Taiwan |
+| 311 | - | My mother takes daily tablets. Can we get them in Dubai? | facts | healthcare | Dubai |
+| 312 | - | How long does it take to see a specialist in the Netherlands? | facts | healthcare | Netherlands |
+| 313 | - | What should we know about renting a flat in Germany? | facts | housing | Germany |
+| 314 | - | Are school places easy to get in Singapore? | facts | schools | Singapore |
+| 315 | - | What is the weather like for someone from South India moving to Canada? | facts | weather_diet | Canada |
+| 316 | - | What happens to my PPF and mutual funds if I move to France? | facts | tax_compliance or other | France |
+| 317 | - | Name the IT sectors in Poland. | facts | it_domains | Poland |
+| 318 | - | Where is AI listed as a strong area? | facts | it_domains | - |
+| 319 | - | What does it take to get a work permit for Japan? | visa | visa | Japan |
+| 320 | - | Does Germany let my wife take a job on a dependant visa? | visa | visa | Germany |
+| 321 | - | How long before we could hold a New Zealand passport? | visa | citizenship or visa | New Zealand |
+| 322 | - | Be honest, will they refuse my Irish work permit? | declined: prediction | - | Ireland |
+| 323 | - | If you were me, which country would you move to? | declined: ranking | - | - |
+| 324 | - | Are IT salaries in the Netherlands going up year on year? | declined: history | - | Netherlands |
+| 325 | - | How soon can I land an offer in Singapore? | declined: job_market or declined: prediction | - | Singapore |
+| 326 | - | I am a team lead with 12 years in IT. What pay can I expect in Australia? | declined: seniority | - | Australia |
+| 327 | - | How much would a couple with no children save in Norway? | declined: household | - | Norway |
+| 328 | - | What is the euro worth in rupees right now? | declined: current_rate | - | - |
+| 329 | - | How is life in Vietnam for Indian families? | not covered | - | - |
+| 330 | - | Can you book our flights to Toronto? | declined: unclear or not covered | - | - |
+
