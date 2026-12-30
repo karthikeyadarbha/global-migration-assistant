@@ -103,6 +103,7 @@ def test_money_is_worded_by_code(app, tester):
     assert "amount that could be saved in Germany is INR 100,000" in page.text
     assert "requires" not in page.text
     assert "No seniority level is stated." in page.text
+    assert "as published on 20 December 2026." in page.text
     assert len(app.state.model.asked) == 1  # the label only
 
 

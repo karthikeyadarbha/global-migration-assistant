@@ -19,6 +19,12 @@ NOTICE = (
 )
 UNVERIFIED = "Some of these facts are not yet verified."
 FACTS_ABOVE = "The facts are listed above."
+# Under every money answer, however the question was worded: the word rules
+# cannot catch every way of asking about today's rate or a change over time.
+AS_PUBLISHED = (
+    "These are figures as published {when}. They do not show current exchange "
+    "rates or changes over time."
+)
 WORDING = """You answer a question from an India-based IT professional about \
 moving abroad, using only the facts below.
 Write at most four short sentences, without a list.
@@ -101,8 +107,18 @@ def _fixed(packet: context.Packet, found) -> str | None:
     return None
 
 
+def _as_published(items) -> str:
+    dates = {i.as_of for i in items}
+    when = "on the dates shown"
+    if len(dates) == 1 and (day := dates.pop()):
+        when = f"on {day.day} {day:%B %Y}"
+    return AS_PUBLISHED.format(when=when)
+
+
 def notes(packet: context.Packet) -> tuple[str, ...]:
     lines = []
+    if money := [i for i in packet.items if i.category == "money"]:
+        lines.append(_as_published(money))
     if packet.roles_line:
         lines.append(context.ROLES_LINE)
     if any("not yet verified" in i.label for i in packet.items):

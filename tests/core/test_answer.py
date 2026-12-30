@@ -1,5 +1,7 @@
 """Wording, the checks on it, and answers without a model."""
 
+from datetime import date
+
 import pytest
 
 from app.core import answer, check, context
@@ -164,3 +166,19 @@ def test_many_figures_are_left_to_the_table(session):
 
 def test_every_measure_has_a_phrase():
     assert set(answer.MEASURE_PHRASES) == set(context.MEASURES)
+
+
+@pytest.mark.parametrize("dates, when", [
+    ((date(2026, 12, 20), date(2026, 12, 20)), "on 20 December 2026"),
+    ((date(2026, 12, 20), date(2027, 1, 5)), "on the dates shown"),
+    ((None,), "on the dates shown"),
+])
+def test_money_answers_say_how_old_the_figures_are(dates, when):
+    items = [context.Item("Japan", "money", "x", "label", (), "book.pdf", None, day)
+             for day in dates]
+    lines = answer.notes(packet(*items))
+    assert answer.AS_PUBLISHED.format(when=when) in lines
+
+
+def test_other_answers_do_not_carry_the_money_line():
+    assert not any("as published" in line for line in answer.notes(packet(item())))
