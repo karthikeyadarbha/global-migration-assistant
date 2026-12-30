@@ -66,6 +66,18 @@ Checked by the owner, who changed nothing, then run once per model. No model had
 - Qwen wrote "vegetable" food where the note's "veg" means vegetarian (315).
 - Llama said no gross pay is published for Switzerland (303), which is wrong: it had mislabelled the question. It also wrote that Dubai's medicine rules do not mention tablets "so it is not verified" (311).
 
+## All three on the code with the word rules
+
+Run after Granite was chosen.
+
+| As expected | Granite | Qwen | Llama |
+| --- | --- | --- | --- |
+| Questions 1–330 (102) | 98 | 95 | 97 |
+| Decline wordings 401–408 (8) | 3 | 3 | 3 |
+
+- All three answered 402–405 instead of declining, and none matched 401. The word rules do not know those phrases, and no model made up for it. The owner has not yet checked these eight.
+- Llama said the facts hold nothing about pay in Singapore (403), and that a note on anti-social behaviour "suggests that street crime may be increasing" (407).
+
 ## Unsupported statements that were shown
 
 | Model | Question | What it said | What the facts say |
