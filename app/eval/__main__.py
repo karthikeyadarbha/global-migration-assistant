@@ -118,7 +118,9 @@ def run(session, model, case: Case) -> Result:
 def report(name: str, results: list[Result]) -> str:
     lines = [f"# Test questions: {name}", ""]
     groups = (("42 design questions", [r for r in results if r.case.number < 100]),
-              ("New questions", [r for r in results if r.case.number >= 100]))
+              ("New questions", [r for r in results if 100 <= r.case.number < 200]),
+              ("Before the prompt change",
+               [r for r in results if r.case.number >= 200]))
     lines += ["| Set | As expected | Model wording shown | Dropped by the checks |",
               "| --- | --- | --- | --- |"]
     for title, group in groups:

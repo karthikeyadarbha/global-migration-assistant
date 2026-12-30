@@ -14,7 +14,7 @@ from app.gateway.standin import StandInModel
 def test_the_expected_file_covers_every_question():
     cases = read_cases(EXPECTED.read_text())
     numbers = [c.number for c in cases]
-    assert numbers == [*range(1, 43), *range(101, 119)]
+    assert numbers == [*range(1, 43), *range(101, 119), *range(201, 213)]
     for case in cases:
         for outcome in case.outcomes:
             assert outcome in ("facts", "not covered", "visa") or (

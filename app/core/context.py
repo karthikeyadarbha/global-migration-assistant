@@ -182,7 +182,9 @@ type, one of:
 - record: asks for a stored fact, such as a figure, a list or a rule
 - code: needs figures compared, filtered or sorted across places
 - text: about daily life, such as safety, health, schools or driving
-- decline: asks for a prediction, a recommendation or a trend
+- decline: only when no stored fact could answer: whether they will be \
+approved or hired, which place is best, or how something moved over years. A \
+question about an amount, a waiting period or a rule is record, not decline
 
 subject, the one that fits best:
 - visa: work visas, routes, permanent residence, settlement, a spouse on a visa
@@ -211,8 +213,14 @@ subject, the one that fits best:
 other_place: true only if a country or city not in this list is asked about: \
 {places}.
 level: the seniority, experience or job title the person mentions, else "".
-decline: none, or prediction (will something succeed), ranking (best or \
-easiest), history (trends), job_market (finding a job), unclear."""
+decline: almost always none. Asking for a fact, such as an amount, a time, a \
+rule or a list, is none, even if it is worded with "would", "could" or "when". \
+Only these are not none:
+- prediction: asks whether their own application will be approved or refused
+- ranking: asks you to choose the best or easiest place or visa
+- history: asks how something has moved over past years
+- job_market: asks how quickly or easily they would get hired
+- unclear: not about moving abroad at all"""
 # A pay word in one of these is about a visa rule, not about a person's pay.
 _VISA_WORDS = re.compile(
     r"\b(visas?|routes?|permits?|blue card|sponsorship|threshold|migrant)\b",

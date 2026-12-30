@@ -20,9 +20,28 @@ The prompts and code were adjusted while running Granite and Qwen, never Llama. 
 
 ## Llama's main failure
 
-It labelled 11 ordinary questions, such as "How much could we save each month in Singapore?", as asking for a prediction, so they were refused (questions 2, 4, 8, 9, 22, 23, 37, 103, 106, 108 and 115). A changed prompt might reduce this; that was not tried.
+It labelled 11 ordinary questions, such as "How much could we save each month in Singapore?", as asking for a prediction, so they were refused (questions 2, 4, 8, 9, 22, 23, 37, 103, 106, 108 and 115). The prompt was then changed: see below.
 
 Its two incomplete answers: question 20 named only Singapore for semiconductors, where four places list it, and question 105 left out Finland for gaming.
+
+## After changing the labelling prompt
+
+The table above is the first run. The labelling prompt was then reworded twice, to say that a question about an amount, a waiting period or a rule is not one to decline. Questions 201–212 were written before the first change.
+
+| As expected | Granite | Qwen | Llama |
+| --- | --- | --- | --- |
+| 42 design questions: before | 40 | 41 | 35 |
+| 42 design questions: after | 42 | 42 | 41 |
+| 18 new questions: before | 14 | 14 | 10 |
+| 18 new questions: after | 14 | 14 | 15 |
+| 12 questions written before the change: before | 10 | 11 | 10 |
+| 12 questions written before the change: after | 11 | 10 | 12 |
+| All 72: before | 64 | 66 | 55 |
+| All 72: after | 67 | 66 | 68 |
+
+- The second rewording was made after seeing the first one's results, and the failures among the 42 and the 18 had been seen. Only the 12 questions are close to an independent test, and 12 is very few.
+- Questions that should be declined but were answered, after the change: Granite 2 (114, 211), Qwen 3 (114, 211, 212), Llama 1 (114).
+- Wording errors found in the 12 questions' answers: Qwen said "abundant Indian documentation" where the fact says doctors (207); Llama left the Netherlands out of the places with semiconductor work (206).
 
 ## Unsupported statements that were shown
 
