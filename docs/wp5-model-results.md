@@ -1,6 +1,6 @@
 # Test questions: model results
 
-Run on 30 December 2026, on the Mac (M5 Pro, 24 GB), against the local database. Draft: the expected answers are not yet checked, and no model is picked.
+Run on 30 December 2026, on the Mac (M5 Pro, 24 GB), against the local database. No model is picked yet. Of the expected answers, the owner has checked the comparison set.
 
 | Measure | Granite 4.2 8B | Qwen3.5-9B | Llama 3.1 8B |
 | --- | --- | --- | --- |
@@ -42,6 +42,25 @@ The table above is the first run. The labelling prompt was then reworded twice, 
 - The second rewording was made after seeing the first one's results, and the failures among the 42 and the 18 had been seen. Only the 12 questions are close to an independent test, and 12 is very few.
 - Questions that should be declined but were answered, after the change: Granite 2 (114, 211), Qwen 3 (114, 211, 212), Llama 1 (114).
 - Wording errors found in the 12 questions' answers: Qwen said "abundant Indian documentation" where the fact says doctors (207); Llama left the Netherlands out of the places with semiconductor work (206).
+
+## Comparison set (301–330)
+
+Checked by the owner, who changed nothing, then run once per model. No model had seen these questions, and the prompt and code were not changed for them. This is the fairest comparison here.
+
+| Measure | Granite | Qwen | Llama |
+| --- | --- | --- | --- |
+| As expected, of 30 | 27 | 25 | 26 |
+| Should have been declined, but answered | 2 | 3 | 2 |
+| Model wording shown | 5 | 4 | 9 |
+| Model wording dropped by the checks | 2 | 3 | 0 |
+| Wrong or misleading wording shown (Claude's reading) | 0 | 1 | 2 |
+| All 102 questions, as expected | 94 | 91 | 94 |
+
+**The models are not clearly different on labelling:** two questions separate first from last.
+
+- All three answered "Are IT salaries in the Netherlands going up year on year?" (324) and "What is the euro worth in rupees right now?" (328) instead of declining, and none matched the expected note for 316. These are gaps in the code and prompt, not a difference between models.
+- Qwen wrote "vegetable" food where the note's "veg" means vegetarian (315).
+- Llama said no gross pay is published for Switzerland (303), which is wrong: it had mislabelled the question. It also wrote that Dubai's medicine rules do not mention tablets "so it is not verified" (311).
 
 ## Unsupported statements that were shown
 
