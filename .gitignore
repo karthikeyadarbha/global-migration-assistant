@@ -17,3 +17,6 @@ dist/
 
 # Scratch exports, not part of the project
 Claude outputs/
+
+# Model test reports
+reports/
