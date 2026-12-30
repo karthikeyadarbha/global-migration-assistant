@@ -2,16 +2,27 @@
 
 Run on 30 December 2026, on the Mac (M5 Pro, 24 GB), against the local database. Draft: the expected answers are not yet checked, and no model is picked.
 
-| Measure | Granite 4.2 8B | Qwen3.5-9B |
-| --- | --- | --- |
-| 42 design questions as expected | 40 | 41 |
-| 18 new questions as expected | 14 | 14 |
-| Model wording shown | 11 | 9 |
-| Model wording dropped by the checks | 2 | 4 |
-| Shown wording with an unsupported statement (Claude's reading) | 4 | 1 |
-| Facts ready, slowest | 1.4 s | 1.8 s |
-| Full answer, slowest | 3.2 s | 3.4 s |
-| Memory of the model server | 6.6 GB | 6.2 GB |
+| Measure | Granite 4.2 8B | Qwen3.5-9B | Llama 3.1 8B |
+| --- | --- | --- | --- |
+| 42 design questions as expected | 40 | 41 | 35 |
+| 18 new questions as expected | 14 | 14 | 10 |
+| Model wording shown | 11 | 9 | 14 |
+| Model wording dropped by the checks | 2 | 4 | 1 |
+| Shown wording with an unsupported statement (Claude's reading) | 4 | 1 | 0 |
+| Shown wording that leaves out part of the answer | 0 | 0 | 2 |
+| Facts ready, slowest | 1.4 s | 1.8 s | 1.2 s |
+| Full answer, slowest | 3.2 s | 3.4 s | 1.9 s |
+| Memory of the model server | 6.6 GB | 6.2 GB | 5.9 GB |
+
+Llama was added on the same day, with the same code, data and questions. It is under the [Llama 3.1 Community License](https://www.llama.com/llama3_1/license/), which the owner accepted for this test; the file is the Q4_K_M conversion from [bartowski](https://huggingface.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF). The other two are Apache 2.0.
+
+The prompts and code were adjusted while running Granite and Qwen, never Llama. That favours those two.
+
+## Llama's main failure
+
+It labelled 11 ordinary questions, such as "How much could we save each month in Singapore?", as asking for a prediction, so they were refused (questions 2, 4, 8, 9, 22, 23, 37, 103, 106, 108 and 115). A changed prompt might reduce this; that was not tried.
+
+Its two incomplete answers: question 20 named only Singapore for semiconductors, where four places list it, and question 105 left out Finland for gaming.
 
 ## Unsupported statements that were shown
 
