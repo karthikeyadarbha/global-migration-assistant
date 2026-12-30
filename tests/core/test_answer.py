@@ -12,9 +12,16 @@ FACTS = ("Japan Savings: INR 100,000 to 240,000 a month (for 1 earner). "
          "from PDF, not yet verified 2026-12-20")
 
 
-def item(category="money", about="Japan", text="Savings: INR 100,000 to 240,000 a month",
-         label="from PDF, not yet verified"):
-    return context.Item(about, category, text, label, (), "book.pdf", "p. 3", None)
+def item(category="note", about="Japan", text="Savings: INR 100,000 to 240,000 a month",
+         label="from PDF, not yet verified", **money):
+    return context.Item(
+        about, category, text, label, (), "book.pdf", "p. 3", None, **money)
+
+
+def figure(measure="savings", about="Japan", amount="INR 100,000 to 240,000 a month",
+           household="1 earner", text="", **values):
+    return item("money", about, text or f"{measure}: {amount}", measure=measure,
+                amount=amount, household=household, **values)
 
 
 def packet(*items, **values):
@@ -128,3 +135,32 @@ def test_role_answers_are_written_by_code(session):
     assert result.wording == (
         "The role tracks covered are: AI/FDE, Data Analysts. "
         "Forward Deployed Engineer is listed as AI/FDE.")
+
+
+def test_money_answers_are_written_by_code(session):
+    result, model = worded(session, "Japan requires savings.", packet(figure()))
+    assert model.asked == [] and not result.by_model
+    assert result.wording == (
+        "The published amount that could be saved in Japan is INR 100,000 to "
+        "240,000 a month. This is for 1 earner.")
+    assert context.ROLES_LINE in result.notes
+
+
+def test_money_sentences_keep_the_limit_remark_and_point_to_a_note(session):
+    one = figure(remark=context.UPPER_PART, text="Savings: x. Note: check")
+    two = figure("tax_rate", "Germany", "30 to 40%", "2 earners")
+    result, _ = worded(session, "", packet(one, two))
+    assert context.UPPER_PART in result.wording
+    assert "The published tax rate in Germany is 30 to 40%." in result.wording
+    assert "This is for" not in result.wording  # the two households differ
+    assert result.wording.endswith("See the note in the table above.")
+
+
+def test_many_figures_are_left_to_the_table(session):
+    many = packet(*[figure(about=f"Place{n}") for n in range(7)])
+    result, _ = worded(session, "", many)
+    assert result.wording == "The facts for several destinations are in the table above."
+
+
+def test_every_measure_has_a_phrase():
+    assert set(answer.MEASURE_PHRASES) == set(context.MEASURES)

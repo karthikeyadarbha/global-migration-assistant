@@ -12,7 +12,7 @@ from conftest import sign_in, token
 from app.api import ask
 from app.core import answer, context
 from app.data.audit import acting_as
-from app.data.models_facts import MoneyFigure
+from app.data.models_facts import MoneyFigure, Note
 from app.data.models_reference import Country, Destination, HouseholdProfile, Source
 from app.gateway.standin import StandInModel
 
@@ -41,6 +41,12 @@ def data(session_factory):
                 high=Decimal("240000"), unit="per_month", currency="INR",
                 origin_country_code="IN", source_id=pdf.source_id,
                 as_of=date(2026, 12, 20), source_locator="p. 3"))
+            session.add(Note(
+                record_key=f"n{number}", destination_id=place.destination_id,
+                topic="safety", text=f"Calm streets in {place.name}.",
+                states_visa_rule=False, origin_country_code="IN",
+                source_id=pdf.source_id, as_of=date(2026, 12, 20),
+                source_locator="p. 4"))
         session.commit()
 
 
@@ -79,28 +85,40 @@ def test_a_form_without_the_token_is_refused(app, tester):
 
 
 def test_facts_come_first_then_the_wording(app, tester):
-    said = "In Germany you could save INR 100,000 to 240,000 a month."
-    app.state.model = StandInModel(label(), said)
-    page = post(tester, "What could I save in Germany?")
+    said = "Germany is described as having calm streets."
+    app.state.model = StandInModel(label("safety"), said)
+    page = post(tester, "Is Germany safe?")
     assert page.status_code == 200
     assert page.headers["cache-control"] == "no-store"
     text = page.text
-    assert text.index("Savings: INR 100,000") < text.index(said)
-    assert "No seniority level is stated." in text
+    assert text.index("Calm streets in Germany.") < text.index(said)
     assert "from PDF, not yet verified" in text and "book.pdf" in text
     assert answer.NOTICE in text
-    assert held(page) == ["What could I save in Germany?"]
+    assert held(page) == ["Is Germany safe?"]
+
+
+def test_money_is_worded_by_code(app, tester):
+    app.state.model = StandInModel(label(), "Germany requires savings.")
+    page = post(tester, "What could I save in Germany?")
+    assert "amount that could be saved in Germany is INR 100,000" in page.text
+    assert "requires" not in page.text
+    assert "No seniority level is stated." in page.text
+    assert len(app.state.model.asked) == 1  # the label only
 
 
 def test_the_browser_carries_a_follow_up(app, tester):
-    app.state.model = StandInModel(label(), "One.", label(), "Two.")
+    app.state.model = StandInModel(label(), label())
     first = post(tester, "What could I save in Germany?")
     second = post(tester, "and Ireland?", held(first))
     assert "INR 101,000" in second.text and "INR 100,000" not in second.text
     assert "Earlier: What could I save in Germany?" in second.text
     assert held(second) == ["What could I save in Germany?", "and Ireland?"]
-    # The wording step sees only the question asked now.
-    assert app.state.model.asked[3][1] == "Question: and Ireland?"
+
+
+def test_the_wording_step_sees_only_the_question_asked_now(app, tester):
+    app.state.model = StandInModel(label("safety"), "Calm.")
+    post(tester, "and Ireland?", ["Is Germany safe?"])
+    assert app.state.model.asked[1][1] == "Question: and Ireland?"
 
 
 def test_only_the_last_turns_are_kept(app, tester):
@@ -119,8 +137,8 @@ def test_typed_text_is_shown_as_text(app, tester):
 
 
 def test_unsupported_wording_is_not_shown(app, tester):
-    app.state.model = StandInModel(label(), "You could save INR 999,000.")
-    page = post(tester, "Savings in Germany?")
+    app.state.model = StandInModel(label("safety"), "There are 999,000 police.")
+    page = post(tester, "Is Germany safe?")
     assert "999,000" not in page.text and answer.FACTS_ABOVE in page.text
 
 

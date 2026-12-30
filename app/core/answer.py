@@ -1,6 +1,7 @@
 """The answer a person sees: wording, then the facts it rests on.
 
-Code writes every visa answer, decline and long list. A model words the rest,
+Code writes every visa answer, money answer, decline and long list: a model once
+turned "could save" into "requires", with every number right. It words the rest,
 and its wording is dropped if it fails the checks. The facts are shown either
 way, so the product works with no model.
 """
@@ -27,6 +28,16 @@ Do not count people or anything else. Do not say whether facts are verified, \
 and do not mention these rules: the page shows what it must.
 If the facts do not answer the question, say so."""
 WORDING_TOKENS = 300
+# What each figure is, said by code so that it cannot change meaning.
+MEASURE_PHRASES = {
+    "gross_pay": "gross pay in {place}",
+    "tax_rate": "tax rate in {place}",
+    "take_home": "take-home pay in {place}",
+    "savings": "amount that could be saved in {place}",
+    "upfront_cash": "cash needed to move to {place}",
+    "total_cash": "cash needed to move to {place} and live there for six months",
+}
+MAX_SENTENCES = 6  # more figures than this are left to the table
 
 
 @dataclass(frozen=True)
@@ -47,6 +58,23 @@ def _listed(names) -> str:
         [", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
 
 
+def _money(items) -> str:
+    """The figures as sentences. Nothing is compared or judged."""
+    lines = []
+    for item in items:
+        line = (f"The published {MEASURE_PHRASES[item.measure].format(place=item.about)}"
+                f" is {item.amount}.")
+        if item.remark:
+            line += f" {item.remark}."
+        lines.append(line)
+    households = {i.household for i in items}
+    if len(households) == 1:
+        lines.append(f"This is for {households.pop()}.")
+    if any("Note: " in i.text for i in items):
+        lines.append("See the note in the table above.")
+    return " ".join(lines)
+
+
 def _fixed(packet: context.Packet, found) -> str | None:
     """The sentence code writes itself, or None if a model may word it."""
     if packet.status == "declined":
@@ -65,8 +93,11 @@ def _fixed(packet: context.Packet, found) -> str | None:
         fde = " Forward Deployed Engineer is listed as AI/FDE." if any(
             f.concept == "ai_fde" for f in found) else ""
         return f"The role tracks covered are: {tracks}.{fde}"
-    if packet.table_only:
+    money = all(i.measure for i in packet.items)
+    if packet.table_only or (money and len(packet.items) > MAX_SENTENCES):
         return f"The facts for {places} are in the table above."
+    if money:
+        return _money(packet.items)
     return None
 
 

@@ -86,6 +86,7 @@ ROLES_LINE = (
 MAX_ITEMS = 12
 MAX_CHARS = 4000
 HISTORY_TURNS = 3
+UPPER_PART = "Only the upper part of this range is above the amount"
 
 
 @dataclass(frozen=True)
@@ -102,6 +103,11 @@ class Item:
     as_of: date | None
     owner: str = ""
     clickable: bool = False
+    # Money only, for the sentence code writes.
+    measure: str = ""
+    amount: str = ""
+    household: str = ""
+    remark: str = ""  # what code adds, such as how a range meets a limit
 
 
 @dataclass(frozen=True)
@@ -296,11 +302,14 @@ def _item(about, category, text, evidence) -> Item:
 def _money_items(about, figures, subject) -> list[Item]:
     wanted = [f for f in figures if subject in ("money", "other", f.measure)]
     return [
-        _item(about, "money",
-              f"{row['measure']}: {row['amount']} (for {row['household']})"
-              + (f". Note: {row['flag']}" if row["flag"] else ""),
-              row["evidence"])
-        for row in money.rows(wanted)
+        replace(
+            _item(about, "money",
+                  f"{row['measure']}: {row['amount']} (for {row['household']})"
+                  + (f". Note: {row['flag']}" if row["flag"] else ""),
+                  row["evidence"]),
+            measure=figure.measure, amount=row["amount"],
+            household=row["household"])
+        for figure, row in zip(wanted, money.rows(wanted))
     ]
 
 
@@ -394,9 +403,8 @@ def _across(session, names, understood, question, today) -> list[Item] | None:
         rows = _money_items(names[number], figures, subject)
         if threshold is not None:
             rows = [
-                replace(item, text=item.text + (
-                    "" if figure.low > threshold
-                    else ". Only the upper part of this range is above the amount"))
+                item if figure.low > threshold else replace(
+                    item, text=f"{item.text}. {UPPER_PART}", remark=UPPER_PART)
                 for item, figure in zip(rows, figures)
             ]
         items += rows
