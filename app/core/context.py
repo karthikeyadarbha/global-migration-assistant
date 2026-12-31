@@ -401,14 +401,24 @@ def _money_items(about, figures, subject, show=()) -> list[Item]:
     ]
 
 
-def _visa_items(about, found: facts.DestinationFacts, subject) -> list[Item]:
+def _within(routes, years: int):
+    """Routes whose stored years to permanent residence are no more than this."""
+    return [r for r in routes
+            if (stated := dict(r.details).get("Years to pr")) is not None
+            and Decimal(stated) <= years]
+
+
+def _visa_items(
+    about, found: facts.DestinationFacts, subject, years: int | None = None
+) -> list[Item]:
     items = []
     if subject == "citizenship":
         for record in found.citizenship:
             text = "; ".join(f"{k}: {v}" for k, v in record.details)
             items.append(_item(about, "visa", f"Citizenship. {text}", record.evidence))
         return items
-    for route in found.routes:
+    routes = found.routes if years is None else _within(found.routes, years)
+    for route in routes:
         text = "; ".join(f"{k}: {v}" for k, v in route.details)
         items.append(_item(
             about, "visa", f"Route {route.name} ({route.route_type}). {text}".strip(),
@@ -484,10 +494,7 @@ def _across(session, names, understood, question, today, show) -> list[Item] | N
         if threshold is not None:
             figures = [f for f in figures if f.high > Decimal(threshold)]
         if years is not None:
-            quick = [r for r in found.routes
-                     if dict(r.details).get("Years to pr") is not None
-                     and Decimal(dict(r.details)["Years to pr"]) <= years]
-            if not quick:
+            if not _within(found.routes, years):
                 continue
         rows = _money_items(names[number], figures, subject, show)
         if threshold is not None:
@@ -536,7 +543,9 @@ def _gather(session, names, understood, question, today, show) -> list[Item]:
         found = facts.destination_facts(session, number, today)
         about = names[number]
         if subject in ("visa", "citizenship"):
-            items += _visa_items(about, found, subject)
+            items += _visa_items(
+                about, found, subject,
+                vocabulary.residence_years(question))
         elif subject == "it_domains":
             items += _domain_items(about, found.domains)
         elif money_subject:

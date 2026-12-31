@@ -237,6 +237,23 @@ def test_no_hidden_record_can_reach_a_packet(session):
         assert marker not in everything
 
 
+def test_residence_within_years_lists_only_routes_that_meet_it(session):
+    source = session.scalars(select(Source)).first()
+    for country, years in (("Germany", 5), ("Singapore", 10), ("Ireland", None)):
+        place = session.scalars(
+            select(Destination).where(Destination.name == country)).one()
+        session.add(VisaRoute(
+            record_key=f"v-{country}", destination_id=place.destination_id,
+            route_type="work", name=f"{country} route", years_to_pr=years,
+            status="verified", checked_on=TODAY, checked_by="t",
+            origin_country_code="IN", source_id=source.source_id))
+    session.commit()
+
+    packet = ask(session, "Which countries give permanent residence within 5 years?",
+                 subject="visa")
+    assert {i.about for i in packet.items} == {"Germany"}
+
+
 def test_long_packets_keep_facts_out_of_the_prompt(session):
     packet = ask(session, "Show me destinations in order of safety score.",
                  type="code", subject="safety")

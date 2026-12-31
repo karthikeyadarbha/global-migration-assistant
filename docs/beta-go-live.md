@@ -20,7 +20,7 @@ Recommended: start with a few people you know, and widen after a load test.
 | 2 | Run the Granite Guardian server and set `GUARD_URL`; without them only the word patterns work | In the app since 31 December (below) | You |
 | 3 | Privacy notice page: what is recorded, for how long, who runs this, how to ask for removal. Check what privacy law requires | One line on the Ask and sign-in pages | Build; you approve |
 | 4 | Check the figures testers will see | All 248 money figures are unverified | You |
-| 5 | Decide on visa questions: add and approve routes, or say on the page that visas are not covered | No visa routes in the database | You |
+| 5 | Approve the visa routes in the portal, after matching each against its official page | One work route each for the UK, Canada, the Netherlands, Singapore and Germany is added, unverified, so testers see none of them yet. UK, Singapore, Netherlands and Germany figures change around January 2027 | You |
 | 6 | Tailscale account, and confirm the free plan's non-commercial condition fits; then follow `beta-on-the-mac.md` | Not started. No cost | You |
 | 7 | HTTPS settings: remove `COOKIE_SECURE=off`, set `ALLOWED_HOSTS` to the public name, check the question limit sees each visitor's address through the tunnel | Checked only on this Mac | Build |
 | 8 | New session secret and access keys for the public app | Development values | Build; you run |
