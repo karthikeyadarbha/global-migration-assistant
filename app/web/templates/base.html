@@ -6,10 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Migrationalosophy{% endblock %}</title>
   <style>
-    :root { --ink: #13233f; --blue: #13315c; --bright: #14559f; --accent: #b83a17; --line: #d8e1f3; --gold: #ffc857; }
+    :root { --ink: #2b1530; --deep: #4a1a45; --bright: #962b60; --accent: #b83a17; --line: #eadbe1; --gold: #ffc857; }
     * { box-sizing: border-box; }
     body { margin: 0; color: var(--ink); line-height: 1.5; font-family: "Avenir Next", system-ui, sans-serif;
-           background: #02040b; min-height: 100vh; }
+           background: #150819; min-height: 100vh; }
     /* The picture is a layer of its own, so that it stays still on phones too. */
     .sky { position: fixed; inset: 0; z-index: -2; background: url("/static/flight-routes.svg") 70% center / cover no-repeat; }
     .names { position: fixed; inset: 0; z-index: -1; overflow: hidden; color: var(--gold); opacity: .045;
@@ -18,18 +18,26 @@
     a { color: var(--bright); }
     header { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: space-between; align-items: center; }
     header { color: #fff; }
-    header h1 { font-size: 1.3rem; margin: 0; }
+    header h1 { margin: 0; display: flex; align-items: center; gap: .6rem; font-size: clamp(1.45rem, 4.5vw, 2.3rem); }
     header h1 a, nav a { color: #fff; text-decoration: none; }
+    .brand { display: flex; align-items: center; gap: .55rem; border-radius: 10px; }
+    .brand:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+    .brand svg { width: 1.35em; height: 1.35em; flex: none; }
+    .wordmark { display: block; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+                font-weight: 700; letter-spacing: .01em; line-height: 1.05; text-shadow: 0 2px 12px rgb(0 0 0 / .6); }
+    .wordmark em { font-style: italic; color: var(--gold); }
+    .tagline { display: block; font-family: "Avenir Next", system-ui, sans-serif; font-size: .8rem; font-weight: 500;
+               letter-spacing: .06em; color: #f6d9e2; }
     nav a:hover { color: var(--gold); }
     .beta { display: inline-block; margin-left: .5rem; padding: .1rem .6rem; border-radius: 99px; background: var(--gold);
             color: #2b1c00; font-size: .7rem; font-weight: 800; letter-spacing: .1em; vertical-align: middle; }
     .banner { margin: .75rem 0 0; padding: .45rem .9rem; border-left: 5px solid var(--gold); border-radius: 6px;
-              background: rgb(9 18 45 / .78); color: #fff; font-size: .9rem; }
+              background: rgb(35 10 38 / .8); color: #fff; font-size: .9rem; }
     nav a { display: inline-block; margin-right: 1rem; font-weight: 600; }
     /* Text is read on a solid sheet, whatever is behind it. */
-    main { margin-top: 1rem; padding: 1rem 1.25rem; background: rgb(248 250 255 / .96); border-radius: 22px; box-shadow: 0 16px 48px rgb(0 0 0 / .55); }
+    main { margin-top: 1rem; padding: 1rem 1.25rem; background: rgb(255 250 245 / .96); border-radius: 22px; box-shadow: 0 16px 48px rgb(0 0 0 / .55); }
     main h2 { margin-top: 0; }
-    footer { margin-top: 1.5rem; color: #dbe7ff; font-size: .85rem; }
+    footer { margin-top: 1.5rem; color: #fbe4ea; font-size: .85rem; }
     footer a { color: var(--gold); }
     .routes { display: block; width: 100%; aspect-ratio: 1000 / 420; object-fit: cover; border-radius: 14px; }
     .assumes { margin: .5rem 0; padding: .45rem .75rem; border-left: 4px solid var(--gold); background: #fff8e6; color: var(--ink); }
@@ -38,17 +46,17 @@
     td small, td small a { overflow-wrap: anywhere; }
     fieldset { border: 1px solid var(--line); border-radius: 12px; background: #fff; margin: 1rem 0; }
     label { display: block; margin-top: .6rem; font-weight: 600; }
-    input, select, textarea { font: inherit; padding: .4rem .6rem; border: 1px solid #9db8dd; border-radius: 8px; background: #fff; color: inherit; }
+    input, select, textarea { font: inherit; padding: .4rem .6rem; border: 1px solid #cfa8b8; border-radius: 8px; background: #fff; color: inherit; }
     textarea, input.wide { width: 100%; }
     button { font: inherit; font-weight: 700; padding: .45rem 1.1rem; border: 0; border-radius: 99px; background: var(--gold); color: #1c1300; cursor: pointer; }
     .error { background: #fdecea; border-left: 4px solid #b3261e; padding: .5rem .75rem; }
     .value { white-space: pre-wrap; }
-    .support { background: #e8f4ff; border: 2px solid var(--bright); border-radius: 14px; padding: .25rem 1.25rem; font-size: 1.15rem; font-weight: 600; }
+    .support { background: #fdeef4; border: 2px solid var(--bright); border-radius: 14px; padding: .25rem 1.25rem; font-size: 1.15rem; font-weight: 600; }
     /* The question page's ticket */
     .askbar { display: flex; gap: .6rem; margin: .4rem 0; }
     .askbar input { flex: 1; min-width: 0; padding: .75rem 1.1rem; border: 2px solid var(--bright); border-radius: 99px; }
     .pass { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; margin-top: 1rem; background: #fff;
-            border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 10px 26px rgb(19 49 92 / .22); }
+            border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 10px 26px rgb(74 26 69 / .22); }
     .pass.plain { grid-template-columns: minmax(0, 1fr); }
     /* The facts are sent first; the answer is only placed above them. */
     .ticket { display: flex; flex-direction: column; padding: 1.2rem 1.5rem; min-width: 0; }
@@ -57,13 +65,13 @@
     .waiting, .answer { order: 1; font-size: 1.15rem; font-weight: 700; margin: .4rem 0; }
     .answer p { margin: 0; white-space: pre-line; }
     .choices { margin: .75rem 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-    .waiting { color: #47566f; font-weight: 400; }
+    .waiting { color: #6b4a5e; font-weight: 400; }
     .waiting:has(~ .answer) { display: none; }
     .notes { order: 2; font-size: .85rem; padding-left: 1.1rem; }
     .facts { order: 3; font-size: .9rem; overflow-x: auto; }
     .route { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; font-size: 1.9rem; font-weight: 800; }
-    .route small { display: block; font-size: .75rem; font-weight: 600; color: #5b6b87; }
-    .stub { background: var(--blue); color: #fff; padding: 1.2rem; border-left: 4px dashed #cfeaff; overflow-wrap: anywhere; }
+    .route small { display: block; font-size: .75rem; font-weight: 600; color: #7d5a70; }
+    .stub { background: var(--deep); color: #fff; padding: 1.2rem; border-left: 4px dashed #ffd9e4; overflow-wrap: anywhere; }
     .stub dt { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
     .stub dd { margin: 0 0 1rem; }
     .badge { display: inline-block; background: #fff0cc; color: #6d4700; font-weight: 700; font-size: .85rem; padding: .1rem .6rem; border-radius: 99px; }
@@ -72,7 +80,7 @@
     .about-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
     .about-cards > div { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 14px; padding: 0 1rem; }
     .about-cards h3 { margin-bottom: 0; font-size: 1rem; }
-    .try { font-size: .95rem; color: #47566f; }
+    .try { font-size: .95rem; color: #6b4a5e; }
     /* The world map */
     .chart { margin: 1rem 0; padding: 6px; background: #e7dcc0; border: 1px solid #8a6d3b; border-radius: 6px; }
     .chart svg { display: block; width: 100%; height: auto; }
@@ -83,15 +91,15 @@
     .pin-t, .home-t { font: italic 11px Georgia, serif; fill: #2d2417; }
     /* Destination cards and landmarks */
     .cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
-    .cards li { background: #fff; border-radius: 16px; padding: 1rem; box-shadow: 0 4px 14px rgb(26 103 201 / .12); }
+    .cards li { background: #fff; border-radius: 16px; padding: 1rem; box-shadow: 0 4px 14px rgb(150 43 96 / .12); }
     .cards a { font-size: 1.15rem; font-weight: 800; color: var(--ink); }
-    .cards small { display: block; color: #47566f; }
+    .cards small { display: block; color: #6b4a5e; }
     .art { width: 4.5rem; height: 4.5rem; fill: none; stroke: var(--bright); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     .skyline { display: flex; justify-content: space-between; align-items: flex-end; overflow: hidden; margin-top: 2.5rem; border-bottom: 3px solid var(--gold); }
     .skyline .art { flex: 0 0 auto; stroke: var(--gold); width: 5.6rem; height: 5.6rem; }
     @media (max-width: 44rem) {
       .pass { grid-template-columns: minmax(0, 1fr); }
-      .stub { border-left: 0; border-top: 4px dashed #cfeaff; }
+      .stub { border-left: 0; border-top: 4px dashed #ffd9e4; }
       .skyline .art { width: 3.4rem; height: 3.4rem; }
       .pin-t, .home-t { display: none; }
       /* One fact under another: three columns do not fit a phone. */
@@ -108,7 +116,10 @@
   <div class="names" aria-hidden="true">{% for _ in range(3) %}Australia Canada Japan Germany Norway Singapore Ireland Switzerland New Zealand France Denmark Taiwan Netherlands Finland Poland Belgium {% endfor %}</div>
   <div class="wrap">
     <header>
-      <h1><a href="/">🌏 Migrationalosophy</a><span class="beta">BETA</span></h1>
+      <h1><a class="brand" href="/" aria-label="Migrationalosophy, home">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#4a1a45" stroke="#ffc857" stroke-width="2"/><path d="M8 33Q14 12 33 14" fill="none" stroke="#ffc857" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/><path d="M40 9L22 22l7 3 2 9z" fill="#fff"/></svg>
+        <span><span class="wordmark">Migration<em>alosophy</em></span><span class="tagline">Moving abroad from India, in plain answers</span></span>
+      </a><span class="beta">BETA</span></h1>
       {% if member %}
       <nav>
         {% if member.role == "reviewer" %}
