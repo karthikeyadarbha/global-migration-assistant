@@ -9,19 +9,14 @@
 1. Create a DigitalOcean account. Create a droplet: Ubuntu LTS, Bangalore, 1 GB, your SSH key, weekly backups on. Set a billing alert at US$10.
 2. Add a cloud firewall: ports 22, 80 and 443 only.
 3. Point a name at the server's address (an `A` record).
-4. On the server, install Docker from [its own instructions](https://docs.docker.com/engine/install/ubuntu/), add swap, and allow SSH by key only:
+4. On the server, fetch the code and run the setup script with your name:
 
    ```sh
-   fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
-   echo '/swapfile none swap sw 0 0' >> /etc/fstab
    git clone https://github.com/karthikeyadarbha/global-migration-assistant.git && cd global-migration-assistant
-   ( umask 077
-     sed -e "s/<superuser-password>/$(openssl rand -hex 16)/" \
-         -e "s/<owner-password>/$(openssl rand -hex 16)/" \
-         -e "s/<app-password>/$(openssl rand -hex 16)/" \
-         -e "s/<session-secret>/$(openssl rand -hex 32)/" deploy/server.env.example > .env )
-   nano .env        # set SITE_ADDRESS
+   sh deploy/setup.sh <name.example.com>
    ```
+
+   It installs Docker, adds swap, allows SSH by key only, turns on the firewall and automatic security updates, writes `.env` with new passwords, and schedules the nightly backup.
 
 ## Copy the data, once
 
@@ -57,11 +52,7 @@ ssh -L 8002:127.0.0.1:8002 root@<server>     # run on the Mac
 
 ## Backups
 
-```sh
-( crontab -l 2>/dev/null; echo "30 2 * * * sh $PWD/deploy/backup.sh" ) | crontab -
-```
-
-Copy a dump to the Mac from time to time, and restore one into an empty database before the first tester.
+The setup script schedules one each night, kept 14 days in `~/backups`. Copy a dump to the Mac from time to time, and restore one into an empty database before the first tester.
 
 ## Updating
 

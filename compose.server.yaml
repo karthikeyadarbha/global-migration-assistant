@@ -1,7 +1,15 @@
 # The server: Caddy (https), the app and PostgreSQL. See deploy/README.md.
 name: gma-server
 
+# Container logs stay small enough never to fill the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 x-app: &app
+  logging: *logging
   image: gma-app
   restart: unless-stopped
   depends_on:
@@ -19,6 +27,7 @@ x-settings: &settings
 services:
   postgres:
     image: postgres:19.0
+    logging: *logging
     restart: unless-stopped
     # No ports: only the other containers reach it.
     environment:
@@ -40,6 +49,18 @@ services:
   app:
     <<: *app
     build: .
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import os, urllib.request as u;
+          u.urlopen(u.Request("http://127.0.0.1:8000/signin",
+          headers={"Host": os.environ["ALLOWED_HOSTS"]}), timeout=5)
+      interval: 30s
+      start_period: 30s
+      start_interval: 2s
     environment:
       <<: *settings
       ALLOWED_HOSTS: ${SITE_ADDRESS:?set SITE_ADDRESS}
@@ -73,6 +94,7 @@ services:
 
   caddy:
     image: caddy:2
+    logging: *logging
     restart: unless-stopped
     depends_on: [app]
     ports:
