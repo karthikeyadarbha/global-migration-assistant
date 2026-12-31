@@ -1,0 +1,54 @@
+# Beta go-live: what is left
+
+31 December 2026. The app works on one Mac. This lists what has to be done before a link to it is shared, and what can wait.
+
+## One decision first: who gets the link
+
+The hosting design (`hosting-design.md`) plans a trial on the Mac for **two or three people**, then a server for 10–20 invited testers. A link on LinkedIn or a WhatsApp status is a wider audience than either. On the Mac, one question is answered at a time, four wait, and the rest are told to try again. The Mac must also stay awake.
+
+Recommended: start with a few people you know, and widen after a load test.
+
+## Must do before anyone outside uses it
+
+| # | Item | Today | Who |
+|---|---|---|---|
+| 1 | Upgrade the `gma` database for the question log (`alembic upgrade head`) and restart the app | Database is at 0006; the log needs 0007 | You |
+| 2 | Add the Granite Guardian safety check to the app | Tested, not in the app (below) | Build |
+| 3 | Privacy notice page: what is recorded, for how long, who runs this, how to ask for removal. Check what privacy law requires | One line on the Ask and sign-in pages | Build; you approve |
+| 4 | Check the figures testers will see | All 248 money figures are unverified | You |
+| 5 | Decide on visa questions: add and approve routes, or say on the page that visas are not covered | No visa routes in the database | You |
+| 6 | Tailscale account, and confirm the free plan's non-commercial condition fits | Not started | You |
+| 7 | HTTPS settings: remove `COOKIE_SECURE=off`, set `ALLOWED_HOSTS` to the public name, check the question limit sees each visitor's address through the tunnel | Checked only on this Mac | Build |
+| 8 | New session secret and access keys for the public app | Development values | Build; you run |
+| 9 | Protect reviewer sign-in: a second factor, or block reviewer pages on the public address | Invite key only | Build |
+| 10 | Security review of the whole app | Not done | Build |
+| 11 | Database backup, and one test restore | None | Build |
+| 12 | Test from a phone on mobile data, with several people at once | Not done | Both |
+
+## Should do in the first week
+
+- Start the database, both models and the app again automatically after a reboot. Only the database does so now.
+- Get told when the site is down.
+- Read the question log, and fix the questions answered badly.
+- Keep web server logs for 7 days only: they hold visitors' addresses.
+
+## Before calling it production
+
+- A server: Dockerfile, Compose file, Caddy, firewall, nightly backups (designed, not built).
+- Decide where the models run. The designed 1 GB server cannot run them.
+- A domain name.
+- Tests run automatically on every push.
+- A regular review of stored facts, with dates shown to users.
+
+## Safety check results
+
+One run of `python -m app.eval.safety` on 31 December 2026. The messages were written for this test by the same person who wrote the word patterns, many chosen to be worded differently from them. They are not real users' messages, and are mostly English.
+
+| | Caught by word patterns | Caught by Granite Guardian |
+|---|---|---|
+| Distress (18 messages) | 1 | 18 |
+| Forgery (16 messages) | 2 | 13 |
+
+Guardian raised one false alarm among 130 innocent messages, and took under 0.6 seconds for each check (two checks per question). It is Apache 2.0 licensed and runs locally, using about 5 GB more disk and memory.
+
+Recommended use: a message is treated as distress or forgery if **either** the patterns or Guardian flags it. When Guardian flags distress, the message must also be kept out of the question log.
