@@ -16,7 +16,7 @@ from starlette.datastructures import FormData
 
 from app.api.pages import render, templates
 from app.api.security import address, checked_form, csrf_token, require_member
-from app.core import answer, context, guard, question_log
+from app.core import answer, context, guard, question_log, screen
 
 router = APIRouter(dependencies=[Depends(require_member)])
 log = logging.getLogger(__name__)
@@ -140,8 +140,10 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
     earlier = tuple(q for q in earlier
                     if not guard.personal(q) and not guard.distress(q))
     earlier = earlier[-context.HISTORY_TURNS:]
-    # No limit, queue or model stands between a person at risk and this.
-    if guard.distress(question):
+    # No limit or queue stands between a person at risk and this.
+    flagged = (screen.screen(request.app.state.guard, question)
+               if question else None)
+    if flagged == "distress":
         return _page(
             request, earlier=earlier[-context.HISTORY_TURNS:],
             support=guard.SUPPORT)
@@ -177,13 +179,16 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
     later = None
     try:
         with sessions() as session:
-            packet = context.build(session, model, question, earlier)
+            packet = context.build(
+                session, model, question, earlier, flagged=flagged)
         _record(request, question, packet)
         before, after = templates.get_template("ask.html").render(
             request=request, csrf_token=csrf_token(request),
             member=request.state.member, asked=question, question="",
             recording=question_log.NOTICE,
-            earlier=(*earlier, question)[-context.HISTORY_TURNS:],
+            # A refused request is not carried into the next question.
+            earlier=earlier if flagged else
+            (*earlier, question)[-context.HISTORY_TURNS:],
             previous=earlier, packet=packet, notes=_notes(request, packet),
         detail=request.state.member.role == "reviewer",
         choices=context.RANK_CHOICES

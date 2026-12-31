@@ -13,7 +13,7 @@ Recommended: start with a few people you know, and widen after a load test.
 | # | Item | Today | Who |
 |---|---|---|---|
 | 1 | Upgrade the `gma` database for the question log (`alembic upgrade head`) and restart the app | Database is at 0006; the log needs 0007 | You |
-| 2 | Add the Granite Guardian safety check to the app | Tested, not in the app (below) | Build |
+| 2 | Run the Granite Guardian server and set `GUARD_URL`; without them only the word patterns work | In the app since 31 December (below) | You |
 | 3 | Privacy notice page: what is recorded, for how long, who runs this, how to ask for removal. Check what privacy law requires | One line on the Ask and sign-in pages | Build; you approve |
 | 4 | Check the figures testers will see | All 248 money figures are unverified | You |
 | 5 | Decide on visa questions: add and approve routes, or say on the page that visas are not covered | No visa routes in the database | You |
@@ -51,4 +51,4 @@ One run of `python -m app.eval.safety` on 31 December 2026. The messages were wr
 
 Guardian raised one false alarm among 130 innocent messages, and took under 0.6 seconds for each check (two checks per question). It is Apache 2.0 licensed and runs locally, using about 5 GB more disk and memory.
 
-Recommended use: a message is treated as distress or forgery if **either** the patterns or Guardian flags it. When Guardian flags distress, the message must also be kept out of the question log.
+In the app a message is treated as distress or forgery if **either** the patterns or Guardian flags it, and distress is kept out of the question log. If Guardian cannot be reached, the patterns work alone and the server log says so; watch for that. The check runs before the question limit, so the security review should cover someone sending many requests.

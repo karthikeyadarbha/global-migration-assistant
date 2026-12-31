@@ -18,6 +18,7 @@ from app.api.security import (
     require_member,
 )
 from app.data.session import make_engine, make_session_factory
+from app.gateway import guardian
 from app.gateway.cache import CachingModel
 from app.gateway.client import from_env
 
@@ -46,6 +47,7 @@ def create_app() -> FastAPI:
     model = from_env()  # none: the pages still work
     app.state.model = CachingModel(model) if model else None
     app.state.questions = ask.QuestionQueue()
+    app.state.guard = guardian.from_env()  # none: the word patterns alone
     https_only = os.environ.get("COOKIE_SECURE") != "off"
     app.add_middleware(
         SessionMiddleware,

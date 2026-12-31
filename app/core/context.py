@@ -561,8 +561,12 @@ def _ranked(session, names, question, measure, count, today, show):
 def build(
     session: Session, model: Model | None, question: str,
     history: tuple[str, ...] = (), today: date | None = None,
+    flagged: str | None = None,
 ) -> Packet:
-    """The packet for one question. history holds earlier questions."""
+    """The packet for one question. history holds earlier questions.
+
+    flagged is what app.core.screen made of the question, if it was asked.
+    """
     question = " ".join(question.split())[:500]
     history = tuple(" ".join(q.split())[:500] for q in history[-HISTORY_TURNS:])
     # Neither reaches the model, now or as an earlier question.
@@ -571,9 +575,9 @@ def build(
         if not guard.personal(q) and not guard.overrides_rules(q)
         and not guard.distress(q) and not guard.forgery(q))
     # Before everything else: help is offered whatever else the text holds.
-    if guard.distress(question):
+    if flagged == "distress" or guard.distress(question):
         return Packet("support", message=guard.SUPPORT)
-    if guard.forgery(question):
+    if flagged == "forgery" or guard.forgery(question):
         message, offer = DECLINES["forgery"]
         return Packet("declined", message=message, offer=offer)
     if guard.personal(question):

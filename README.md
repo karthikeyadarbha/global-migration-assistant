@@ -149,6 +149,14 @@ python -m app.gateway "Say hello in one sentence."
 For the question page at `/ask`, set `MODEL_URL` in `.env` or in the terminal that
 starts the portal. Without it the page says answering is not available.
 
+A second model, Granite Guardian 4.1 8B, checks each question for signs of
+distress and requests to forge papers. It is optional: the word patterns work
+without it. Put `GUARD_URL=http://127.0.0.1:8081` in `.env` and run:
+
+```sh
+llama-server -m ~/models/granite-guardian-4.1-8b-Q4_K_M.gguf --host 127.0.0.1 --port 8081 -c 8192 --jinja
+```
+
 The app uses Granite 4.2 8B; [the model results](docs/wp5-model-results.md) say why.
 Qwen is kept for comparison. Both are under the Apache 2.0 licence:
 

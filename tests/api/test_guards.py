@@ -82,3 +82,25 @@ def test_questions_are_recorded_and_the_page_says_so(
         "Savings in Germany?", "And in Ireland?"]
     assert len({e.visitor_id for e in entries}) == 1
     assert {e.role for e in entries} == {"tester"}
+
+
+@pytest.mark.parametrize("name, shown", [
+    ("distress", "14416"), ("forgery", "forged documents"),
+])
+def test_what_the_guard_flags_is_answered_without_the_model(
+    app, client, issue, session_factory, name, shown,
+):
+    class Guard:
+        def meets(self, text, asked):
+            return asked == name
+
+    sign_in(client, issue(role="tester"))
+    app.state.guard, app.state.model = Guard(), StandInModel()
+    page = client.post("/ask", data={
+        "csrf_token": token(client, "/ask"),
+        "question": "Words no pattern knows"})
+    assert shown in page.text and app.state.model.asked == []
+    assert 'value="Words no pattern knows"' not in page.text
+    with session_factory() as session:
+        logged = [e.outcome for e in session.scalars(select(QuestionLog))]
+    assert logged == ([] if name == "distress" else ["declined: forgery"])
