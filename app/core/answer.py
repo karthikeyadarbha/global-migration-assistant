@@ -91,10 +91,14 @@ def _fixed(packet: context.Packet, found) -> str | None:
     if packet.status != "facts":
         return packet.message
     places = _listed(i.about for i in packet.items)
+    if packet.ranking:
+        return "\n".join([packet.ranking, *(
+            f"{number}. {i.about}: {i.amount}"
+            for number, i in enumerate(packet.items, 1))])
     if packet.visa:
         return (
-            f"These are the stored visa records for {places}, each with its "
-            "source, date and status. They do not say whether you qualify: "
+            f"These are the stored visa records for {places}. "
+            "They do not say whether you qualify: "
             "check with a qualified adviser.")
     # Which track a job title means is in the vocabulary; a model guesses it.
     if all(i.category == "role" for i in packet.items):

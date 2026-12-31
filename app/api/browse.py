@@ -1,13 +1,13 @@
-"""Read-only pages for anyone signed in. Facts come only through app/core."""
+"""Read-only pages for reviewers. Facts come only through app/core."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.api.pages import render
-from app.api.security import require_member
+from app.api.security import require_reviewer
 from app.core import facts, money, vocabulary
 from app.web.queries import to_id
 
-router = APIRouter(dependencies=[Depends(require_member)])
+router = APIRouter(dependencies=[Depends(require_reviewer)])
 
 
 def _session(request: Request):

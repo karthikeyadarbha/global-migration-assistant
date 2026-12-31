@@ -1,4 +1,4 @@
-"""The destination pages a tester reads."""
+"""The destination pages, which only a reviewer may open."""
 
 import re
 from datetime import date
@@ -83,8 +83,8 @@ def data(session_factory):
 
 
 @pytest.fixture
-def tester(client, issue, data):
-    sign_in(client, issue(name="Tara", role="tester"))
+def reviewer(client, issue, data):
+    sign_in(client, issue(name="Ravi", role="reviewer"))
     return client
 
 
@@ -96,15 +96,15 @@ def test_signed_out_visitor_is_sent_to_sign_in(client, data, path):
 
 
 # 2
-def test_list_is_alphabetical_without_the_baseline(tester):
-    page = tester.get("/destinations")
+def test_list_is_alphabetical_without_the_baseline(reviewer):
+    page = reviewer.get("/destinations")
     names = re.findall(r'<a href="/destinations/\d+">([^<]+)</a>', page.text)
     assert names == ["Alpha", "Zeta"]
 
 
 # 3
-def test_page_shows_labelled_facts_and_no_unverified_visa(tester, data):
-    page = tester.get(f"/destinations/{data['Alpha']}").text
+def test_page_shows_labelled_facts_and_no_unverified_visa(reviewer, data):
+    page = reviewer.get(f"/destinations/{data['Alpha']}").text
     assert "INR 13,400,000 to 18,400,000 a year" in page
     assert "12 to 15%" in page
     assert "For 1 earner, 2 adults, 1 child, flat, private" in page
@@ -116,14 +116,14 @@ def test_page_shows_labelled_facts_and_no_unverified_visa(tester, data):
 
 
 # 4
-def test_rejected_record_and_comment_appear_nowhere(tester, data):
-    page = tester.get(f"/destinations/{data['Alpha']}").text
+def test_rejected_record_and_comment_appear_nowhere(reviewer, data):
+    page = reviewer.get(f"/destinations/{data['Alpha']}").text
     assert "REJECTEDTEXT" not in page and "SECRETCOMMENT" not in page
 
 
 # 5
-def test_empty_sections_say_not_covered(tester, data):
-    page = tester.get(f"/destinations/{data['Zeta']}").text
+def test_empty_sections_say_not_covered(reviewer, data):
+    page = reviewer.get(f"/destinations/{data['Zeta']}").text
     # Visa routes, citizenship, own money, domains and notes.
     assert page.count("Not covered yet") == 5
     content = page.split("<main>")[1].split("</main>")[0]
@@ -131,48 +131,48 @@ def test_empty_sections_say_not_covered(tester, data):
 
 
 # 6
-def test_script_is_shown_as_text(tester, data):
-    page = tester.get(f"/destinations/{data['Alpha']}").text
+def test_script_is_shown_as_text(reviewer, data):
+    page = reviewer.get(f"/destinations/{data['Alpha']}").text
     assert "<script>alert" not in page and "&lt;script&gt;alert" in page
 
 
 @pytest.mark.parametrize("number", ["999", "abc", "99999999999999999999"])
-def test_unknown_destination_is_404(tester, number):
-    assert tester.get(f"/destinations/{number}").status_code == 404
+def test_unknown_destination_is_404(reviewer, number):
+    assert reviewer.get(f"/destinations/{number}").status_code == 404
 
 
-def test_the_baseline_has_no_page(tester, data):
-    assert tester.get(f"/destinations/{data['India']}").status_code == 404
+def test_the_baseline_has_no_page(reviewer, data):
+    assert reviewer.get(f"/destinations/{data['India']}").status_code == 404
 
 
 # Task 4: currency, safety scores and role tracks
-def test_chosen_currency_shows_amounts_rate_and_date(tester, data):
+def test_chosen_currency_shows_amounts_rate_and_date(reviewer, data):
     url = f"/destinations/{data['Alpha']}"
-    page = tester.get(f"{url}?currency=EUR").text
+    page = reviewer.get(f"{url}?currency=EUR").text
     assert "about EUR 136,000 to 187,000 a year" in page
     assert "about EUR 1,010 to 2,440 a month" in page  # the baseline too
     assert "1 EUR = ₹98.53 on 2026-12-20" in page
     assert "12 to 15%" in page
     # Not remembered: the next visit is in rupees again.
-    assert "INR 13,400,000" in tester.get(url).text
+    assert "INR 13,400,000" in reviewer.get(url).text
 
 
 @pytest.mark.parametrize("currency", ["XXX", "", "INR"])
-def test_unknown_currency_shows_rupees(tester, data, currency):
-    page = tester.get(f"/destinations/{data['Alpha']}?currency={currency}").text
+def test_unknown_currency_shows_rupees(reviewer, data, currency):
+    page = reviewer.get(f"/destinations/{data['Alpha']}?currency={currency}").text
     assert "INR 13,400,000 to 18,400,000 a year" in page
     assert " = ₹" not in page
 
 
-def test_safety_page_lists_scores_first(tester):
-    page = tester.get("/safety").text
+def test_safety_page_lists_scores_first(reviewer):
+    page = reviewer.get("/safety").text
     assert page.index(">Alpha<") < page.index(">Zeta<")
     assert "9.7" in page and "method not stated" in page
     assert "from PDF, not yet verified" in page
 
 
-def test_roles_page_shows_status(tester):
-    page = tester.get("/roles").text
+def test_roles_page_shows_status(reviewer):
+    page = reviewer.get("/roles").text
     assert "Data Analyst" in page and "from PDF, not yet verified" in page
 
 
@@ -181,8 +181,16 @@ def test_new_pages_need_sign_in(client, data, path):
     assert client.get(path, follow_redirects=False).status_code == 303
 
 
-def test_money_says_which_roles_it_is_for(tester, data):
+def test_money_says_which_roles_it_is_for(reviewer, data):
     line = "No seniority level is stated."
-    assert line in tester.get(f"/destinations/{data['Alpha']}").text
+    assert line in reviewer.get(f"/destinations/{data['Alpha']}").text
     # Zeta has no figure of its own, but shows India's beside it.
-    assert line in tester.get(f"/destinations/{data['Zeta']}").text
+    assert line in reviewer.get(f"/destinations/{data['Zeta']}").text
+
+
+@pytest.mark.parametrize("path", ["/destinations", "/destinations/1", "/safety", "/roles"])
+def test_a_tester_is_refused_the_reading_pages(client, issue, data, path):
+    sign_in(client, issue(name="Tara", role="tester"))
+    response = client.get(path)
+    assert response.status_code == 403
+    assert "for reviewers only" in response.text

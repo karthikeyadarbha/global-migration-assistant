@@ -58,7 +58,7 @@ def create_app() -> FastAPI:
 
     @app.get("/")
     def home(member: Member = Depends(require_member)):
-        start = "/records" if member.role == "reviewer" else "/destinations"
+        start = "/records" if member.role == "reviewer" else "/ask"
         return RedirectResponse(start, status_code=303)
 
     return app

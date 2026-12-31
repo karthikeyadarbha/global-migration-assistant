@@ -69,10 +69,10 @@ def test_wrong_key_is_refused(client, issue):
 
 
 # A tester signs in since WP4, but never reaches the portal.
-def test_tester_signs_in_and_lands_on_destinations(client, issue):
+def test_tester_signs_in_and_lands_on_the_question_page(client, issue):
     assert sign_in(client, issue(role="tester")).status_code == 303
     page = client.get("/")
-    assert page.url.path == "/destinations"
+    assert page.url.path == "/ask"
     assert "Review portal" not in page.text
 
 
@@ -88,7 +88,7 @@ def test_tester_is_refused_by_every_portal_route(client, issue, method, path):
     data = {"data": {"csrf_token": token(client, "/signin")}} if method == "post" else {}
     response = getattr(client, method)(path, follow_redirects=False, **data)
     assert response.status_code == 403
-    assert client.get("/destinations", follow_redirects=False).status_code == 200
+    assert client.get("/ask", follow_redirects=False).status_code == 200
 
 
 def test_every_portal_route_is_covered_above(app):
@@ -105,7 +105,7 @@ def test_tester_key_stops_on_the_next_request(
 ):
     sign_in(client, issue(role="tester"))
     change_key(session_factory, **{field: datetime.now(timezone.utc)})
-    response = client.get("/destinations", follow_redirects=False)
+    response = client.get("/ask", follow_redirects=False)
     assert (response.status_code, response.headers["location"]) == (303, "/signin")
 
 

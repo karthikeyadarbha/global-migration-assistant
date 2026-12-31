@@ -14,7 +14,8 @@
   {% if earlier %}<a href="/ask">Start over</a>{% endif %}
 </form>
 {% if asked %}
-<article class="pass{% if not ticket %} plain{% endif %}">
+{% set side = ticket and (detail or ticket.household) %}
+<article class="pass{% if not side %} plain{% endif %}">
   <div class="ticket">
     {% if ticket and ticket.places %}
     <div class="route">
@@ -27,9 +28,9 @@
     {% if packet.items %}
     <div class="facts">
       <table>
-        <tr><th>About</th><th>Fact</th><th>Source and status</th></tr>
+        <tr><th>About</th><th>Fact</th>{% if detail %}<th>Source and status</th>{% endif %}</tr>
         {% for item in packet.items %}
-        <tr><td>{{ item.about }}</td><td class="value">{{ item.text }}</td><td>{{ evidence(item) }}</td></tr>
+        <tr><td>{{ item.about }}</td><td class="value">{{ item.text }}</td>{% if detail %}<td>{{ evidence(item) }}</td>{% endif %}</tr>
         {% endfor %}
       </table>
     </div>
@@ -38,15 +39,22 @@
     <p class="waiting" role="status">Writing the answer…</p>
     <!--answer-->
   </div>
-  {% if ticket %}
+  {% if side %}
   <dl class="stub">
-    <dt>Status</dt><dd><span class="badge">{{ ticket.status }}</span></dd>
+    {% if detail %}<dt>Status</dt><dd><span class="badge">{{ ticket.status }}</span></dd>{% endif %}
     {% if ticket.household %}<dt>For</dt><dd>{{ ticket.household }}</dd>{% endif %}
-    <dt>Source</dt><dd>{{ ticket.source }}</dd>
-    {% if ticket.dated %}<dt>Dated</dt><dd>{{ ticket.dated }}</dd>{% endif %}
+    {% if detail %}<dt>Source</dt><dd>{{ ticket.source }}</dd>{% endif %}
+    {% if detail and ticket.dated %}<dt>Dated</dt><dd>{{ ticket.dated }}</dd>{% endif %}
   </dl>
   {% endif %}
 </article>
+{% if packet.status == "ask" %}
+<form method="post" action="/ask" class="choices">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% for q in earlier %}<input type="hidden" name="earlier" value="{{ q }}">{% endfor %}
+  {% for choice in choices %}<button name="question" value="Top 5 countries by {{ choice }}">By {{ choice }}</button> {% endfor %}
+</form>
+{% endif %}
 {% else %}
 <p>Follow-ups work, such as "and Ireland?". Your questions are not stored.</p>
 {% endif %}

@@ -79,7 +79,7 @@ def require_reviewer(request: Request) -> Member:
     """A signed-in reviewer. A tester is refused, and stays signed in."""
     member = require_member(request)
     if member.role != "reviewer":
-        raise HTTPException(403, "The portal is for reviewers only.")
+        raise HTTPException(403, "This page is for reviewers only.")
     return member
 
 

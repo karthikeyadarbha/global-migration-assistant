@@ -6,20 +6,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Global Migration Assistant{% endblock %}</title>
   <style>
-    :root { --ink: #13233f; --blue: #13315c; --bright: #1a67c9; --accent: #c4441f; --line: #d5e3f5; }
+    :root { --ink: #13233f; --blue: #13315c; --bright: #14559f; --accent: #b83a17; --line: #d5e3f5; --gold: #ffc857; }
     * { box-sizing: border-box; }
     body { margin: 0; color: var(--ink); line-height: 1.5; font-family: "Avenir Next", system-ui, sans-serif;
-           background: linear-gradient(#cfeaff, #f7fbff 30rem) #f7fbff; min-height: 100vh; }
-    .names { position: fixed; inset: 0; z-index: -1; overflow: hidden; color: var(--bright); opacity: .045;
+           background: linear-gradient(160deg, #0b1f4d, #123a6b 45%, #0d5c63) fixed #0b1f4d; min-height: 100vh; }
+    .names { position: fixed; inset: 0; z-index: -1; overflow: hidden; color: var(--gold); opacity: .13;
              text-transform: uppercase; text-align: justify; font-size: 2.8rem; font-weight: 800; line-height: 1.8; }
     .wrap { max-width: 68rem; margin: 0 auto; padding: 1rem 1.25rem 2rem; }
     a { color: var(--bright); }
     header { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: space-between; align-items: center; }
-    header h1 { font-size: 1.2rem; margin: 0; }
-    header h1 a, nav a { color: var(--ink); text-decoration: none; }
+    header { color: #fff; }
+    header h1 { font-size: 1.3rem; margin: 0; }
+    header h1 a, nav a { color: #fff; text-decoration: none; }
+    nav a:hover { color: var(--gold); }
+    .beta { display: inline-block; margin-left: .5rem; padding: .1rem .6rem; border-radius: 99px; background: var(--gold);
+            color: #2b1c00; font-size: .7rem; font-weight: 800; letter-spacing: .1em; vertical-align: middle; }
+    .banner { margin: .75rem 0 0; padding: .45rem .9rem; border-left: 5px solid var(--gold); border-radius: 6px;
+              background: rgb(255 255 255 / .12); color: #fff; font-size: .9rem; }
     nav a { display: inline-block; margin-right: 1rem; font-weight: 600; }
-    main { margin-top: 1rem; }
-    footer { margin-top: 1.5rem; color: #47566f; font-size: .85rem; }
+    /* Text is read on a solid sheet, whatever is behind it. */
+    main { margin-top: 1rem; padding: 1rem 1.25rem; background: #fffdf8; border-radius: 22px; box-shadow: 0 16px 40px rgb(0 0 0 / .35); }
+    main h2 { margin-top: 0; }
+    footer { margin-top: 1.5rem; color: #dbe7ff; font-size: .85rem; }
     table { border-collapse: collapse; width: 100%; background: #fff; }
     th, td { border-bottom: 1px solid var(--line); padding: .45rem .6rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
     td small, td small a { overflow-wrap: anywhere; }
@@ -34,14 +42,15 @@
     .askbar { display: flex; gap: .6rem; margin: .4rem 0; }
     .askbar input { flex: 1; min-width: 0; padding: .75rem 1.1rem; border: 2px solid var(--bright); border-radius: 99px; }
     .pass { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; margin-top: 1rem; background: #fff;
-            border-radius: 20px; overflow: hidden; box-shadow: 0 12px 30px rgb(26 103 201 / .2); }
+            border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 10px 26px rgb(19 49 92 / .22); }
     .pass.plain { grid-template-columns: minmax(0, 1fr); }
     /* The facts are sent first; the answer is only placed above them. */
     .ticket { display: flex; flex-direction: column; padding: 1.2rem 1.5rem; min-width: 0; }
     .ticket h3 { margin: .4rem 0; }
     .route, .ticket h3, .earlier { order: 0; }
     .waiting, .answer { order: 1; font-size: 1.15rem; font-weight: 700; margin: .4rem 0; }
-    .answer p { margin: 0; }
+    .answer p { margin: 0; white-space: pre-line; }
+    .choices { margin: .75rem 0; display: flex; flex-wrap: wrap; gap: .5rem; }
     .waiting { color: #47566f; font-weight: 400; }
     .waiting:has(~ .answer) { display: none; }
     .notes { order: 2; font-size: .85rem; padding-left: 1.1rem; }
@@ -66,8 +75,8 @@
     .cards a { font-size: 1.15rem; font-weight: 800; color: var(--ink); }
     .cards small { display: block; color: #47566f; }
     .art { width: 4.5rem; height: 4.5rem; fill: none; stroke: var(--bright); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .skyline { display: flex; justify-content: space-between; align-items: flex-end; overflow: hidden; margin-top: 2.5rem; border-bottom: 3px solid var(--blue); }
-    .skyline .art { flex: 0 0 auto; stroke: var(--blue); width: 5.6rem; height: 5.6rem; }
+    .skyline { display: flex; justify-content: space-between; align-items: flex-end; overflow: hidden; margin-top: 2.5rem; border-bottom: 3px solid var(--gold); }
+    .skyline .art { flex: 0 0 auto; stroke: var(--gold); width: 5.6rem; height: 5.6rem; }
     @media (max-width: 44rem) {
       .pass { grid-template-columns: minmax(0, 1fr); }
       .stub { border-left: 0; border-top: 4px dashed #cfeaff; }
@@ -86,11 +95,12 @@
   <div class="names" aria-hidden="true">{% for _ in range(3) %}Australia Canada Japan Germany Norway Singapore Ireland Switzerland New Zealand France Denmark Taiwan Netherlands Finland Poland Belgium {% endfor %}</div>
   <div class="wrap">
     <header>
-      <h1><a href="/">🌏 Global Migration Assistant</a></h1>
+      <h1><a href="/">🌏 Global Migration Assistant</a><span class="beta">BETA</span></h1>
       {% if member %}
       <nav>
-        <a href="/ask">Ask</a><a href="/destinations">Destinations</a><a href="/safety">Safety scores</a><a href="/roles">Role tracks</a>
-        {% if member.role == "reviewer" %}<a href="/records">Review portal</a>{% endif %}
+        {% if member.role == "reviewer" %}
+        <a href="/ask">Ask</a><a href="/destinations">Destinations</a><a href="/safety">Safety scores</a><a href="/roles">Role tracks</a><a href="/records">Review portal</a>
+        {% endif %}
       </nav>
       <form method="post" action="/signout">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -98,6 +108,7 @@
       </form>
       {% endif %}
     </header>
+    <p class="banner">Beta version, for trial use. Information may be unverified or out of date: check official sources before acting.</p>
     <main>
       {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
       {% block content %}{% endblock %}

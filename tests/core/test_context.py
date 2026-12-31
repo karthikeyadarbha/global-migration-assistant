@@ -337,3 +337,53 @@ def test_a_city_answer_says_the_facts_are_not_about_the_city(session):
     follow_up = context.build(session, model, "How sure are you about this figure?", (first,))
     assert follow_up.cities == packet.cities
     assert ask(session, "What could we save in Germany?", subject="savings").cities == ()
+
+
+@pytest.mark.parametrize("question, count", [
+    ("Top 5 countries by savings", 5),
+    ("Which are the three safest places?", 3),
+    ("Show me the 3 safest countries", 3),
+    ("top countries for take-home", 5),
+    ("Highest 2 destinations for salary", 2),
+    ("What are the top 5 IT domains in Germany?", None),
+    ("What could we save in the first 6 months?", None),
+])
+def test_a_top_count_is_read_from_the_words(question, count):
+    assert vocabulary.top_n(question) == count
+
+
+def test_top_five_gives_five_in_order(session):
+    packet = ask(session, "Top 5 countries by savings", subject="other")
+    assert packet.status == "facts" and len(packet.items) == 5
+    lows = [int(i.amount.split()[1].replace(",", "")) for i in packet.items]
+    assert lows == sorted(lows, reverse=True)
+    assert "highest published savings" in packet.ranking
+    assert "not a recommendation" in packet.ranking
+
+
+def test_top_by_tax_means_the_lowest(session):
+    packet = ask(session, "Top 3 countries by tax rate", subject="other")
+    assert len(packet.items) == 3 and "lowest published tax rate" in packet.ranking
+
+
+def test_top_by_safety_and_a_follow_up_naming_the_measure(session):
+    safest = ask(session, "Show me the 3 safest countries", subject="safety")
+    assert len(safest.items) == 3 and "highest safety score" in safest.ranking
+    then = ask(session, "by take-home pay", "Top 5 countries", subject="take_home")
+    assert len(then.items) == 5 and "take-home" in then.ranking
+
+
+@pytest.mark.parametrize("question, status", [
+    ("Top 5 countries", "ask"),
+    ("Top 5 countries in Europe by savings", "not_covered"),
+    ("Top 5 countries by savings for a junior engineer", "declined"),
+])
+def test_top_questions_that_get_no_list(session, question, status):
+    packet = ask(session, question, subject="savings")
+    assert packet.status == status and not packet.items
+
+
+def test_the_model_is_not_given_status_or_sources(session):
+    packet = ask(session, "What could we save in Germany?", subject="savings")
+    assert "verified" not in packet.prompt().replace("facts are verified", "")
+    assert "PDF" not in packet.prompt()

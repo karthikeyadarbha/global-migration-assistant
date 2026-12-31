@@ -92,7 +92,6 @@ def test_facts_come_first_then_the_wording(app, tester):
     assert page.headers["cache-control"] == "no-store"
     text = page.text
     assert text.index("Calm streets in Germany.") < text.index(said)
-    assert "from PDF, not yet verified" in text and "book.pdf" in text
     assert answer.NOTICE in text
     assert held(page) == ["Is Germany safe?"]
 
@@ -208,12 +207,31 @@ def test_the_turn_is_given_up_after_an_error(app, tester, monkeypatch, module, n
     assert app.state.questions.enter()
 
 
-def test_the_ticket_shows_the_route_status_and_source(app, tester):
+def test_a_tester_sees_no_source_or_status(app, tester):
     app.state.model = StandInModel(label())
     page = post(tester, "What could I save in Germany?").text
-    assert "DEU<small>Germany</small>" in page
+    assert "DEU<small>Germany</small>" in page and "1 earner" in page
+    for hidden in ("book.pdf", "not yet verified", "Source and status",
+                   answer.UNVERIFIED, "<dt>Dated</dt>"):
+        assert hidden not in page
+    assert answer.NOTICE in page and "as published on 20 December 2026." in page
+    assert "Beta version" in page and 'href="/destinations"' not in page
+
+
+def test_a_reviewer_still_sees_source_and_status(app, client, issue, data):
+    sign_in(client, issue(name="Ravi", role="reviewer"))
+    app.state.model = StandInModel(label())
+    page = post(client, "What could I save in Germany?").text
     assert '<span class="badge">from PDF, not yet verified</span>' in page
-    assert "book.pdf, p. 3" in page
+    assert "book.pdf, p. 3" in page and answer.UNVERIFIED in page
+    assert 'href="/destinations"' in page and "Beta version" in page
+
+
+def test_top_five_without_a_measure_offers_choices(app, tester):
+    app.state.model = StandInModel(label("other"))
+    page = post(tester, "Top 5 countries").text
+    assert context.RANK_BY_WHAT.split(":")[0] in page
+    assert 'value="Top 5 countries by savings"' in page
 
 
 def test_a_decline_has_no_side_panel(app, tester):

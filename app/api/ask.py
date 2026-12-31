@@ -92,6 +92,14 @@ def _ticket(packet: context.Packet) -> dict | None:
     }
 
 
+def _notes(request: Request, packet: context.Packet) -> tuple[str, ...]:
+    """Testers are not shown status: the beta banner says it for every page."""
+    lines = answer.notes(packet)
+    if request.state.member.role == "reviewer":
+        return lines
+    return tuple(n for n in lines if n != answer.UNVERIFIED)
+
+
 def _page(request: Request, status_code: int = 200, **values):
     values.setdefault("question", "")
     values.setdefault("earlier", ())
@@ -141,7 +149,9 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
             request=request, csrf_token=csrf_token(request),
             member=request.state.member, asked=question, question="",
             earlier=(*earlier, question)[-context.HISTORY_TURNS:],
-            previous=earlier, packet=packet, notes=answer.notes(packet),
+            previous=earlier, packet=packet, notes=_notes(request, packet),
+        detail=request.state.member.role == "reviewer",
+        choices=context.RANK_CHOICES,
         ticket=_ticket(packet),
         ).split(ANSWER_HERE)
         later = queue.worker.submit(wording)

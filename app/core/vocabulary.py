@@ -169,6 +169,68 @@ def cities(text: str) -> list[tuple[str, str]]:
             for city in known if _mentions(text, city)]
 
 
+# "Top 5 countries by savings": a count, and what to order by.
+_COUNTS = {w: n for n, w in enumerate(
+    "one two three four five six seven eight nine ten".split(), 1)}
+_NUMBER_WORD = r"(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)"
+_ORDER_WORD = r"(?:top|best|highest|lowest|safest|cheapest)"
+_TOP_N = re.compile(
+    rf"\b{_ORDER_WORD}\s+{_NUMBER_WORD}\b|\b{_NUMBER_WORD}\s+{_ORDER_WORD}\b",
+    re.IGNORECASE,
+)
+_TOP_SOME = re.compile(r"\btop\s+(?:countries|places|destinations)\b", re.IGNORECASE)
+_LISTS_PLACES = re.compile(
+    r"\b(countr\w+|places?|destinations?|nations?|top|safest|cheapest)\b",
+    re.IGNORECASE,
+)
+_NOT_PLACES = re.compile(
+    r"\b(domains?|sectors?|industr\w+|roles?|routes?|visas?)\b", re.IGNORECASE)
+_MEASURE_WORDS = (
+    ("safety", r"safe\w*|safety"),
+    ("take_home", r"take[- ]?home|net pay|in[- ]hand"),
+    ("savings", r"sav\w+"),
+    ("tax_rate", r"tax\w*"),
+    ("total_cash", r"total cash|six months|6 months"),
+    ("upfront_cash", r"upfront|relocat\w+|cost to move|cheapest to move|move to"),
+    ("gross_pay", r"gross|salar\w+|pay\w*|earn\w*|income|wages?"),
+)
+_REGION = re.compile(
+    r"\b(europe\w*|asia\w*|middle east|nordic\w*|scandinavia\w*|gulf)\b",
+    re.IGNORECASE,
+)
+
+
+def top_n(text: str) -> int | None:
+    """How many places a "top 5" question wants, if it is one about places."""
+    if _NOT_PLACES.search(text) or not _LISTS_PLACES.search(text):
+        return None
+    if match := _TOP_N.search(text):
+        word = (match.group(1) or match.group(2)).lower()
+        return _COUNTS.get(word) or int(word) or None
+    return 5 if _TOP_SOME.search(text) else None
+
+
+def rank_measure(text: str) -> str | None:
+    """What to order the places by, or nothing if the question does not say."""
+    for measure, words in _MEASURE_WORDS:
+        if re.search(rf"\b(?:{words})\b", text, re.IGNORECASE):
+            return measure
+    return None
+
+
+def lowest_first(text: str, measure: str) -> bool:
+    """A low tax or cost is what "top" means; "highest" says otherwise."""
+    if re.search(r"\b(lowest|least|cheapest|smallest)\b", text, re.IGNORECASE):
+        return True
+    if re.search(r"\b(highest|most|largest)\b", text, re.IGNORECASE):
+        return False
+    return measure in ("tax_rate", "upfront_cash", "total_cash")
+
+
+def names_a_region(text: str) -> bool:
+    return _REGION.search(text) is not None
+
+
 def level(text: str) -> str | None:
     """A seniority, experience or job title, if one is mentioned."""
     match = _LEVEL.search(text)
