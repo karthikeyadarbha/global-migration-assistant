@@ -392,7 +392,6 @@ def test_top_by_safety_and_a_follow_up_naming_the_measure(session):
 
 @pytest.mark.parametrize("question, status", [
     ("Top 5 countries", "ask"),
-    ("Top 5 countries in Europe by savings", "not_covered"),
     ("Top 5 countries by savings for a junior engineer", "declined"),
 ])
 def test_top_questions_that_get_no_list(session, question, status):
@@ -715,3 +714,22 @@ def test_visitor_visas_stay_out_of_work_visa_answers(session):
     packet = ask(session, "What is the work visa for the United Kingdom?",
                  subject="visa")
     assert packet.status == "not_covered"
+
+
+@pytest.mark.parametrize("question, inside, outside", [
+    ("What European countries are part of the exercise ?", "Germany", "Japan"),
+    ("Which countries in Asia do you cover?", "Japan", "Germany"),
+    ("What countries are available for comparison ?", "Germany", "nowhere"),
+])
+def test_covered_places_can_be_asked_by_region(session, question, inside, outside):
+    packet = context.build(session, None, question)
+    assert packet.status == "covered"
+    assert inside in packet.message and outside not in packet.message
+
+
+def test_a_top_list_can_be_kept_to_a_region(session):
+    packet = ask(session, "Top 3 European countries by savings",
+                 type="code", subject="savings")
+    assert packet.status == "facts" and packet.items
+    assert packet.ranking.startswith("Only European destinations")
+    assert not {"Singapore", "Japan", "Dubai"} & {i.about for i in packet.items}

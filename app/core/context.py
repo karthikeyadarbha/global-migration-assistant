@@ -99,10 +99,6 @@ SAY_WHAT = (
 NO_RATE = "There is no stored rate for {code}. The figures are in rupees."
 CONVERTED = "{rate}. Converted amounts are rounded."
 RANK_CHOICES = ("savings", "take-home pay", "tax rate", "safety score")
-NO_REGIONS = (
-    "I can't narrow a list by region yet. Name the countries, or ask without "
-    "the region."
-)
 ORDERED_BY = {
     "gross_pay": "published gross pay", "tax_rate": "published tax rate",
     "take_home": "published take-home pay", "savings": "published savings",
@@ -725,9 +721,17 @@ def _checklist(session, today) -> tuple[Item, ...]:
         session, today, lambda note: "Before relocating:" in note.text)
 
 
-def _covered(session) -> str:
-    """The destinations held; the origin is not one."""
+def _covered(session, question: str) -> str:
+    """The destinations held, in a region if one is named; not the origin."""
     held = [p.name for p in facts.destinations(session)]
+    if region := vocabulary.region(question):
+        label, places = region
+        within = [name for name in held if name in places]
+        if not within:
+            return f"There are no {label} destinations in the stored facts."
+        count = f"{len(within)} {label} destination{'s' * (len(within) > 1)}"
+        return (f"There is information on {count}: {', '.join(within)}. "
+                "What is stored differs between them.")
     return (f"There is information on {len(held)} destinations: "
             f"{', '.join(held)}. What is stored differs between them.")
 
@@ -782,7 +786,7 @@ def _build(
         message, offer = DECLINES["instructions"]
         return Packet("declined", message=message, offer=offer)
     if vocabulary.asks_which_places(question):
-        return Packet("covered", message=_covered(session))
+        return Packet("covered", message=_covered(session, question))
     if says := gaps.gap(question):
         return Packet("not_covered", message=says)
     if _CHECKLIST.search(question):
@@ -855,13 +859,17 @@ def _build(
         understood = replace(
             understood, type="code", destinations=(),
             subject=measure or understood.subject)
-        if vocabulary.names_a_region(asked):
-            return Packet("not_covered", understood, NO_REGIONS)
         if not measure:
             return Packet("ask", understood, RANK_BY_WHAT)
-        items, how = _ranked(session, names, asked, measure, count, today, show)
+        within, among = names, ""
+        if region := vocabulary.region(asked):
+            label, places = region
+            within = {n: name for n, name in names.items() if name in places}
+            among = f"Only {label} destinations are compared. "
+        items, how = _ranked(session, within, asked, measure, count, today, show)
         if not items:
             return Packet("not_covered", understood, NOT_COVERED)
+        how = among + how
         return Packet(
             "facts", understood, items=items, ranking=how, rate_line=rate_line,
             caveat=_caveat(question, history, items),

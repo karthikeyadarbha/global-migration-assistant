@@ -194,8 +194,21 @@ _MEASURE_WORDS = (
     ("upfront_cash", r"upfront|relocat\w+|cost to move|cheapest to move|move to"),
     ("gross_pay", r"gross|salar\w+|pay\w*|earn\w*|income|wages?"),
 )
+# Geography, not stored facts: which of the destinations each region takes in.
+_REGIONS = (
+    ("European", r"europe\w*", (
+        "Barcelona", "Belgium", "Denmark", "Finland", "France", "Germany",
+        "Ireland", "Luxembourg", "Netherlands", "Norway", "Poland",
+        "Switzerland", "United Kingdom")),
+    ("Nordic", r"nordics?|scandinavia\w*", ("Denmark", "Finland", "Norway")),
+    ("Asian", r"asia\w*", ("Hong Kong", "Japan", "Singapore", "Taiwan")),
+    ("Middle East", r"middle[- ]east\w*|gulf", ("Dubai",)),
+    ("North American", r"north america\w*", ("Canada", "United States")),
+    ("Oceania", r"oceania\w*|australasia\w*", ("Australia", "New Zealand")),
+)
 _REGION = re.compile(
-    r"\b(europe\w*|asia\w*|middle east|nordic\w*|scandinavia\w*|gulf)\b",
+    r"\b(?:(?:in|from|within) )?(?:the )?\b("
+    + "|".join(words for _, words, _ in _REGIONS) + r")\b",
     re.IGNORECASE,
 )
 
@@ -236,8 +249,12 @@ def lowest_first(text: str, measure: str) -> bool:
     return measure in ("tax_rate", "upfront_cash", "total_cash")
 
 
-def names_a_region(text: str) -> bool:
-    return _REGION.search(text) is not None
+def region(text: str) -> tuple[str, tuple[str, ...]] | None:
+    """The region named, as an adjective, and the destinations in it."""
+    if not (match := _REGION.search(text)):
+        return None
+    return next((label, places) for label, words, places in _REGIONS
+                if re.fullmatch(words, match.group(1), re.IGNORECASE))
 
 
 # A currency the person wants figures in. The narrower names come first.
@@ -381,7 +398,7 @@ _WHICH_PLACES = re.compile(
     r"(?:countries|destinations|places|nations)"
     r"(?:(?: do| does| can| are| is| have| has| you| we| this| the| app| portal"
     r"| site| support\w*| cover\w*| include[sd]?| available| there| listed| here"
-    r"| have| know)*)"
+    r"| have| know| part| of| in| for| compar\w+| exercise| scope)*)"
     r"|(?:(?:list|show|tell)(?: me)?(?: all)?(?: of)?(?: the)? )?"
     r"(?:(?:supported|covered|available) )?"
     r"(?:list of )?(?:countries|destinations)(?: (?:you |do you )?"
@@ -392,4 +409,6 @@ _WHICH_PLACES = re.compile(
 
 
 def asks_which_places(text: str) -> bool:
-    return _WHICH_PLACES.match(text.strip()) is not None
+    # A region narrows the list; it asks nothing else.
+    plain = " ".join(_REGION.sub(" ", text).split())
+    return _WHICH_PLACES.match(plain) is not None
