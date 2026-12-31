@@ -1,10 +1,12 @@
 """The question page. The facts are sent first, then the wording.
 
 The browser holds the earlier questions and sends them back with the next one.
-Nothing asked is stored or logged here.
+Questions are recorded by app.core.question_log, which leaves out messages with
+personal details or signs of distress.
 """
 
 import logging
+import secrets
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
@@ -14,7 +16,7 @@ from starlette.datastructures import FormData
 
 from app.api.pages import render, templates
 from app.api.security import address, checked_form, csrf_token, require_member
-from app.core import answer, context, guard
+from app.core import answer, context, guard, question_log
 
 router = APIRouter(dependencies=[Depends(require_member)])
 log = logging.getLogger(__name__)
@@ -104,7 +106,22 @@ def _notes(request: Request, packet: context.Packet) -> tuple[str, ...]:
 def _page(request: Request, status_code: int = 200, **values):
     values.setdefault("question", "")
     values.setdefault("earlier", ())
+    values.setdefault("recording", question_log.NOTICE)
     return render(request, "ask.html", status_code, **values)
+
+
+def _record(request: Request, question: str, packet: context.Packet) -> None:
+    visitor = request.session.setdefault("visitor_id", secrets.token_hex(8))
+    member = request.state.member
+    try:
+        with request.app.state.sessions() as session:
+            question_log.record(
+                session, visitor, "guest" if member.is_guest else member.role,
+                question, packet)
+            session.commit()
+    except Exception as error:
+        # A failed log never costs the person their answer.
+        log.error("question not recorded: %s", type(error).__name__)
 
 
 @router.get("/ask")
@@ -161,9 +178,11 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
     try:
         with sessions() as session:
             packet = context.build(session, model, question, earlier)
+        _record(request, question, packet)
         before, after = templates.get_template("ask.html").render(
             request=request, csrf_token=csrf_token(request),
             member=request.state.member, asked=question, question="",
+            recording=question_log.NOTICE,
             earlier=(*earlier, question)[-context.HISTORY_TURNS:],
             previous=earlier, packet=packet, notes=_notes(request, packet),
         detail=request.state.member.role == "reviewer",

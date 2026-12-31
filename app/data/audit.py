@@ -55,12 +55,17 @@ def _read_row(session: Session, obj, key) -> dict | None:
     return None if row is None else dict(row)
 
 
+def _audited(objects) -> list:
+    """A model says "audited = False" to stay out of the audit trail."""
+    return [o for o in objects if getattr(o, "audited", True)]
+
+
 def _before_flush(session: Session, flush_context, instances) -> None:
-    new = list(session.new)
-    deleted = list(session.deleted)
+    new = _audited(session.new)
+    deleted = _audited(session.deleted)
     modified = [
         obj
-        for obj in session.dirty
+        for obj in _audited(session.dirty)
         if obj not in session.deleted
         and session.is_modified(obj, include_collections=False)
     ]
@@ -127,7 +132,7 @@ def _after_flush(session: Session, flush_context) -> None:
     actor, now, before = pending
     entries = []
 
-    for obj in session.new:  # primary keys are assigned by now
+    for obj in _audited(session.new):  # primary keys are assigned by now
         if isinstance(obj, AuditLog):
             continue
         key = inspect(obj).mapper.primary_key_from_instance(obj)

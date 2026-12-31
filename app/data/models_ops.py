@@ -52,3 +52,18 @@ class AccessKey(AuditColumns, Base):
     key_hash: Mapped[str] = mapped_column(String(64), unique=True)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
     revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class QuestionLog(Base):
+    """One question asked. Removed after a while, so it is never audited."""
+
+    __tablename__ = "question_log"
+    audited = False
+
+    question_log_id: Mapped[int] = mapped_column(primary_key=True)
+    asked_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    # A random number for one browser session: not who the person is.
+    visitor_id: Mapped[str] = mapped_column(String(16))
+    role: Mapped[str] = mapped_column(String(20))
+    question: Mapped[str] = mapped_column(Text)
+    outcome: Mapped[str] = mapped_column(String(40))

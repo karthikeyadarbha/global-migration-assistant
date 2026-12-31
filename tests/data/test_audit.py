@@ -10,7 +10,7 @@ from sqlalchemy.exc import ProgrammingError
 
 from app.data.audit import NoActorError, acting_as
 from app.data.models_facts import Note
-from app.data.models_ops import AccessKey, AuditLog
+from app.data.models_ops import AccessKey, AuditLog, QuestionLog
 from app.data.models_reference import Country
 from app.data.session import make_engine, make_session_factory
 
@@ -163,4 +163,23 @@ def test_app_role_cannot_delete_an_access_key(app_engine):
 
     assert_denied(
         app_engine, "DELETE FROM access_key", "TRUNCATE access_key"
+    )
+
+
+def test_app_role_can_remove_a_logged_question_but_not_change_it(app_engine):
+    with make_session_factory(app_engine)() as session:
+        entry = QuestionLog(
+            asked_at=datetime.now(timezone.utc), visitor_id="a" * 16,
+            role="guest", question="Savings in Germany?", outcome="facts")
+        session.add(entry)
+        session.commit()  # no actor: it is outside the audit trail
+        assert log_rows(session) == []
+        session.delete(entry)
+        session.commit()
+        assert log_rows(session) == []
+
+    assert_denied(
+        app_engine,
+        "UPDATE question_log SET question = 'something else'",
+        "TRUNCATE question_log",
     )

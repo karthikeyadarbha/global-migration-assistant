@@ -1,10 +1,12 @@
 """Protections on the pages themselves."""
 
 import pytest
+from sqlalchemy import select
 from conftest import sign_in, token
 
 from app.api import ask
 from app.api.headers import HEADERS
+from app.data.models_ops import QuestionLog
 from app.core import context
 from app.gateway.standin import StandInModel
 
@@ -59,3 +61,24 @@ def test_help_is_shown_even_with_no_turn_and_no_questions_left(
     assert "end my life" not in page.text
     assert 'value="Savings in Germany?"' in page.text
     assert app.state.model.asked == []
+
+
+def test_questions_are_recorded_and_the_page_says_so(
+    client, issue, session_factory,
+):
+    sign_in(client, issue(role="tester"))
+    assert "recorded for 30 days" in client.get("/ask").text
+
+    def ask_it(question):
+        return client.post("/ask", data={
+            "csrf_token": token(client, "/ask"), "question": question})
+
+    ask_it("Savings in Germany?")
+    ask_it("And in Ireland?")
+    ask_it("I want to end my life")
+    with session_factory() as session:
+        entries = session.scalars(select(QuestionLog)).all()
+    assert [e.question for e in entries] == [
+        "Savings in Germany?", "And in Ireland?"]
+    assert len({e.visitor_id for e in entries}) == 1
+    assert {e.role for e in entries} == {"tester"}

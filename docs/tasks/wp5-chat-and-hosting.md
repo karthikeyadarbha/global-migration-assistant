@@ -36,7 +36,7 @@ All in `app/core`. No web code.
 
 - **Vocabulary:** words such as "ILR", "Green Card" or "Forward Deployed Engineer" are matched to concepts using the `term` table, in code, before the model is asked. A word tied to a destination (ILR is the UK's) also names that destination. The model is given only the allowed concept names.
 - **Size limit:** a packet has a fixed maximum. A longer list goes straight to a table, with at most a short summary.
-- **Traceable:** each test question's packet can be saved and read. Testers' questions and packets are never stored.
+- **Traceable:** each test question's packet can be saved and read. Testers' packets are never stored. Changed 31 December 2026: their questions are kept for 30 days (`question_log`), and the page says so.
 - The model returns only: question type (record, code, text, decline), destinations, topic or measure, and any level or experience mentioned. Anything outside the allowed values becomes "not covered".
 - Code decides, and reads facts **only** through `app/core/facts.py`.
 - **Seniority:** a pay or savings question at a level is declined, with no money figures. A level from an earlier turn still applies.

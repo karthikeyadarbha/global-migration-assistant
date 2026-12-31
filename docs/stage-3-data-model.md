@@ -51,7 +51,7 @@ An update adds a new version and marks the old one superseded, so nothing is ove
 
 **Audit trail**
 
-Every table except `audit_log` carries `created_at`, `created_by`, `updated_at` and `updated_by`, filled in by the software. On the hosted service, `audit_log` also records each change and is only ever added to, never edited. It does not log what users ask or view. The installed app only reads facts, so it keeps no log.
+Every table except `audit_log` carries `created_at`, `created_by`, `updated_at` and `updated_by`, filled in by the software. On the hosted service, `audit_log` also records each change and is only ever added to, never edited. It does not log what users view. From 31 December 2026, for the beta, questions are kept for 30 days in `question_log`, without messages that hold personal details or signs of distress; this table is outside `audit_log` so that entries can be removed. The installed app only reads facts, so it keeps no log.
 
 | Table | One row holds | Key fields |
 | --- | --- | --- |

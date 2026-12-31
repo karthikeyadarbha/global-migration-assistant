@@ -12,6 +12,7 @@ from conftest import sign_in, token
 from app.api import ask
 from app.core import answer, context
 from app.data.audit import acting_as
+from app.data.base import Base
 from app.data.models_facts import MoneyFigure, Note
 from app.data.models_reference import Country, Destination, HouseholdProfile, Source
 from app.gateway.standin import StandInModel
@@ -161,12 +162,16 @@ def test_an_empty_question_is_asked_for_again(app, tester):
     assert app.state.model.asked == []
 
 
-def test_nothing_asked_is_logged_or_stored(app, tester, caplog, tmp_path):
+def test_a_question_is_stored_only_in_the_question_log(
+    app, tester, caplog, session_factory,
+):
     app.state.model = StandInModel(label(), "Fine.")
     post(tester, "SECRETQUESTION savings in Germany?")
     assert "SECRETQUESTION" not in caplog.text
-    for path in tmp_path.glob("test.db*"):
-        assert b"SECRETQUESTION" not in path.read_bytes()
+    with session_factory() as session:
+        for table in Base.metadata.sorted_tables:
+            holds = "SECRETQUESTION" in str(session.execute(table.select()).all())
+            assert holds == (table.name == "question_log"), table.name
 
 
 def test_a_full_queue_is_refused(app, tester):
