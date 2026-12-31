@@ -122,3 +122,13 @@ def test_the_background_picture_is_served_without_sign_in(client):
     assert picture.headers["content-type"] == "image/jpeg"
     assert client.get("/static/../api/main.py").status_code == 404
     assert "/static/earth-night.jpg" in client.get("/signin").text
+
+
+def test_a_first_visit_is_told_what_the_portal_is(client, issue):
+    heading = "What is Migrationalosophy?"
+    assert heading in client.get("/signin").text
+    sign_in(client, issue(role="tester"))
+    assert heading in client.get("/ask").text
+    asked = client.post("/ask", data={
+        "csrf_token": token(client, "/ask"), "question": "Is Germany safe?"})
+    assert heading not in asked.text  # not in the way of an answer
