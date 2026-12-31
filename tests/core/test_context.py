@@ -506,3 +506,9 @@ def test_a_new_question_does_not_inherit_the_count(session):
     packet = ask(session, "Savings in Germany", "Top 3 countries",
                  subject="savings")
     assert [i.about for i in packet.items] == ["Germany"]
+
+
+def test_a_misspelled_country_is_looked_up_and_said(session):
+    packet = ask(session, "Savings in Germny?", subject="savings")
+    assert [i.about for i in packet.items] == ["Germany"]
+    assert "Reading “Germny” as Germany." in answer.notes(packet)

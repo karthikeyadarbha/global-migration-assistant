@@ -10,7 +10,7 @@ from dataclasses import dataclass
 
 from sqlalchemy.orm import Session
 
-from app.core import check, context, facts, vocabulary
+from app.core import check, context, facts, spelling, vocabulary
 from app.gateway.client import Model, ModelUnavailable
 
 NOTICE = (
@@ -125,8 +125,9 @@ def _as_published(items) -> str:
 def notes(packet: context.Packet) -> tuple[str, ...]:
     if packet.status == "support":
         return ()  # nothing legal or technical beside an offer of help
-    lines = [NOT_THE_CITY.format(city=city, place=place)
-             for city, place in packet.cities]
+    lines = [f"Reading “{typed}” as {name}." for typed, name in packet.read_as]
+    lines += [NOT_THE_CITY.format(city=city, place=place)
+              for city, place in packet.cities]
     if money := [i for i in packet.items if i.category == "money"]:
         lines.append(_as_published(money))
     if packet.caveat:
@@ -150,6 +151,7 @@ def word(
     model given them writes about what is no longer asked.
     """
     shown = notes(packet)
+    question = spelling.correct(question)[0]
     found = vocabulary.concepts(question, facts.vocabulary(session))
     if (sentence := _fixed(packet, found)) is not None:
         return Answer(packet, sentence, notes=shown)

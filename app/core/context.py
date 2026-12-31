@@ -15,7 +15,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.core import facts, guard, money, vocabulary
+from app.core import facts, guard, money, spelling, vocabulary
 from app.gateway.client import Model, ModelUnavailable, ask_json
 
 TYPES = ("record", "code", "text", "decline")
@@ -188,6 +188,8 @@ class Packet:
     ranking: str = ""  # how a "top N" list was ordered, said by code
     rate_line: str = ""  # the rate used, when another currency was asked for
     caveat: str = ""  # what these facts do not show, said by code
+    # (typed, meant) for each misspelled place name that was put right.
+    read_as: tuple[tuple[str, str], ...] = ()
 
     @property
     def table_only(self) -> bool:
@@ -590,6 +592,19 @@ def build(
     session: Session, model: Model | None, question: str,
     history: tuple[str, ...] = (), today: date | None = None,
     flagged: str | None = None,
+) -> Packet:
+    """The packet for one question, with misspelled place names put right."""
+    question, read_as = spelling.correct(question)
+    history = tuple(spelling.correct(q)[0] for q in history)
+    packet = _build(session, model, question, history, today, flagged)
+    if packet.status == "support":
+        return packet
+    return replace(packet, read_as=read_as)
+
+
+def _build(
+    session: Session, model: Model | None, question: str,
+    history: tuple[str, ...], today: date | None, flagged: str | None,
 ) -> Packet:
     """The packet for one question. history holds earlier questions.
 
