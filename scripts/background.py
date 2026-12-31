@@ -15,7 +15,21 @@ WIDTH, HEIGHT, TOP = 1000, 625, 150  # 16:10; the map sits below the header
 PLANE = "M7 0L1.5-1.2-2-7-3.6-7-2-1.3-5-1-6.4-3-7.4-3-6.6 0-7.4 3-6.4 3-5 1-2 1.3-3.6 7-2 7 1.5 1.2Z"
 
 
-def draw() -> str:
+# The page at dusk, and the introduction's map in daylight, so that one does
+# not melt into the other.
+PALETTES = {
+    "flight-routes.svg": dict(
+        sky=("#150819", "#3d1440", "#5a1c2e"), stars="#fff", land="#6e2c55",
+        shore="#d98aa6", route="#ffc857", glow="#ffc857", pin="#ffe3a3",
+        plane="#fff", home="#5fe0b0"),
+    "flight-routes-intro.svg": dict(
+        sky=("#8fd3d0", "#5fb8b9", "#3b9aa3"), stars="none", land="#f4e4bc",
+        shore="#a8895a", route="#c2410c", glow="#e8590c", pin="#9a2c0c",
+        plane="#4a1a45", home="#12664f"),
+}
+
+
+def draw(tone: dict) -> str:
     source = (WEB / "templates" / "_world_map.svg").read_text(encoding="utf-8")
     land = re.search(r'<path class="land" d="([^"]+)"', source)[1]
     home = tuple(map(float, re.search(
@@ -49,26 +63,28 @@ def draw() -> str:
             f'<path transform="translate({px:.0f} {py:.0f}) rotate({turn:.0f}) '
             f'scale(.95)" d="{PLANE}"/>')
     pins = "".join(
-        f'<circle cx="{x}" cy="{y}" r="7" fill="#ffc857" opacity=".22"/>'
-        f'<circle cx="{x}" cy="{y}" r="2.4" fill="#ffe3a3"/>' for x, y in places)
+        f'<circle cx="{x}" cy="{y}" r="7" fill="{tone["glow"]}" opacity=".25"/>'
+        f'<circle cx="{x}" cy="{y}" r="2.4" fill="{tone["pin"]}"/>' for x, y in places)
 
+    top, middle, bottom = tone["sky"]
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" '
         'preserveAspectRatio="xMidYMid slice">'
         '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0" stop-color="#150819"/><stop offset=".55" stop-color="#3d1440"/>'
-        '<stop offset="1" stop-color="#5a1c2e"/></linearGradient></defs>'
+        f'<stop offset="0" stop-color="{top}"/><stop offset=".55" stop-color="{middle}"/>'
+        f'<stop offset="1" stop-color="{bottom}"/></linearGradient></defs>'
         f'<rect width="{WIDTH}" height="{HEIGHT}" fill="url(#sky)"/>'
-        f'<g fill="#fff">{stars}</g>'
+        f'<g fill="{tone["stars"]}">{stars}</g>'
         f'<g transform="translate(0 {TOP})">'
-        f'<path d="{land}" fill="#6e2c55" stroke="#d98aa6" stroke-width=".6"/>'
-        '<g fill="none" stroke="#ffc857" stroke-width="1" stroke-dasharray="5 4" '
-        f'opacity=".8">{"".join(paths)}</g>'
-        f'{pins}<g fill="#fff">{"".join(planes)}</g>'
-        f'<circle cx="{home[0]}" cy="{home[1]}" r="11" fill="#5fe0b0" opacity=".25"/>'
-        f'<circle cx="{home[0]}" cy="{home[1]}" r="4.5" fill="#5fe0b0"/>'
+        f'<path d="{land}" fill="{tone["land"]}" stroke="{tone["shore"]}" stroke-width=".6"/>'
+        f'<g fill="none" stroke="{tone["route"]}" stroke-width="1" stroke-dasharray="5 4" '
+        f'opacity=".85">{"".join(paths)}</g>'
+        f'{pins}<g fill="{tone["plane"]}">{"".join(planes)}</g>'
+        f'<circle cx="{home[0]}" cy="{home[1]}" r="11" fill="{tone["home"]}" opacity=".3"/>'
+        f'<circle cx="{home[0]}" cy="{home[1]}" r="4.5" fill="{tone["home"]}"/>'
         '</g></svg>\n')
 
 
 if __name__ == "__main__":
-    (WEB / "static" / "flight-routes.svg").write_text(draw(), encoding="utf-8")
+    for name, tone in PALETTES.items():
+        (WEB / "static" / name).write_text(draw(tone), encoding="utf-8")
