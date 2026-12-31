@@ -1,0 +1,56 @@
+"""Questions about things that are not stored, answered plainly by code.
+
+Without this a model picks the nearest subject and shows unrelated figures.
+"""
+
+import re
+
+_GAPS = (
+    # Before the tax breaks and pay rules, which share some words.
+    (r"\b(rsus?|esops?|stock options?|equity grants?|mutual funds?|"
+     r"rental income|capital gains)\b",
+     "Tax on your own investments, rental income or share grants is not "
+     "covered. Ask a cross-border tax adviser."),
+    (r"\b(admission|tuition) fees?\b|"
+     r"\brent\b.{0,60}\bneighbou?rhoods?\b|\bneighbou?rhoods?\b.{0,60}\brent\b",
+     "Rents for particular neighbourhoods and fees for particular schools are "
+     "not stored. The money figures assume a 2-bedroom flat outside the city "
+     "centre and a private school where applicable."),
+    (r"\b(public|state|government|free) school\b.*\b(sav\w+|cost|fees?)\b|"
+     r"\b(sav\w+|cost|fees?)\b.*\b(public|state|government|free) school\b",
+     "There is no figure for using a public school. The published figures "
+     "assume a private international school where applicable."),
+    (r"\bvisa (slots?|appointments?)\b|\b(job openings?|vacanc\w+|lay[- ]?offs?)\b|"
+     r"\b(jobs?|hiring)\b.{0,40}\b(growing|right now|this week|currently)\b",
+     "There is no live information on visa appointments, job openings, hiring "
+     "or layoffs."),
+    (r"\b(extra|premium|more)\b.{0,60}\b(ai|ml|machine learning)\b.{0,20}\bskills?\b",
+     "There are no pay figures by skill, such as AI or machine learning."),
+    (r"\bGCCs?\b|\bglobal capability cent",
+     "Jobs in India, including Global Capability Centres, are not covered."),
+    (r"\bwithout (?:buying |owning |a )*car\b|\bpublic transport is (reliable|free)",
+     "There is no information on public transport or living without a car."),
+    (r"\bwithout (?:learning|speaking) (?:a |the )?(?:new |local )?language\b",
+     "There is no information on which languages daily life or work needs. "
+     "You can ask about the language used in hospitals."),
+    (r"\b30 ?% ruling\b|\bbeckham\b|\btax (?:break|relief|exemption|incentive)s?\b"
+     r".{0,40}\bexpat|\bexpat\w*\b.{0,40}\btax (?:break|relief|exemption)",
+     "Special tax schemes for newcomers are not stored. You can ask for the "
+     "published tax rates."),
+)
+_TERMS = re.compile(
+    r"\bwhat\b.*\b(lakh|crore|compass|kennismigrant|csep|hkid|aprc|ihs)\b.*\bmean|"
+    r"\bwhat (?:is|are) (?:an? )?(lakh|crore)", re.IGNORECASE)
+_NUMBERS = "1 lakh is 100,000 and 1 crore is 10,000,000."
+_NO_TERMS = "Visa and residency terms are not explained here yet."
+
+
+def gap(question: str) -> str | None:
+    """What to say if the question is about something not stored."""
+    if _TERMS.search(question):
+        lines = [_NUMBERS] if re.search(r"(?i)lakh|crore", question) else []
+        if re.search(r"(?i)compass|kennismigrant|csep|hkid|aprc|ihs", question):
+            lines.append(_NO_TERMS)
+        return " ".join(lines)
+    return next((says for pattern, says in _GAPS
+                 if re.search(pattern, question, re.IGNORECASE)), None)

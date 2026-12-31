@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import select
 
-from app.core import answer, context, vocabulary
+from app.core import answer, context, gaps, vocabulary
 from app.data.audit import acting_as
 from app.data.load.apply import apply
 from app.data.load.read import read_all
@@ -539,3 +539,74 @@ def test_asking_what_is_covered_lists_the_destinations(session, question):
 ])
 def test_other_questions_about_countries_are_not_the_list(question):
     assert not vocabulary.asks_which_places(question)
+
+
+# Questions a beta user is likely to ask.
+@pytest.mark.parametrize("question, says", [
+    ("Which countries have special tax breaks for expats?", "tax schemes"),
+    ("What if my kid is in a public school, what would we save?", "public school"),
+    ("Are layoffs still happening in 2026?", "layoffs"),
+    ("How much extra do companies pay for AI/ML skills?", "by skill"),
+    ("Should I join a growing GCC in India?", "India"),
+    ("Where can I live without buying a car?", "public transport"),
+    ("Can we live there without learning a new language?", "languages"),
+    ("What is the rent in a specific neighbourhood of Berlin?", "neighbourhoods"),
+    ("How much tax will I pay on my RSUs and rental income?", "share grants"),
+    ("Are there visa slots available this week?", "live information"),
+    ("What does Lakh or Crore mean?", "100,000"),
+])
+def test_what_is_not_stored_is_said_plainly_without_a_model(
+    session, question, says,
+):
+    packet = context.build(session, None, question)
+    assert packet.status == "not_covered" and says in packet.message
+
+
+@pytest.mark.parametrize("question", [
+    "After taxes, rent and international school fees, where do I save most?",
+    "Is Germany safe for my wife on public transport at night?",
+    "What tax rate applies in Germany?",
+    "What savings are published for Singapore?",
+])
+def test_stored_questions_are_not_taken_for_gaps(question):
+    assert gaps.gap(question) is None
+
+
+@pytest.mark.parametrize("question, first", [
+    ("Where do I actually save the most money each month?", "Dubai"),
+    ("Which countries are the safest for my child?", "Singapore"),
+])
+def test_asking_for_the_most_gives_the_first_five(session, question, first):
+    packet = ask(session, question, subject="other")
+    assert len(packet.items) == 5 and packet.items[0].about == first
+    assert packet.ranking
+
+
+def test_an_indian_city_stands_for_india_in_a_comparison(session):
+    packet = ask(
+        session, "How much more will we save in Dubai than in Mumbai?",
+        subject="money")
+    assert {i.about for i in packet.items} == {"Dubai", "India"}
+    assert {i.measure for i in packet.items} == {"savings"}
+
+
+@pytest.mark.parametrize("question, subject, about", [
+    ("Which countries are strict about bringing Indian medicines?", "visa",
+     "Germany"),
+    ("Is healthcare free or do I pay for insurance?", "healthcare", "Germany"),
+    ("What about schools for our child?", "schools", "All destinations"),
+    ("Can I drive with my Indian licence?", "driving", "All destinations"),
+    ("Which cities have dark, freezing winters?", "other", "All destinations"),
+])
+def test_notes_are_found_without_a_country(session, question, subject, about):
+    packet = ask(session, question, type="text", subject=subject)
+    assert packet.status == "facts"
+    assert about in {i.about for i in packet.items}
+
+
+def test_the_checklist_is_introduced_by_code(session):
+    model = StandInModel()
+    packet = context.build(
+        session, model, "What do families forget to check before moving?")
+    assert len(packet.items) > 3 and model.asked == []
+    assert answer.word(session, model, packet, "x").wording == context.CHECKLIST

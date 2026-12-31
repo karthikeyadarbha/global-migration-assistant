@@ -15,7 +15,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.core import facts, guard, money, spelling, vocabulary
+from app.core import facts, gaps, guard, money, spelling, vocabulary
 from app.gateway.client import Model, ModelUnavailable, ask_json
 
 TYPES = ("record", "code", "text", "decline")
@@ -327,6 +327,20 @@ def _checked(
         level = claimed
     understood = Understood(asked, subject, tuple(dict.fromkeys(ids)), level)
 
+    # Words that settle the subject, whatever the model called it.
+    if _MEDICINES.search(question):
+        understood = replace(understood, subject="healthcare")
+        subject = "healthcare"
+    elif _WEATHER.search(question):
+        understood = replace(understood, subject="weather_diet")
+        subject = "weather_diet"
+    # Against India or one of its cities: the figures are compared.
+    if _INDIA.search(question) and understood.destinations and (
+            subject == "money" or subject in MEASURES):
+        if re.search(r"(?i)\bsav", question):
+            understood = replace(understood, subject="savings")
+        understood = replace(understood, type="code")
+
     # "Can my spouse work on my visa?" is about the visa, not the job market.
     if subject == "spouse_work" and _VISA_WORDS.search(question):
         understood = replace(understood, subject="visa")
@@ -345,7 +359,7 @@ def _checked(
         reason = "household"
     elif vocabulary.asks_prediction(question):
         reason = "prediction"
-    elif vocabulary.asks_ranking(question):
+    elif vocabulary.asks_ranking(question) and not _WEATHER.search(question):
         job = "job" in question.lower()
         reason = "job_market" if job else "ranking"
     # As typed: "the euro worth in rupees" is nothing without the currencies.
@@ -484,7 +498,7 @@ def _across(session, names, understood, question, today, show) -> list[Item] | N
             ]
         items += rows
     # "More than in India?" needs India's figure beside the destination's.
-    if understood.destinations and "india" in question.lower():
+    if understood.destinations and _INDIA.search(question):
         found = facts.destination_facts(session, understood.destinations[0], today)
         items += _money_items(
             found.baseline_name, found.baseline_money, subject, show)
@@ -498,9 +512,18 @@ def _gather(session, names, understood, question, today, show) -> list[Item]:
                 for r in facts.role_tracks(session, today)]
     if subject == "safety" and not places:
         return _safety_order(session, today)
+    if subject == "healthcare" and not places:
+        topics = next((t for t, words in _HEALTH if words.search(question)), ())
+        if topics:
+            return list(_every_note(
+                session, today, lambda note: note.topic in topics))
     if subject in NOTE_SUBJECTS and not places:
+        # Many such notes name several destinations, so none is "general".
         return _note_items(
-            "All destinations", facts.general_notes(session, today), subject)
+            "All destinations", facts.general_notes(session, today), subject
+        ) or list(_every_note(session, today, lambda note: (
+            note.topic.startswith("healthcare") if subject == "healthcare"
+            else note.topic == subject)))
 
     money_subject = subject == "money" or subject in MEASURES
     if money_subject and (understood.type == "code" or not places):
@@ -579,6 +602,52 @@ def _ranked(session, names, question, measure, count, today, show):
     return tuple(r[2] for r in shown), how
 
 
+CHECKLIST = "Things to check before you move are listed below."
+_CHECKLIST = re.compile(
+    r"\b(forget|forgot)\b.{0,40}\b(check|before)\b|"
+    r"\bchecklist\b|\bwhat (?:should|to) .{0,30}\bbefore (?:moving|relocating|i move)",
+    re.IGNORECASE,
+)
+_MEDICINES = re.compile(
+    r"\b(medicines?|painkillers?|cough syrups?|prescriptions?)\b", re.IGNORECASE)
+_WEATHER = re.compile(r"\b(weather|winters?|climate)\b", re.IGNORECASE)
+_INDIA = re.compile(
+    r"\b(india|bengaluru|bangalore|mumbai|hyderabad|pune|chennai|delhi)\b",
+    re.IGNORECASE,
+)
+# Which of the healthcare notes a question with no place is about.
+_HEALTH = (
+    (("healthcare_medicines",), _MEDICINES),
+    (("healthcare_doctors", "healthcare_hospitality"),
+     re.compile(r"(?i)\b(indian|vegetarian|food|nurses?)\b")),
+    (("healthcare_cost_wait",),
+     re.compile(r"(?i)\b(wait\w*|midnight|emergency|walk|GP|referral)\b")),
+    (("healthcare_insurance",),
+     re.compile(r"(?i)\b(free|insurance|pay|cost)\b")),
+)
+
+
+def _every_note(session, today, wanted) -> tuple[Item, ...]:
+    """Notes of the wanted topics from every destination, each said once."""
+    places = facts.destinations(session)
+    seen = {}
+    for place in places:
+        for note in facts.destination_facts(
+                session, place.destination_id, today).notes:
+            if wanted(note):
+                about = "All destinations"
+                if note.topic.startswith("healthcare"):
+                    about = place.name
+                seen.setdefault((about, note.text), _item(
+                    about, "note", note.text, note.evidence))
+    return tuple(seen.values())
+
+
+def _checklist(session, today) -> tuple[Item, ...]:
+    return _every_note(
+        session, today, lambda note: "Before relocating:" in note.text)
+
+
 def _covered(session) -> str:
     """The destinations held; the origin is not one."""
     held = [p.name for p in facts.destinations(session)]
@@ -637,6 +706,11 @@ def _build(
         return Packet("declined", message=message, offer=offer)
     if vocabulary.asks_which_places(question):
         return Packet("covered", message=_covered(session))
+    if says := gaps.gap(question):
+        return Packet("not_covered", message=says)
+    if _CHECKLIST.search(question):
+        if items := _checklist(session, today):
+            return Packet("facts", message=CHECKLIST, items=items)
     if model is None:
         return Packet("no_model", message=NO_MODEL)
     names = {p.destination_id: p.name for p in facts.destinations(session)}
@@ -681,6 +755,9 @@ def _build(
 
     # "Top 5 countries", or "by savings" after being asked what to rank by.
     count, asked = vocabulary.top_n(question), question
+    # One place named is a question about it, not a list to order.
+    if count and len(vocabulary.places(question, names, found)) == 1:
+        count = None
     if not count and _names_a_measure(question, names, found):
         # The count is in the question before this reply, or before the
         # earlier replies to it.

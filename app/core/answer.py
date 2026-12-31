@@ -90,6 +90,8 @@ def _fixed(packet: context.Packet, found) -> str | None:
         return f"{packet.message} What I can show instead: {packet.offer}"
     if packet.status != "facts":
         return packet.message
+    if packet.message:  # facts that code introduces itself
+        return packet.message
     places = _listed(i.about for i in packet.items)
     if packet.ranking:
         return "\n".join([packet.ranking, *(
@@ -130,6 +132,10 @@ def notes(packet: context.Packet) -> tuple[str, ...]:
               for city, place in packet.cities]
     if money := [i for i in packet.items if i.category == "money"]:
         lines.append(_as_published(money))
+    if packet.status == "not_covered" and packet.understood and (
+            packet.understood.subject in ("visa", "citizenship")):
+        lines.append("Visa routes and rules are not in the stored facts yet. "
+                     "Check the official immigration site.")
     if packet.caveat:
         lines.append(packet.caveat)
     if packet.rate_line:

@@ -190,7 +190,7 @@ _MEASURE_WORDS = (
     ("take_home", r"take[- ]?home|net pay|in[- ]hand"),
     ("savings", r"sav\w+"),
     ("tax_rate", r"tax\w*"),
-    ("total_cash", r"total cash|six months|6 months"),
+    ("total_cash", r"total cash|(?:six|6)[- ]months?|survival buffer"),
     ("upfront_cash", r"upfront|relocat\w+|cost to move|cheapest to move|move to"),
     ("gross_pay", r"gross|salar\w+|pay\w*|earn\w*|income|wages?"),
 )
@@ -202,12 +202,21 @@ _REGION = re.compile(
 
 def top_n(text: str) -> int | None:
     """How many places a "top 5" question wants, if it is one about places."""
-    if _NOT_PLACES.search(text) or not _LISTS_PLACES.search(text):
+    if _NOT_PLACES.search(text):
         return None
+    most = 5 if _MOST.search(text) and rank_measure(text) else None
+    if not _LISTS_PLACES.search(text):
+        return most
     if match := _TOP_N.search(text):
         word = (match.group(1) or match.group(2)).lower()
         return _COUNTS.get(word) or int(word) or None
-    return 5 if _TOP_SOME.search(text) else None
+    return 5 if _TOP_SOME.search(text) else most
+
+
+_MOST = re.compile(
+    r"\b(?:which|where)\b.*\b(?:most|highest|lowest|safest|cheapest|least)\b",
+    re.IGNORECASE,
+)
 
 
 def rank_measure(text: str) -> str | None:
