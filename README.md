@@ -15,6 +15,63 @@ Run every command from the project folder. The commands are written for macOS wi
 setopt interactivecomments
 ```
 
+## Start the web portal
+
+Once the [first-time setup](#first-time-setup) is done, this starts everything. Each model and the portal keep their terminal busy, so use a separate one for each, all in the project folder.
+
+**Terminal 1: the database**
+
+```sh
+docker desktop start
+docker compose up -d
+```
+
+**Terminal 2: the answer model (port 8080)**
+
+```sh
+llama-server -m ~/models/granite-4.2-8b-Q4_K_M.gguf --host 127.0.0.1 --port 8080 -c 8192
+```
+
+**Terminal 3: the safety model (port 8081)**
+
+```sh
+llama-server -m ~/models/granite-guardian-4.1-8b-Q4_K_M.gguf --host 127.0.0.1 --port 8081 -c 8192 --jinja
+```
+
+**Terminal 4: the web portal (port 8001)**
+
+```sh
+set -a; source .env; set +a
+.venv/bin/alembic upgrade head    # applies new table changes, if any
+.venv/bin/uvicorn app.api.main:create_app --factory --port 8001
+```
+
+Open <http://127.0.0.1:8001>. "Try the beta" needs no key; reviewers sign in with [their key](#7-ask-page-and-review-portal).
+
+**Check that everything is up**
+
+```sh
+docker compose ps                        # postgres reads "Up"
+curl -s 127.0.0.1:8080/health; echo      # {"status":"ok"}
+curl -s 127.0.0.1:8081/health; echo      # {"status":"ok"}
+```
+
+**Stop:** Ctrl+C in terminals 2 to 4, then `docker compose stop`.
+
+| Problem | Cause and fix |
+| --- | --- |
+| `ModuleNotFoundError: No module named 'fastapi'` | Another Python's `uvicorn` ran. Use `.venv/bin/uvicorn` |
+| "Question answering is not available right now" | The answer model is not running, or `MODEL_URL` is missing from `.env` |
+| `Address already in use` | An old copy is still running on that port. Stop it first |
+| A change to the code or `.env` does not show | Restart the portal |
+| `guard model failed` in the portal's terminal | The safety model is not running; only the word checks apply |
+
+To let others reach it: [from this Mac](docs/beta-on-the-mac.md), free while the Mac is on, or [on a server](deploy/README.md).
+
+## First-time setup
+
+Do steps 1 to 5 once, then [download the models](#8-the-models).
+
 ## 1. Set up Python (once)
 
 ```sh
@@ -33,6 +90,12 @@ pip install -e '.[dev]'           # the app, plus pytest
   sed -e "s/<superuser-password>/$su/" -e "s/<owner-password>/$own/g" \
       -e "s/<app-password>/$app/g" \
       -e "s/<session-secret>/$(openssl rand -hex 32)/" .env.example > .env )
+```
+
+Then add where the models run, and switch on access without a key:
+
+```sh
+printf '\nMODEL_URL=http://127.0.0.1:8080\nGUARD_URL=http://127.0.0.1:8081\nGUEST_ACCESS=on\n' >> .env
 ```
 
 `.env` is ignored by git. Never commit it.
@@ -100,9 +163,9 @@ export TEST_POSTGRES_URL="${MIGRATION_DATABASE_URL%/gma}/gma_test"
 pytest
 ```
 
-## 7. Tester pages and review portal
+## 7. Ask page and review portal
 
-One web app. Invited testers read the stored facts: destinations, safety scores and role tracks, with money in rupees or another currency. Named reviewers also check records and mark them verified, needing work or rejected. It runs on this machine only.
+One web app. Guests and testers get the Ask page only. Named reviewers also get the destination, safety and role pages, and check records: verified, needing work or rejected.
 
 If your `.env` was made before the portal existed, add its three settings once:
 
@@ -119,51 +182,35 @@ python -m app.review.keys list
 python -m app.review.keys revoke --id <number>                      # stops working on the next click
 ```
 
-Start the portal, then open <http://localhost:8000>:
-
-```sh
-set -a; source .env; set +a
-uvicorn app.api.main:create_app --factory --host 127.0.0.1 --port 8000
-```
-
 Visa routes, their requirements and citizenship facts are entered in the portal ("Add a visa route" on the record list, "Add requirement" on a route). Each needs a web source, and starts unverified.
 
-A session lasts 12 hours. A `tester` key (`--role tester`) signs in to the read-only destination pages only; a `reviewer` key reaches those and the portal. `ALLOWED_HOSTS` (comma separated) changes the accepted host names, which are `localhost` and `127.0.0.1`.
+A session lasts 12 hours. A `tester` key (`--role tester`) signs in to the Ask page only; a `reviewer` key reaches every page. `ALLOWED_HOSTS` (comma separated) changes the accepted host names, which are `localhost` and `127.0.0.1`.
 
-## 8. Run a model on the Mac
+## 8. The models
 
-Optional: facts and pages work without it. Models are kept outside the project.
-
-```sh
-brew install llama.cpp            # once
-llama-server -m ~/models/granite-4.2-8b-Q4_K_M.gguf --host 127.0.0.1 --port 8080 -c 8192
-```
-
-In another terminal:
+Models run with llama.cpp and are kept outside the project. Download once, about 10 GB:
 
 ```sh
-export MODEL_URL=http://127.0.0.1:8080
-python -m app.gateway "Say hello in one sentence."
+brew install llama.cpp
+mkdir -p ~/models
+curl -L --fail -o ~/models/granite-4.2-8b-Q4_K_M.gguf \
+  https://huggingface.co/ibm-granite/granite-4.2-8b-GGUF/resolve/main/granite-4.2-8b-Q4_K_M.gguf
+curl -L --fail -o ~/models/granite-guardian-4.1-8b-Q4_K_M.gguf \
+  https://huggingface.co/ibm-granite/granite-guardian-4.1-8b-GGUF/resolve/main/granite-guardian-4.1-8b-Q4_K_M.gguf
 ```
 
-For the question page at `/ask`, set `MODEL_URL` in `.env` or in the terminal that
-starts the portal. Without it the page says answering is not available.
+| Model | Does | Licence |
+| --- | --- | --- |
+| Granite 4.2 8B | reads each question and words some answers; [why this one](docs/wp5-model-results.md) | Apache 2.0 |
+| Granite Guardian 4.1 8B | checks each question for signs of distress and requests to forge papers | Apache 2.0 |
 
-A second model, Granite Guardian 4.1 8B, checks each question for signs of
-distress and requests to forge papers. It is optional: the word patterns work
-without it. Put `GUARD_URL=http://127.0.0.1:8081` in `.env` and run:
+The safety model is optional: without it the word checks work alone. Without the answer model the pages load, but the Ask page cannot answer.
+
+To check that the answer model replies:
 
 ```sh
-llama-server -m ~/models/granite-guardian-4.1-8b-Q4_K_M.gguf --host 127.0.0.1 --port 8081 -c 8192 --jinja
+MODEL_URL=http://127.0.0.1:8080 .venv/bin/python -m app.gateway "Say hello in one sentence."
 ```
-
-The app uses Granite 4.2 8B; [the model results](docs/wp5-model-results.md) say why.
-Qwen is kept for comparison. Both are under the Apache 2.0 licence:
-
-| File | From |
-| --- | --- |
-| `granite-4.2-8b-Q4_K_M.gguf` (5.4 GB) | [ibm-granite/granite-4.2-8b-GGUF](https://huggingface.co/ibm-granite/granite-4.2-8b-GGUF) |
-| `Qwen3.5-9B-Q4_K_M.gguf` (5.7 GB) | [unsloth/Qwen3.5-9B-GGUF](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF), a conversion of `Qwen/Qwen3.5-9B` |
 
 ## Let visitors try it without a key
 
@@ -215,9 +262,11 @@ docker compose stop               # keeps the data
 | --- | --- |
 | `app/data` | tables, sessions, audit trail, versioning and the loader |
 | `app/review` | approval rules and key commands |
-| `app/core` | what a tester may see, and currency conversion |
-| `app/api`, `app/web` | tester pages and review portal: routes, then templates and queries |
-| `app/gateway` | calls to the model |
+| `app/core` | from a question to the facts and the answer |
+| `app/api`, `app/web` | the pages: routes, then templates, pictures and queries |
+| `app/gateway` | calls to the two models |
+| `app/eval` | runs the test questions against a model |
+| `deploy`, `scripts` | server setup, and the public copy on the Mac |
 | `app/monitor` | empty for now |
 | `migrations` | schema changes |
 | `data/baseline` | the starting data |
