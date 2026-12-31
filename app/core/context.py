@@ -74,6 +74,12 @@ RANK_BY_WHAT = (
     "Tell me what to rank by: savings, take-home pay, gross pay, tax rate, "
     "upfront cash or safety score."
 )
+SAY_WHAT = (
+    "I can show figures in {code}. Say what and where, for example: savings in "
+    "Germany in {code}, or: top 5 countries by savings in {code}."
+)
+NO_RATE = "There is no stored rate for {code}. The figures are in rupees."
+CONVERTED = "{rate}. Converted amounts are rounded."
 RANK_CHOICES = ("savings", "take-home pay", "tax rate", "safety score")
 NO_REGIONS = (
     "I can't narrow a list by region yet. Name the countries, or ask without "
@@ -146,6 +152,7 @@ class Packet:
     # (city, destination) where a city was named but the facts are wider.
     cities: tuple[tuple[str, str], ...] = ()
     ranking: str = ""  # how a "top N" list was ordered, said by code
+    rate_line: str = ""  # the rate used, when another currency was asked for
 
     @property
     def table_only(self) -> bool:
@@ -326,7 +333,7 @@ def _item(about, category, text, evidence) -> Item:
                 evidence.owner, evidence.clickable)
 
 
-def _money_items(about, figures, subject) -> list[Item]:
+def _money_items(about, figures, subject, show=()) -> list[Item]:
     wanted = [f for f in figures if subject in ("money", "other", f.measure)]
     return [
         replace(
@@ -336,7 +343,7 @@ def _money_items(about, figures, subject) -> list[Item]:
                   row["evidence"]),
             measure=figure.measure, amount=row["amount"],
             household=row["household"])
-        for figure, row in zip(wanted, money.rows(wanted))
+        for figure, row in zip(wanted, money.rows(wanted, *show))
     ]
 
 
@@ -405,7 +412,7 @@ def _safety_order(session, today) -> list[Item]:
     ]
 
 
-def _across(session, names, understood, question, today) -> list[Item] | None:
+def _across(session, names, understood, question, today, show) -> list[Item] | None:
     """Filtering and comparing over destinations; code does the arithmetic."""
     threshold = vocabulary.rupees(question)
     years = vocabulary.residence_years(question)
@@ -428,7 +435,7 @@ def _across(session, names, understood, question, today) -> list[Item] | None:
                      and Decimal(dict(r.details)["Years to pr"]) <= years]
             if not quick:
                 continue
-        rows = _money_items(names[number], figures, subject)
+        rows = _money_items(names[number], figures, subject, show)
         if threshold is not None:
             rows = [
                 item if figure.low > threshold else replace(
@@ -439,11 +446,12 @@ def _across(session, names, understood, question, today) -> list[Item] | None:
     # "More than in India?" needs India's figure beside the destination's.
     if understood.destinations and "india" in question.lower():
         found = facts.destination_facts(session, understood.destinations[0], today)
-        items += _money_items(found.baseline_name, found.baseline_money, subject)
+        items += _money_items(
+            found.baseline_name, found.baseline_money, subject, show)
     return items
 
 
-def _gather(session, names, understood, question, today) -> list[Item]:
+def _gather(session, names, understood, question, today, show) -> list[Item]:
     subject, places = understood.subject, understood.destinations
     if subject == "role_tracks":
         return [_item("All destinations", "role", f"Role track: {r.name}", r.evidence)
@@ -456,7 +464,7 @@ def _gather(session, names, understood, question, today) -> list[Item]:
 
     money_subject = subject == "money" or subject in MEASURES
     if money_subject and (understood.type == "code" or not places):
-        across = _across(session, names, understood, question, today)
+        across = _across(session, names, understood, question, today, show)
         if across is not None:
             return across
 
@@ -469,7 +477,7 @@ def _gather(session, names, understood, question, today) -> list[Item]:
         elif subject == "it_domains":
             items += _domain_items(about, found.domains)
         elif money_subject:
-            items += _money_items(about, found.money, subject)
+            items += _money_items(about, found.money, subject, show)
         elif subject in NOTE_SUBJECTS:
             items += _note_items(about, found.notes, subject)
     if subject == "it_domains" and not places:
@@ -494,7 +502,7 @@ def _low_high(figure):
     return (figure.low, figure.high)
 
 
-def _ranked(session, names, question, measure, count, today):
+def _ranked(session, names, question, measure, count, today, show):
     """The first count places by one published figure, and how they were cut."""
     lowest = vocabulary.lowest_first(question, measure)
     named = vocabulary.places(question, names, [])
@@ -514,7 +522,7 @@ def _ranked(session, names, question, measure, count, today):
             rows += [
                 (_low_high(figure), names[number], item)
                 for figure, item in zip(
-                    figures, _money_items(names[number], figures, measure))
+                    figures, _money_items(names[number], figures, measure, show))
             ]
     rows.sort(key=lambda r: r[1])  # equal figures stay alphabetical
     rows.sort(key=lambda r: r[0], reverse=not lowest)
@@ -541,12 +549,42 @@ def build(
     if model is None:
         return Packet("no_model", message=NO_MODEL)
     names = {p.destination_id: p.name for p in facts.destinations(session)}
+
+    # "and in euros?" asks the last question again in another currency.
+    code = vocabulary.currency(question)
+    if vocabulary.only_currency(question):
+        for index in range(len(history) - 1, -1, -1):
+            if not vocabulary.only_currency(history[index]):
+                question, history = history[index], history[:index]
+                break
+    elif not code and vocabulary.is_follow_up(question):
+        code = next(filter(None, map(vocabulary.currency, reversed(history))), None)
+    show, rate_line = (), ""
+    if code and code != money.BASE:
+        rates = facts.exchange_rates(session)
+        if code in rates:
+            rate, rate_date = rates[code]
+            show = (code, rate)
+            rate_line = CONVERTED.format(rate=money.rate_line(code, rate, rate_date))
+        else:
+            rate_line = NO_RATE.format(code=code)
+    # From here the currency is settled: it is not a place or part of the ask.
+    question = vocabulary.without_currency(question)
+
     found = vocabulary.concepts(question, facts.vocabulary(session))
     try:
         reply = _understand(model, question, history, names, found)
     except ModelUnavailable:
         return Packet("no_model", message=NO_MODEL)
     understood, reason = _checked(reply, question, history, names, found)
+
+    # A currency and nothing to show in it: ask, rather than list everything.
+    if (show and reason in (None, "unclear")
+            and not vocabulary.places(question, names, found)
+            and not vocabulary.rank_measure(question)
+            and not vocabulary.top_n(question)
+            and not (history and vocabulary.refers_back(question))):
+        return Packet("ask", understood, SAY_WHAT.format(code=code))
 
     # "Top 5 countries", or "by savings" after being asked what to rank by.
     count, asked = vocabulary.top_n(question), question
@@ -563,11 +601,11 @@ def build(
             return Packet("not_covered", understood, NO_REGIONS)
         if not measure:
             return Packet("ask", understood, RANK_BY_WHAT)
-        items, how = _ranked(session, names, asked, measure, count, today)
+        items, how = _ranked(session, names, asked, measure, count, today, show)
         if not items:
             return Packet("not_covered", understood, NOT_COVERED)
         return Packet(
-            "facts", understood, items=items, ranking=how,
+            "facts", understood, items=items, ranking=how, rate_line=rate_line,
             roles_line=any(i.category == "money" for i in items))
 
     if reason:
@@ -575,11 +613,12 @@ def build(
         return Packet("declined", understood, message, offer)
     if reply.get("other_place") is True and not understood.destinations:
         return Packet("not_covered", understood, "That destination is not covered.")
-    items = tuple(_gather(session, names, understood, question, today))
+    items = tuple(_gather(session, names, understood, question, today, show))
     if not items:
         return Packet("not_covered", understood, NOT_COVERED)
     return Packet(
         "facts", understood, items=items,
         roles_line=any(i.category == "money" for i in items),
+        rate_line=rate_line if any(i.category == "money" for i in items) else "",
         cities=_cities_behind(question, history, names, understood),
     )

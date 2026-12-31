@@ -387,3 +387,31 @@ def test_the_model_is_not_given_status_or_sources(session):
     packet = ask(session, "What could we save in Germany?", subject="savings")
     assert "verified" not in packet.prompt().replace("facts are verified", "")
     assert "PDF" not in packet.prompt()
+
+
+def test_money_is_shown_in_the_currency_asked_for(session):
+    packet = ask(session, "How much could we save in Germany in euros?",
+                 subject="savings")
+    assert len(packet.items) == 1 and packet.items[0].amount.startswith("about EUR ")
+    assert packet.rate_line.startswith("1 EUR = ₹")
+
+
+def test_in_euros_after_a_question_asks_it_again(session):
+    first = "How much could we save in Germany?"
+    packet = ask(session, "and in euros?", first, subject="savings")
+    assert [i.about for i in packet.items] == ["Germany"]
+    assert "EUR" in packet.items[0].amount
+    then = ask(session, "and Ireland?", first, "and in euros?", subject="savings")
+    assert then.items[0].about == "Ireland" and "EUR" in then.items[0].amount
+    back = ask(session, "and in rupees?", first, "and in euros?", subject="savings")
+    assert back.items[0].amount.startswith("INR ") and not back.rate_line
+
+
+def test_a_top_list_can_be_in_another_currency(session):
+    packet = ask(session, "Top 5 countries by savings in pounds", subject="savings")
+    assert len(packet.items) == 5 and all("GBP" in i.amount for i in packet.items)
+
+
+def test_a_currency_alone_asks_what_to_show(session):
+    packet = ask(session, "what options for euros", subject="money")
+    assert packet.status == "ask" and not packet.items and "EUR" in packet.message

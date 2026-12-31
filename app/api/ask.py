@@ -157,7 +157,8 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
             earlier=(*earlier, question)[-context.HISTORY_TURNS:],
             previous=earlier, packet=packet, notes=_notes(request, packet),
         detail=request.state.member.role == "reviewer",
-        choices=context.RANK_CHOICES,
+        choices=context.RANK_CHOICES
+        if packet.message == context.RANK_BY_WHAT else (),
         ticket=_ticket(packet),
         ).split(ANSWER_HERE)
         later = queue.worker.submit(wording)

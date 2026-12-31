@@ -231,6 +231,59 @@ def names_a_region(text: str) -> bool:
     return _REGION.search(text) is not None
 
 
+# A currency the person wants figures in. The narrower names come first.
+_CURRENCY_NAMES = (
+    ("SGD", r"singapore(?:an)? dollars?|SGD"),
+    ("AUD", r"australian dollars?|AUD"),
+    ("CAD", r"canadian dollars?|CAD"),
+    ("HKD", r"hong kong dollars?|HKD"),
+    ("NZD", r"new zealand dollars?|NZD"),
+    ("TWD", r"(?:new )?taiwan(?:ese)? dollars?|TWD"),
+    ("USD", r"(?:us |american )?dollars?|USD"),
+    ("EUR", r"euros?|EUR"),
+    ("GBP", r"(?:british |uk )?pounds?(?: sterling)?|sterling|GBP"),
+    ("CHF", r"(?:swiss )?francs?|CHF"),
+    ("JPY", r"(?:japanese )?yen|JPY"),
+    ("AED", r"(?:uae )?dirhams?|AED"),
+    ("NOK", r"norwegian kron(?:e|er)|NOK"),
+    ("DKK", r"danish kron(?:e|er)|DKK"),
+    ("PLN", r"(?:polish )?zlot(?:y|ys)|PLN"),
+    ("INR", r"rupees?|INR"),
+)
+_FILLER = re.compile(
+    r"\b(and|or|what|how|about|show|me|us|it|that|this|them|please|convert|give|"
+    r"can|you|i|we|want|see|the|same|now|instead|amounts?|figures?|terms|in|into|to)\b",
+    re.IGNORECASE,
+)
+
+
+def _asking_form(name: str) -> str:
+    """ "in euros" or "euro figures": a request, not talk about the currency."""
+    return (rf"\b(?:in|into|to|for|as)\s+(?:the\s+)?(?:{name})\b|"
+            rf"\b(?:{name})\s+(?:amounts?|figures?|terms)\b")
+
+
+def currency(text: str) -> str | None:
+    for code, name in _CURRENCY_NAMES:
+        if re.search(_asking_form(name), text, re.IGNORECASE):
+            return code
+    return None
+
+
+def without_currency(text: str) -> str:
+    """So that "in Singapore dollars" does not also name Singapore."""
+    for _, name in _CURRENCY_NAMES:
+        text = re.sub(_asking_form(name), " ", text, flags=re.IGNORECASE)
+    return " ".join(text.split())
+
+
+def only_currency(text: str) -> bool:
+    """ "and in euros?": nothing new is asked but the currency."""
+    if not currency(text):
+        return False
+    return not re.sub(r"\W", "", _FILLER.sub(" ", without_currency(text)))
+
+
 def level(text: str) -> str | None:
     """A seniority, experience or job title, if one is mentioned."""
     match = _LEVEL.search(text)

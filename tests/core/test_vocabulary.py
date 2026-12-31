@@ -58,3 +58,23 @@ def test_no_city_is_listed_twice_or_under_an_unknown_name():
     assert len(cities) == len(set(cities))
     assert set(vocabulary.CITIES) <= set(vocabulary.PLACE_ALIASES) | {
         "Luxembourg", "Hong Kong"}
+
+
+@pytest.mark.parametrize("question, code", [
+    ("savings in Germany in euros", "EUR"),
+    ("what options for euros", "EUR"),
+    ("in Singapore dollars please", "SGD"),
+    ("show it in dollars", "USD"),
+    ("GBP figures for Ireland", "GBP"),
+    ("and in rupees?", "INR"),
+    ("Is the Swiss franc getting stronger?", None),
+    ("Which places save over ₹2 lakh?", None),
+])
+def test_a_requested_currency_is_read_from_the_words(question, code):
+    assert vocabulary.currency(question) == code
+
+
+def test_a_currency_name_does_not_name_a_place():
+    names = {1: "Germany", 2: "Singapore"}
+    asked = vocabulary.without_currency("savings in Germany in Singapore dollars")
+    assert vocabulary.places(asked, names, []) == [1]
