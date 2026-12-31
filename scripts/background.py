@@ -15,18 +15,11 @@ WIDTH, HEIGHT, TOP = 1000, 625, 150  # 16:10; the map sits below the header
 PLANE = "M7 0L1.5-1.2-2-7-3.6-7-2-1.3-5-1-6.4-3-7.4-3-6.6 0-7.4 3-6.4 3-5 1-2 1.3-3.6 7-2 7 1.5 1.2Z"
 
 
-# The page at dusk, and the introduction's map in daylight, so that one does
-# not melt into the other.
-PALETTES = {
-    "flight-routes.svg": dict(
-        sky=("#150819", "#3d1440", "#5a1c2e"), stars="#fff", land="#6e2c55",
-        shore="#d98aa6", route="#ffc857", glow="#ffc857", pin="#ffe3a3",
-        plane="#fff", home="#5fe0b0"),
-    "flight-routes-intro.svg": dict(
-        sky=("#8fd3d0", "#5fb8b9", "#3b9aa3"), stars="none", land="#f4e4bc",
-        shore="#a8895a", route="#c2410c", glow="#e8590c", pin="#9a2c0c",
-        plane="#4a1a45", home="#12664f"),
-}
+# The page at dusk.
+TONE = dict(
+    sky=("#150819", "#3d1440", "#5a1c2e"), stars="#fff", land="#6e2c55",
+    shore="#d98aa6", route="#ffc857", glow="#ffc857", pin="#ffe3a3",
+    plane="#fff", home="#5fe0b0")
 
 
 def draw(tone: dict) -> str:
@@ -86,5 +79,4 @@ def draw(tone: dict) -> str:
 
 
 if __name__ == "__main__":
-    for name, tone in PALETTES.items():
-        (WEB / "static" / name).write_text(draw(tone), encoding="utf-8")
+    (WEB / "static" / "flight-routes.svg").write_text(draw(TONE), encoding="utf-8")

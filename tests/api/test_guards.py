@@ -8,6 +8,8 @@ from app.api import ask
 from app.api.headers import HEADERS
 from app.data.models_ops import QuestionLog
 from app.core import context
+from app.gateway import guardian
+from app.gateway.client import ModelUnavailable
 from app.gateway.standin import StandInModel
 
 
@@ -106,6 +108,29 @@ def test_what_the_guard_flags_is_answered_without_the_model(
     assert logged == ([] if name == "distress" else ["declined: forgery"])
 
 
+def test_the_answering_model_is_a_second_opinion_on_distress_only(
+    app, client, issue,
+):
+    sign_in(client, issue(role="tester"))
+
+    def ask_it(reply):
+        app.state.judge = guardian.ModelJudge(StandInModel(reply))
+        return client.post("/ask", data={
+            "csrf_token": token(client, "/ask"),
+            "question": "Words no pattern knows"}).text
+
+    assert "14416" in ask_it('{"meets": "yes"}')
+    assert "14416" not in ask_it('{"meets": "no"}')
+    assert app.state.judge.model.asked  # asked, and said no
+    assert "forged documents" not in app.state.judge.model.asked[0][1]
+
+
+def test_a_judge_that_gives_no_verdict_is_not_taken_as_no_or_yes():
+    for reply in ("{}", '{"meets": "maybe"}', "not JSON"):
+        with pytest.raises(ModelUnavailable):
+            guardian.ModelJudge(StandInModel(reply)).meets("text", "distress")
+
+
 def test_the_public_copy_lets_no_reviewer_in(app, client, issue):
     reviewer, tester = issue(role="reviewer"), issue(name="Ravi", role="tester")
     assert sign_in(client, reviewer).status_code == 303
@@ -125,7 +150,7 @@ def test_the_background_picture_is_served_without_sign_in(client):
 
 
 def test_a_first_visit_is_told_what_the_portal_is(client, issue):
-    heading = "What is Migrationalosophy?"
+    heading = "What is Migrationopedia?"
     assert heading in client.get("/signin").text
     sign_in(client, issue(role="tester"))
     assert heading in client.get("/ask").text

@@ -1,6 +1,7 @@
 """The tester pages and the review portal. Run with: uvicorn app.api.main:create_app --factory"""
 
 import os
+from dataclasses import replace
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
@@ -55,6 +56,9 @@ def create_app() -> FastAPI:
     app.state.model = CachingModel(model) if model else None
     app.state.questions = ask.QuestionQueue()
     app.state.guard = guardian.from_env()  # none: the word patterns alone
+    # A second opinion on distress, uncached and with the guard's short wait.
+    app.state.judge = guardian.ModelJudge(
+        replace(model, timeout=guardian.TIMEOUT_SECONDS)) if model else None
     https_only = os.environ.get("COOKIE_SECURE") != "off"
     app.add_middleware(
         SessionMiddleware,

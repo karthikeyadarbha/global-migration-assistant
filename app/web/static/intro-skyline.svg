@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320">
+  <!-- This project's own drawing: a family with luggage, facing landmarks of places covered. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe6ec"/><stop offset=".65" stop-color="#fde9c8"/><stop offset="1" stop-color="#ffd3a1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="320" fill="url(#sky)"/>
+  <circle cx="300" cy="170" r="52" fill="#ffc857"/>
+  <g fill="#fff" opacity=".85">
+    <path d="M90 70a22 22 0 0 1 41-9 17 17 0 0 1 27 14 14 14 0 0 1-3 27H95a16 16 0 0 1-5-32z"/>
+    <path d="M610 52a18 18 0 0 1 34-7 14 14 0 0 1 22 11 11 11 0 0 1-2 22h-50a13 13 0 0 1-4-26z"/>
+  </g>
+  <!-- Plane and its trail -->
+  <path d="M190 190Q330 40 500 62" fill="none" stroke="#b83a17" stroke-width="3" stroke-dasharray="9 8" stroke-linecap="round"/>
+  <path transform="translate(520 63) rotate(6) scale(3.2)" fill="#4a1a45" d="M7 0L1.5-1.2-2-7-3.6-7-2-1.3-5-1-6.4-3-7.4-3-6.6 0-7.4 3-6.4 3-5 1-2 1.3-3.6 7-2 7 1.5 1.2Z"/>
+  <!-- Far hills -->
+  <path d="M0 250q120-60 260-20t260-6q150-52 290-12t190-6v114H0z" fill="#8cc4bd"/>
+  <!-- Windmill (Netherlands) -->
+  <g fill="#0d6e6a">
+    <path d="M362 278l12-82h26l12 82z"/><path d="M370 196q17-20 34 0z"/>
+    <path transform="translate(387 192) rotate(24)" d="M-3-52h6v49h49v6H3v49h-6V3h-49v-6h49z"/>
+  </g>
+  <!-- Clock tower (London) -->
+  <g fill="#4a1a45">
+    <path d="M447 278V128h34v150z"/><path d="M443 128h42l-7-18h-28z"/><path d="M455 110l9-38 9 38z"/>
+    <circle cx="464" cy="146" r="11" fill="#fde9c8"/><path d="M464 139v7h6" fill="none" stroke="#4a1a45" stroke-width="2.5"/>
+  </g>
+  <!-- Gate (Berlin) -->
+  <g fill="#b83a17">
+    <path d="M504 278v-72h9v72zM524 278v-72h9v72zM544 278v-72h9v72zM564 278v-72h9v72z"/>
+    <path d="M498 208v-14h81v14zM516 194v-9h45v9z"/><path d="M531 185l8-16 8 16z"/>
+  </g>
+  <!-- Tall spire (Dubai) -->
+  <path d="M603 278l6-70 6-4 3-58 5-6 3-86 3 86 5 6 3 58 6 4 6 70z" fill="#962b60"/>
+  <!-- Three towers and deck (Singapore) -->
+  <g fill="#0d6e6a">
+    <path d="M662 278l5-108h16l3 108zM700 278l4-108h16l3 108zM738 278l3-108h16l5 108z"/>
+    <path d="M652 162q62-12 128 0-10 12-22 10h-92q-12-1-14-10z"/>
+  </g>
+  <!-- Needle tower (Toronto) -->
+  <g fill="#4a1a45">
+    <path d="M808 278l8-150h8l8 150z"/><ellipse cx="820" cy="134" rx="22" ry="10"/><path d="M818 128l1-62h2l1 62z"/>
+  </g>
+  <!-- Sail roofs (Sydney) -->
+  <g fill="#fff" stroke="#962b60" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M858 266q4-52 42-70 8 38-4 70z"/><path d="M896 266q8-44 44-56 2 32-14 56z"/><path d="M926 266q10-30 40-34-4 22-20 34z"/>
+  </g>
+  <path d="M850 278v-12h130v12z" fill="#962b60"/>
+  <!-- Ground -->
+  <path d="M0 276h1000v44H0z" fill="#f4d9a6"/>
+  <path d="M0 276h1000v4H0z" fill="#a8895a"/>
+  <!-- Family from India with luggage -->
+  <g fill="#2b1530">
+    <!-- Parent in kurta -->
+    <circle cx="92" cy="188" r="13"/>
+    <path d="M78 204q14-6 28 0l6 52h-10l-2 40h-8l-1-32-1 32h-8l-2-40h-9z"/>
+    <!-- Parent in sari -->
+    <circle cx="140" cy="194" r="12"/><circle cx="129" cy="193" r="6"/>
+    <path d="M128 209q12-6 24 0l12 87h-48z" fill="#962b60"/>
+    <path d="M129 209l8-2 22 52-8 3z" fill="#ffc857"/>
+    <!-- Child with backpack -->
+    <circle cx="180" cy="232" r="10"/>
+    <path d="M170 245q10-5 20 0l3 28h-6l-1 23h-6l-1-18-1 18h-6l-1-23h-4z" fill="#0d6e6a"/>
+    <rect x="162" y="247" width="10" height="20" rx="4" fill="#b83a17"/>
+  </g>
+  <g fill="#b83a17">
+    <rect x="42" y="250" width="30" height="42" rx="5"/><rect x="200" y="266" width="24" height="28" rx="4" fill="#4a1a45"/>
+  </g>
+  <g fill="none" stroke="#2b1530" stroke-width="3">
+    <path d="M50 250v-14h14v14M206 266v-9h12v9"/>
+  </g>
+  <g fill="#2b1530"><circle cx="49" cy="295" r="4"/><circle cx="65" cy="295" r="4"/></g>
+</svg>

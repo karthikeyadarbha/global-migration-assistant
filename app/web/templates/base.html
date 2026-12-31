@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Migrationalosophy{% endblock %}</title>
+  <title>{% block title %}Migrationopedia{% endblock %}</title>
   <style>
     :root { --ink: #2b1530; --deep: #4a1a45; --bright: #962b60; --accent: #b83a17; --line: #eadbe1; --gold: #ffc857; --teal: #0d6e6a; }
     * { box-sizing: border-box; }
@@ -44,7 +44,7 @@
     .about-cards > div:nth-child(3) { border-top-color: var(--bright); }
     footer { margin-top: 1.5rem; color: #fbe4ea; font-size: .85rem; }
     footer a { color: var(--gold); }
-    .routes { display: block; width: 100%; aspect-ratio: 1000 / 420; object-fit: cover; border-radius: 14px; }
+    .routes { display: block; width: 100%; aspect-ratio: 1000 / 320; object-fit: cover; border-radius: 14px; }
     .assumes { margin: .5rem 0; padding: .45rem .75rem; border-left: 4px solid var(--gold); background: #fff8e6; color: var(--ink); }
     table { border-collapse: collapse; width: 100%; background: #fff; }
     th, td { border-bottom: 1px solid var(--line); padding: .45rem .6rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
@@ -121,9 +121,9 @@
   <div class="names" aria-hidden="true">{% for _ in range(3) %}Australia Canada Japan Germany Norway Singapore Ireland Switzerland New Zealand France Denmark Taiwan Netherlands Finland Poland Belgium {% endfor %}</div>
   <div class="wrap">
     <header>
-      <h1><a class="brand" href="/" aria-label="Migrationalosophy, home">
+      <h1><a class="brand" href="/" aria-label="Migrationopedia, home">
         <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#4a1a45" stroke="#ffc857" stroke-width="2"/><path d="M8 33Q14 12 33 14" fill="none" stroke="#ffc857" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/><path d="M40 9L22 22l7 3 2 9z" fill="#fff"/></svg>
-        <span><span class="wordmark">Migration<em>alosophy</em></span><span class="tagline">For IT professionals from India: compare pay, safety and life abroad</span></span>
+        <span><span class="wordmark">Migration<em>opedia</em></span><span class="tagline">For IT professionals from India: compare pay, safety and life abroad</span></span>
       </a><span class="beta">BETA</span></h1>
       {% if member %}
       <nav>

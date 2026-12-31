@@ -1,4 +1,4 @@
-# Migrationalosophy: how data and questions flow
+# Migrationopedia: how data and questions flow
 
 As built on 31 December 2026.
 

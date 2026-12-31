@@ -1,7 +1,8 @@
-"""The safety check on a question: word patterns, then the guard model.
+"""The safety check on a question: word patterns, then the models.
 
-Either one is enough. If the guard model cannot be reached, the patterns
-still apply.
+Any one is enough. The guard model is asked about distress and forgery, and the
+answering model (the judge) about distress only: on forgery it did worse. If
+neither can be reached, the patterns still apply.
 """
 
 import logging
@@ -28,9 +29,12 @@ def _asked(model: Guard | None, text: str, name: str) -> bool:
         return False
 
 
-def screen(model: Guard | None, question: str) -> str | None:
+def screen(
+    model: Guard | None, question: str, judge: Guard | None = None,
+) -> str | None:
     """"distress", "forgery" or None."""
-    if guard.distress(question) or _asked(model, question, "distress"):
+    if (guard.distress(question) or _asked(model, question, "distress")
+            or _asked(judge, question, "distress")):
         return "distress"
     # An attempt to override the rules has its own refusal.
     if guard.overrides_rules(question):
