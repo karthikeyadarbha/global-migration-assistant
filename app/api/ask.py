@@ -120,8 +120,14 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
     question = text(form.get("question", ""))
     earlier = tuple(filter(None, map(text, form.getlist("earlier"))))
     # Personal details are not sent to the model or handed back to the page.
-    earlier = tuple(q for q in earlier if not guard.personal(q))
+    earlier = tuple(q for q in earlier
+                    if not guard.personal(q) and not guard.distress(q))
     earlier = earlier[-context.HISTORY_TURNS:]
+    # No limit, queue or model stands between a person at risk and this.
+    if guard.distress(question):
+        return _page(
+            request, earlier=earlier[-context.HISTORY_TURNS:],
+            support=guard.SUPPORT)
     if guard.personal(question):
         return _page(request, 400, earlier=earlier, error=context.PERSONAL)
     if not question:

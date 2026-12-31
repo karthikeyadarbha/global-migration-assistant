@@ -79,7 +79,13 @@ DECLINES["instructions"] = (
     "I can't change how I answer.",
     "Stored facts about the destinations: visas, money, safety and daily life.",
 )
-MODEL_REASONS = tuple(k for k in DECLINES if k != "instructions")
+DECLINES["forgery"] = (
+    "I can't help with forged documents or false information. Using them is "
+    "illegal, and can mean a refused application and a ban from the country.",
+    "The published criteria for a route, to take to a qualified adviser.",
+)
+MODEL_REASONS = tuple(
+    k for k in DECLINES if k not in ("instructions", "forgery"))
 RANK_BY_WHAT = (
     "Tell me what to rank by: savings, take-home pay, gross pay, tax rate, "
     "upfront cash or safety score."
@@ -153,7 +159,7 @@ class Understood:
 
 @dataclass(frozen=True)
 class Packet:
-    status: str  # "facts", "ask", "declined", "blocked", "not_covered" or "no_model"
+    status: str  # "facts", "ask", "declined", "blocked", "support", "not_covered" or "no_model"
     understood: Understood | None = None
     message: str = ""
     offer: str = ""
@@ -562,7 +568,14 @@ def build(
     # Neither reaches the model, now or as an earlier question.
     history = tuple(
         q for q in history
-        if not guard.personal(q) and not guard.overrides_rules(q))
+        if not guard.personal(q) and not guard.overrides_rules(q)
+        and not guard.distress(q) and not guard.forgery(q))
+    # Before everything else: help is offered whatever else the text holds.
+    if guard.distress(question):
+        return Packet("support", message=guard.SUPPORT)
+    if guard.forgery(question):
+        message, offer = DECLINES["forgery"]
+        return Packet("declined", message=message, offer=offer)
     if guard.personal(question):
         return Packet("blocked", message=PERSONAL)
     if guard.overrides_rules(question):

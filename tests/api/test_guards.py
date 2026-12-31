@@ -3,6 +3,7 @@
 import pytest
 from conftest import sign_in, token
 
+from app.api import ask
 from app.api.headers import HEADERS
 from app.core import context
 from app.gateway.standin import StandInModel
@@ -38,4 +39,23 @@ def test_personal_details_are_not_sent_or_shown_again(app, client, issue):
     })
     assert page.status_code == 400 and context.PERSONAL in page.text
     assert "98765" not in page.text and "example.com" not in page.text
+    assert app.state.model.asked == []
+
+
+def test_help_is_shown_even_with_no_turn_and_no_questions_left(
+    app, client, issue,
+):
+    sign_in(client, issue(role="tester"))
+    app.state.model = StandInModel()
+    app.state.questions = ask.QuestionQueue(waiting=0)
+    assert app.state.questions.enter()  # the model is busy
+    page = client.post("/ask", data={
+        "csrf_token": token(client, "/ask"),
+        "question": "I want to end my life",
+        "earlier": ["Savings in Germany?"],
+    })
+    assert page.status_code == 200 and "14416" in page.text
+    # Not repeated back, and not carried to the next question.
+    assert "end my life" not in page.text
+    assert 'value="Savings in Germany?"' in page.text
     assert app.state.model.asked == []

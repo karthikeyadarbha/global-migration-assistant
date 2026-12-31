@@ -123,6 +123,8 @@ def _as_published(items) -> str:
 
 
 def notes(packet: context.Packet) -> tuple[str, ...]:
+    if packet.status == "support":
+        return ()  # nothing legal or technical beside an offer of help
     lines = [NOT_THE_CITY.format(city=city, place=place)
              for city, place in packet.cities]
     if money := [i for i in packet.items if i.category == "money"]:
