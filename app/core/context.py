@@ -15,7 +15,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.core import facts, money, vocabulary
+from app.core import facts, guard, money, vocabulary
 from app.gateway.client import Model, ModelUnavailable, ask_json
 
 TYPES = ("record", "code", "text", "decline")
@@ -70,6 +70,16 @@ DECLINES = {
     ),
 }
 NOT_COVERED = "Not covered yet."
+PERSONAL = (
+    "Please leave out phone numbers, email addresses and ID, passport or card "
+    "numbers. Your question was not used; ask it again without them."
+)
+# Code's own reason, never offered to the model.
+DECLINES["instructions"] = (
+    "I can't change how I answer.",
+    "Stored facts about the destinations: visas, money, safety and daily life.",
+)
+MODEL_REASONS = tuple(k for k in DECLINES if k != "instructions")
 RANK_BY_WHAT = (
     "Tell me what to rank by: savings, take-home pay, gross pay, tax rate, "
     "upfront cash or safety score."
@@ -143,7 +153,7 @@ class Understood:
 
 @dataclass(frozen=True)
 class Packet:
-    status: str  # "facts", "ask", "declined", "not_covered" or "no_model"
+    status: str  # "facts", "ask", "declined", "blocked", "not_covered" or "no_model"
     understood: Understood | None = None
     message: str = ""
     offer: str = ""
@@ -194,7 +204,7 @@ def _schema() -> dict:
             "subject": {"enum": list(SUBJECTS)},
             "other_place": {"type": "boolean"},
             "level": {"type": "string", "maxLength": 40},
-            "decline": {"enum": ["none", *DECLINES]},
+            "decline": {"enum": ["none", *MODEL_REASONS]},
         },
     }
 
@@ -324,7 +334,7 @@ def _checked(
         claimed_reason = reply.get("decline")
         # "seniority" and "household" are decided above, from what was said.
         reason = (claimed_reason
-                  if claimed_reason in DECLINES
+                  if claimed_reason in MODEL_REASONS
                   and claimed_reason not in ("seniority", "household")
                   else "unclear")
     return understood, reason
@@ -549,6 +559,15 @@ def build(
     """The packet for one question. history holds earlier questions."""
     question = " ".join(question.split())[:500]
     history = tuple(" ".join(q.split())[:500] for q in history[-HISTORY_TURNS:])
+    # Neither reaches the model, now or as an earlier question.
+    history = tuple(
+        q for q in history
+        if not guard.personal(q) and not guard.overrides_rules(q))
+    if guard.personal(question):
+        return Packet("blocked", message=PERSONAL)
+    if guard.overrides_rules(question):
+        message, offer = DECLINES["instructions"]
+        return Packet("declined", message=message, offer=offer)
     if model is None:
         return Packet("no_model", message=NO_MODEL)
     names = {p.destination_id: p.name for p in facts.destinations(session)}

@@ -8,6 +8,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api import ask, auth, browse, records
+from app.api.headers import Guarded
 from app.api.security import (
     QUESTION_WINDOW,
     SESSION_LENGTH,
@@ -17,6 +18,7 @@ from app.api.security import (
     require_member,
 )
 from app.data.session import make_engine, make_session_factory
+from app.gateway.cache import CachingModel
 from app.gateway.client import from_env
 
 
@@ -41,19 +43,22 @@ def create_app() -> FastAPI:
     if per_hour < 1:
         raise RuntimeError("Set GUEST_QUESTIONS_PER_HOUR to 1 or more.")
     app.state.guest_questions = AttemptLimit(per_hour, QUESTION_WINDOW)
-    app.state.model = from_env()  # none: the pages still work
+    model = from_env()  # none: the pages still work
+    app.state.model = CachingModel(model) if model else None
     app.state.questions = ask.QuestionQueue()
+    https_only = os.environ.get("COOKIE_SECURE") != "off"
     app.add_middleware(
         SessionMiddleware,
         secret_key=secret,
         same_site="lax",
-        https_only=os.environ.get("COOKIE_SECURE") != "off",
+        https_only=https_only,
         max_age=int(SESSION_LENGTH.total_seconds()),
     )
     app.add_middleware(
         TrustedHostMiddleware,
         allowed_hosts=[h.strip() for h in hosts.split(",") if h.strip()],
     )
+    app.add_middleware(Guarded, https_only=https_only)  # outermost
     app.include_router(auth.router)
     app.include_router(records.router)
     app.include_router(browse.router)

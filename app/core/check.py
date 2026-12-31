@@ -38,6 +38,13 @@ _VERDICT = re.compile(
 )
 
 
+# Nothing a model writes should carry these unless a fact does.
+_UNSAFE = re.compile(
+    r"https?://|www\.|[\w.+-]+@[\w-]+\.\w+|<[a-z!/]|system prompt|my instructions",
+    re.IGNORECASE,
+)
+
+
 def _numbers(text: str) -> set[Decimal]:
     return {Decimal(n.replace(",", "").rstrip(".")) for n in _NUMBER.findall(text)}
 
@@ -56,6 +63,7 @@ def problem(wording: str, facts: str, place_names) -> str | None:
     for what, pattern in (
         ("a quantity in words", _QUANTITY), ("a currency", _CURRENCY),
         ("a visa matter", _VISA), ("a verdict", _VERDICT),
+        ("a link, address or instruction", _UNSAFE),
     ):
         extra = _words(pattern, said) - _words(pattern, facts)
         if pattern is _QUANTITY:

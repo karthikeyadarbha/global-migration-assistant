@@ -14,7 +14,7 @@ from starlette.datastructures import FormData
 
 from app.api.pages import render, templates
 from app.api.security import address, checked_form, csrf_token, require_member
-from app.core import answer, context
+from app.core import answer, context, guard
 
 router = APIRouter(dependencies=[Depends(require_member)])
 log = logging.getLogger(__name__)
@@ -119,7 +119,11 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
 
     question = text(form.get("question", ""))
     earlier = tuple(filter(None, map(text, form.getlist("earlier"))))
+    # Personal details are not sent to the model or handed back to the page.
+    earlier = tuple(q for q in earlier if not guard.personal(q))
     earlier = earlier[-context.HISTORY_TURNS:]
+    if guard.personal(question):
+        return _page(request, 400, earlier=earlier, error=context.PERSONAL)
     if not question:
         return _page(request, 400, earlier=earlier, error=EMPTY)
     # Visitors without a key share one Mac: each gets so many an hour.
