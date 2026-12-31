@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import select
 
-from app.core import answer, context, gaps, vocabulary
+from app.core import answer, context, gaps, topics, vocabulary
 from app.data.audit import acting_as
 from app.data.load.apply import apply
 from app.data.load.read import read_all
@@ -627,3 +627,51 @@ def test_the_checklist_is_introduced_by_code(session):
         session, model, "What do families forget to check before moving?")
     assert len(packet.items) > 3 and model.asked == []
     assert answer.word(session, model, packet, "x").wording == context.CHECKLIST
+
+
+# Questions the notes answer, picked out by code
+@pytest.mark.parametrize("question, topic", [
+    ("Which countries let an attendant stay overnight?", "healthcare_hospitality"),
+    ("Where are doctors reluctant to prescribe antibiotics?", "healthcare_doctors"),
+    ("Where do I pay an annual deductible?", "healthcare_insurance"),
+    ("Which safe countries have earthquake or typhoon risks?", "safety"),
+    ("Which cities are worst for pickpocketing near stations?", "safety"),
+    ("Which month is best to move for school admissions?", "schools"),
+    ("How many months of upfront rent might landlords want?", "housing"),
+    ("Which visa lets my parents visit for longer?", "parents"),
+])
+def test_a_topic_question_is_matched(question, topic):
+    assert topic in topics.match(question).notes
+
+
+@pytest.mark.parametrize("question", [
+    "Which country is safest?",
+    "Can my spouse work there?",
+    "How much could we save in Germany?",
+    "Do we need private health insurance in Switzerland?",
+])
+def test_other_questions_are_left_to_the_model(question):
+    assert topics.match(question) is None
+
+
+def test_hazard_notes_name_their_places_and_need_no_model(session):
+    packet = context.build(
+        session, None, "Which countries have earthquake risk?", today=TODAY)
+    assert packet.status == "facts" and packet.caveat
+    assert all("earthquake" in i.text.lower() for i in packet.items)
+    assert "All destinations" not in {i.about for i in packet.items}
+
+
+@pytest.mark.parametrize("question, said", [
+    ("How much slower is tech hiring today compared to 2023?", "hiring trends"),
+    ("How easily can I pivot into an AI engineer role?", "change role"),
+    ("Which country has the lowest competition for risk roles?", "compete"),
+    ("Where can I get an open work permit?", "talent pass"),
+])
+def test_things_not_stored_are_said_to_be(session, question, said):
+    packet = context.build(session, None, question, today=TODAY)
+    assert packet.status == "not_covered" and said in packet.message
+
+
+def test_a_partner_open_work_permit_is_not_a_gap():
+    assert gaps.gap("Can my spouse get an open work permit?") is None

@@ -24,6 +24,21 @@ _GAPS = (
      r"\b(jobs?|hiring)\b.{0,40}\b(growing|right now|this week|currently)\b",
      "There is no live information on visa appointments, job openings, hiring "
      "or layoffs."),
+    (r"\bhiring\b.{0,80}\b(slow\w*|compared)\b|\bslow\w*\b.{0,40}\bhiring\b",
+     "There is no information on hiring trends in any country."),
+    (r"\bpivot\w*\b|\bhow (easily|hard|difficult)\b.{0,80}\b(switch|transition|"
+     r"move into)\b",
+     "Nothing is stored on how easy it is to change role. You can ask which "
+     "role tracks are covered."),
+    (r"\b(lowest|least|less|low) competition\b",
+     "There is no information on how many people compete for jobs in any field "
+     "or country."),
+    # A partner's right to work has a note of its own.
+    (r"^(?!.*\b(spouse|partner|wife|husband)\b).*(\bopen work permits?\b|"
+     r"\bgold card\b|\bTTPS\b|\btop talent pass\b|"
+     r"\bty(ing|ed)\b.{0,30}\bemployer\b|\btied to (a|one|the) (single )?employer\b)",
+     "Open work permits, such as a Gold Card or a talent pass that is not tied "
+     "to an employer, are not stored."),
     (r"\b(extra|premium|more)\b.{0,60}\b(ai|ml|machine learning)\b.{0,20}\bskills?\b",
      "There are no pay figures by skill, such as AI or machine learning."),
     (r"\bGCCs?\b|\bglobal capability cent",

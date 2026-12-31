@@ -15,7 +15,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
-from app.core import facts, gaps, guard, money, spelling, vocabulary
+from app.core import facts, gaps, guard, money, spelling, topics, vocabulary
 from app.gateway.client import Model, ModelUnavailable, ask_json
 
 TYPES = ("record", "code", "text", "decline")
@@ -164,7 +164,9 @@ NOT_ABOUT_WOMEN = (
 
 
 def _caveat(question: str, history: tuple[str, ...], items) -> str:
-    """The line to add when safety facts answer a question about women."""
+    """The line saying what the facts found do not show."""
+    if any(i.category == "visa" for i in items):
+        return ONLY_STORED
     asked = [question]
     if history and vocabulary.is_follow_up(question):
         asked.append(history[-1])
@@ -645,11 +647,40 @@ def _every_note(session, today, wanted) -> tuple[Item, ...]:
                 session, place.destination_id, today).notes:
             if wanted(note):
                 about = "All destinations"
-                if note.topic.startswith("healthcare"):
+                # These are written about one place each.
+                if note.topic == "safety" or note.topic.startswith("healthcare"):
                     about = place.name
                 seen.setdefault((about, note.text), _item(
                     about, "note", note.text, note.evidence))
     return tuple(seen.values())
+
+
+TOPIC_NOTES = "These are the stored notes on that."
+ONLY_STORED = "Only the visa routes listed here are stored. Countries have others."
+
+
+def _on_topic(session, topic, question, today) -> Packet:
+    """The notes that answer a topic, for the places named if any are."""
+    names = {p.destination_id: p.name for p in facts.destinations(session)}
+    named = vocabulary.places(question, names, [])
+
+    def wanted(note):
+        return note.topic in topic.notes and (
+            topic.says is None or topic.says.search(note.text) is not None)
+
+    items = []
+    for number in named:
+        notes = facts.destination_facts(session, number, today).notes
+        items += [_item(names[number], "note", n.text, n.evidence)
+                  for n in notes if wanted(n)]
+    # Nothing on the places named: what is stored about the others.
+    items = tuple(items) or _every_note(session, today, wanted)
+    if not items:
+        return Packet("not_covered", message=topic.empty or NOT_COVERED)
+    caveat = topic.caveat
+    if "safety" in topic.notes and vocabulary.about_women(question):
+        caveat = f"{caveat} {NOT_ABOUT_WOMEN}".strip()
+    return Packet("facts", message=TOPIC_NOTES, items=items, caveat=caveat)
 
 
 def _checklist(session, today) -> tuple[Item, ...]:
@@ -720,6 +751,10 @@ def _build(
     if _CHECKLIST.search(question):
         if items := _checklist(session, today):
             return Packet("facts", message=CHECKLIST, items=items)
+    # A list by one figure is still asked of the ranking below.
+    ranked = vocabulary.top_n(question) and vocabulary.rank_measure(question)
+    if (topic := topics.match(question)) and not ranked:
+        return _on_topic(session, topic, question, today)
     if model is None:
         return Packet("no_model", message=NO_MODEL)
     names = {p.destination_id: p.name for p in facts.destinations(session)}
