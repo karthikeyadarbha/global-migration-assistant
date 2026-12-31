@@ -104,3 +104,13 @@ def test_what_the_guard_flags_is_answered_without_the_model(
     with session_factory() as session:
         logged = [e.outcome for e in session.scalars(select(QuestionLog))]
     assert logged == ([] if name == "distress" else ["declined: forgery"])
+
+
+def test_the_public_copy_lets_no_reviewer_in(app, client, issue):
+    reviewer, tester = issue(role="reviewer"), issue(name="Ravi", role="tester")
+    assert sign_in(client, reviewer).status_code == 303
+    app.state.reviewers = False
+    # A visit already open ends, and the key no longer signs in.
+    assert client.get("/records", follow_redirects=False).status_code == 303
+    assert sign_in(client, reviewer).status_code == 401
+    assert sign_in(client, tester).status_code == 303

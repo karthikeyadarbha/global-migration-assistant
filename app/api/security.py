@@ -63,10 +63,17 @@ def address(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def _allowed(request: Request, member: Member | None) -> Member | None:
+    """The public copy of the app lets no reviewer in, whatever the key."""
+    if member and member.role == "reviewer" and not request.app.state.reviewers:
+        return None
+    return member
+
+
 def member_for_key(request: Request, key: str) -> Member | None:
     query = select(AccessKey).where(AccessKey.key_hash == hash_key(key))
     with request.app.state.sessions() as session:
-        return _usable(session.scalars(query).first())
+        return _allowed(request, _usable(session.scalars(query).first()))
 
 
 def sign_in(request: Request, member: Member) -> None:
@@ -91,7 +98,8 @@ def require_member(request: Request) -> Member:
         if _now().timestamp() - signed_in_at < SESSION_LENGTH.total_seconds():
             if key_id:
                 with request.app.state.sessions() as session:
-                    member = _usable(session.get(AccessKey, key_id))
+                    member = _allowed(
+                        request, _usable(session.get(AccessKey, key_id)))
             # Asked every time, so switching guests off ends their visits.
             elif request.session.get("guest") and request.app.state.guests:
                 member = GUEST

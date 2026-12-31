@@ -40,6 +40,7 @@ def create_app() -> FastAPI:
     app.state.attempts = AttemptLimit()
     # Off unless asked for: it lets anyone with the address ask questions.
     app.state.guests = os.environ.get("GUEST_ACCESS") == "on"
+    app.state.reviewers = os.environ.get("REVIEWER_ACCESS") != "off"
     per_hour = int(os.environ.get("GUEST_QUESTIONS_PER_HOUR", "20"))
     if per_hour < 1:
         raise RuntimeError("Set GUEST_QUESTIONS_PER_HOUR to 1 or more.")

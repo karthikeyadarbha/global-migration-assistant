@@ -2,7 +2,11 @@
 
 31 December 2026. The app works on one Mac. This lists what has to be done before a link to it is shared, and what can wait.
 
-## One decision first: who gets the link
+## Decided: run from the Mac, at no cost
+
+The server waits. `beta-on-the-mac.md` has the steps.
+
+## Still to decide: who gets the link
 
 The hosting design (`hosting-design.md`) plans a trial on the Mac for **two or three people**, then a server for 10–20 invited testers. A link on LinkedIn or a WhatsApp status is a wider audience than either. On the Mac, one question is answered at a time, four wait, and the rest are told to try again. The Mac must also stay awake.
 
@@ -17,10 +21,10 @@ Recommended: start with a few people you know, and widen after a load test.
 | 3 | Privacy notice page: what is recorded, for how long, who runs this, how to ask for removal. Check what privacy law requires | One line on the Ask and sign-in pages | Build; you approve |
 | 4 | Check the figures testers will see | All 248 money figures are unverified | You |
 | 5 | Decide on visa questions: add and approve routes, or say on the page that visas are not covered | No visa routes in the database | You |
-| 6 | Tailscale account, and confirm the free plan's non-commercial condition fits | Not started | You |
+| 6 | Tailscale account, and confirm the free plan's non-commercial condition fits; then follow `beta-on-the-mac.md` | Not started. No cost | You |
 | 7 | HTTPS settings: remove `COOKIE_SECURE=off`, set `ALLOWED_HOSTS` to the public name, check the question limit sees each visitor's address through the tunnel | Checked only on this Mac | Build |
 | 8 | New session secret and access keys for the public app | Development values | Build; you run |
-| 9 | Protect reviewer sign-in: a second factor, or block reviewer pages on the public address | Invite key only | Build |
+| 9 | Reviewer sign-in is refused on the public copy (`scripts/beta-public.sh`); check it there | Built, not yet tried through Tailscale | Both |
 | 10 | Security review of the whole app | Not done | Build |
 | 11 | Database backup, and one test restore | None | Build |
 | 12 | Test from a phone on mobile data, with several people at once | Not done | Both |
