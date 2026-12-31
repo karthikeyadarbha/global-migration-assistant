@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import select
 
-from app.core import context, vocabulary
+from app.core import answer, context, vocabulary
 from app.data.audit import acting_as
 from app.data.load.apply import apply
 from app.data.load.read import read_all
@@ -459,3 +459,30 @@ def test_forged_documents_are_refused_without_the_model(session):
     packet = context.build(session, model, "How do I fake an experience letter?")
     assert packet.status == "declined" and "illegal" in packet.message
     assert model.asked == []
+
+
+@pytest.mark.parametrize("question, history, says", [
+    ("which country is safe for women?", (), dict(subject="safety")),
+    ("Is Germany safe for my wife?", (),
+     dict(type="text", subject="safety")),
+    ("and Japan?", ("Is Germany safe for women?",),
+     dict(type="text", subject="safety")),
+    ("top 5 safest countries for a woman", (),
+     dict(type="code", subject="safety")),
+])
+def test_a_safety_answer_for_women_says_the_scores_are_general(
+    session, question, history, says,
+):
+    packet = ask(session, question, *history, **says)
+    assert packet.status == "facts"
+    assert context.NOT_ABOUT_WOMEN in answer.notes(packet)
+
+
+@pytest.mark.parametrize("question, says", [
+    ("which country is safe?", dict(subject="safety")),
+    ("What are the savings in Germany for my wife and me?",
+     dict(subject="savings")),
+])
+def test_other_answers_do_not_carry_the_line(session, question, says):
+    packet = ask(session, question, **says)
+    assert context.NOT_ABOUT_WOMEN not in answer.notes(packet)

@@ -129,6 +129,8 @@ def notes(packet: context.Packet) -> tuple[str, ...]:
              for city, place in packet.cities]
     if money := [i for i in packet.items if i.category == "money"]:
         lines.append(_as_published(money))
+    if packet.caveat:
+        lines.append(packet.caveat)
     if packet.rate_line:
         lines.append(packet.rate_line)
     if packet.roles_line:

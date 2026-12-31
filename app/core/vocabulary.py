@@ -312,6 +312,16 @@ def asks_current_rate(text: str) -> bool:
     return all(p.search(text) for p in (_FOREIGN, _AGAINST, _NOW))
 
 
+_WOMEN = re.compile(
+    r"\b(?:women|woman|female|girls?|ladies|lady|wife|daughters?|mother|mum|mom)\b",
+    re.IGNORECASE,
+)
+
+
+def about_women(text: str) -> bool:
+    return _WOMEN.search(text) is not None
+
+
 def about_safety(text: str) -> bool:
     """A safety question shows the stored note, even if it asks about a rise."""
     return _SAFETY.search(text) is not None

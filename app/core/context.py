@@ -157,6 +157,24 @@ class Understood:
     level: str | None
 
 
+# The scores are for everyone: nothing stored measures safety for women.
+NOT_ABOUT_WOMEN = (
+    "The stored safety scores are general. They do not measure safety for women."
+)
+
+
+def _caveat(question: str, history: tuple[str, ...], items) -> str:
+    """The line to add when safety facts answer a question about women."""
+    asked = [question]
+    if history and vocabulary.is_follow_up(question):
+        asked.append(history[-1])
+    if (any(map(vocabulary.about_women, asked))
+            and any(i.category == "safety" or "safety score" in i.text
+                    for i in items)):
+        return NOT_ABOUT_WOMEN
+    return ""
+
+
 @dataclass(frozen=True)
 class Packet:
     status: str  # "facts", "ask", "declined", "blocked", "support", "not_covered" or "no_model"
@@ -169,6 +187,7 @@ class Packet:
     cities: tuple[tuple[str, str], ...] = ()
     ranking: str = ""  # how a "top N" list was ordered, said by code
     rate_line: str = ""  # the rate used, when another currency was asked for
+    caveat: str = ""  # what these facts do not show, said by code
 
     @property
     def table_only(self) -> bool:
@@ -647,6 +666,7 @@ def build(
             return Packet("not_covered", understood, NOT_COVERED)
         return Packet(
             "facts", understood, items=items, ranking=how, rate_line=rate_line,
+            caveat=_caveat(question, history, items),
             roles_line=any(i.category == "money" for i in items))
 
     if reason:
@@ -662,4 +682,5 @@ def build(
         roles_line=any(i.category == "money" for i in items),
         rate_line=rate_line if any(i.category == "money" for i in items) else "",
         cities=_cities_behind(question, history, names, understood),
+        caveat=_caveat(question, history, items),
     )
