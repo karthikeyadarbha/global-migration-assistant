@@ -30,6 +30,7 @@
     main { margin-top: 1rem; padding: 1rem 1.25rem; background: rgb(248 250 255 / .96); border-radius: 22px; box-shadow: 0 16px 48px rgb(0 0 0 / .55); }
     main h2 { margin-top: 0; }
     footer { margin-top: 1.5rem; color: #dbe7ff; font-size: .85rem; }
+    footer a { color: var(--gold); }
     table { border-collapse: collapse; width: 100%; background: #fff; }
     th, td { border-bottom: 1px solid var(--line); padding: .45rem .6rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
     td small, td small a { overflow-wrap: anywhere; }
@@ -124,7 +125,8 @@
       {% block content %}{% endblock %}
     </main>
     {{ skyline() }}
-    <footer><p>Information only, not legal, tax or medical advice. Check official sources before acting. Background: Earth at night, NASA Earth Observatory.</p></footer>
+    <footer><p>Information only, not legal, tax or medical advice. Check official sources before acting. Background: Earth at night, NASA Earth Observatory.</p>
+      <p>Not affiliated with any government. <a href="/privacy">Privacy</a> · <a href="/sources">Sources and credits</a></p></footer>
   </div>
 </body>
 </html>

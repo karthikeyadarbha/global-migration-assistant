@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sources and credits{% endblock %}
+{% block content %}
+<h2>Sources and credits</h2>
+<p>The facts are short summaries in this app's own words. They can be wrong or out of date: the source page is what counts. This app is not affiliated with or endorsed by any government or organisation listed here.</p>
+
+{% for credit in credits %}
+<h3>{{ credit.owner }}</h3>
+{% for says, licence in credit.terms %}<p>{{ says }} <a href="{{ licence }}" rel="noopener noreferrer" target="_blank">Terms</a></p>{% endfor %}
+{% if credit.links %}<ul>{% for link in credit.links %}<li><a href="{{ link }}" rel="noopener noreferrer" target="_blank">{{ link }}</a></li>{% endfor %}</ul>
+{% endif %}
+{% else %}<p>No facts are on show yet.</p>{% endfor %}
+
+<h3>Background picture</h3>
+<p>Earth at night: NASA Earth Observatory.</p>
+
+<p><a href="/">Back to the app</a></p>
+{% endblock %}

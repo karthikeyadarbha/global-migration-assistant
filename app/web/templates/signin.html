@@ -3,7 +3,7 @@
 {% block content %}
 {% if request.app.state.guests %}
 <h2>Try the beta</h2>
-<p>Ask questions about moving abroad from India. No account is needed. Questions are recorded for 30 days to improve this beta.</p>
+<p>Ask questions about moving abroad from India. No account is needed. Questions are recorded for 30 days to improve this beta. <a href="/privacy">Privacy notice</a></p>
 <form method="post" action="/guest">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <p><button>Try the beta</button></p>

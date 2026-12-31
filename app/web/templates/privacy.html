@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Privacy{% endblock %}
+{% block content %}
+<h2>Privacy notice</h2>
+<p>Last updated 31 December 2026. This is a free beta, for trial use.</p>
+
+<h3>Who runs it</h3>
+<p>{% if operator %}{{ operator }}.{% else %}The person who shared the link with you.{% endif %}
+{% if contact %}Contact: <a href="mailto:{{ contact }}">{{ contact }}</a>.{% else %}Ask the person who shared the link how to reach them.{% endif %}</p>
+
+<h3>What is recorded when you ask a question</h3>
+<ul>
+  <li>The question as you typed it, the time, and how it was dealt with.</li>
+  <li>A random number for your browser session, and whether you came in as a guest, tester or reviewer.</li>
+  <li>Not your name, email address or internet address.</li>
+</ul>
+<p>It is used to find questions that were answered badly. Entries older than {{ days }} days are deleted when the next question comes in.</p>
+<p>A message in which the app notices personal details or signs of distress is not recorded. The check can miss things, so please don't type names, phone numbers, ID numbers or health details about a person.</p>
+
+<h3>Who sees your question</h3>
+<p>The people who run the app can read recorded questions. AI models run by this service read your question to answer it and to check it is safe to answer. It is not sent to an outside AI company, and it is not sold or used for advertising.</p>
+
+<h3>Cookie and internet address</h3>
+<ul>
+  <li>One cookie keeps you signed in, for up to 12 hours, and protects the forms. There are no advertising or tracking cookies.</li>
+  <li>Your internet address is used to limit how many questions and sign-in attempts come from one place. The web server's own log may record it with the pages you open, but not what you type.</li>
+  <li>The companies that host the app or carry its traffic can also see your internet address.</li>
+  <li>If you were given an invite key, the name on the key is stored with it.</li>
+</ul>
+
+<h3>Removing your questions</h3>
+{% if visitor %}<p>Your number for this session is <strong>{{ visitor }}</strong>. Note it down and send it to the contact above to have these questions deleted. It changes when you sign out.</p>
+{% else %}<p>After you have asked a question, this page shows a number for your session. Send it to the contact above to have your questions deleted.</p>{% endif %}
+<p>You can also use that contact to ask what is held about you, to correct it or to complain.</p>
+
+<p><a href="/">Back to the app</a></p>
+{% endblock %}

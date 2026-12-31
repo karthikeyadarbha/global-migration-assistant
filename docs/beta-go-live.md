@@ -18,7 +18,7 @@ Recommended: start with a few people you know, and widen after a load test.
 |---|---|---|---|
 | 1 | Upgrade the `gma` database for the question log (`alembic upgrade head`) and restart the app | Database is at 0006; the log needs 0007 | You |
 | 2 | Run the Granite Guardian server and set `GUARD_URL`; without them only the word patterns work | In the app since 31 December (below) | You |
-| 3 | Privacy notice page: what is recorded, for how long, who runs this, how to ask for removal. Check what privacy law requires | One line on the Ask and sign-in pages | Build; you approve |
+| 3 | Read the privacy notice at `/privacy` and set `OPERATOR_NAME` and `CONTACT_EMAIL`. Check what privacy law requires | Built, with a credits page at `/sources`. Neither setting is set, and no lawyer has read it | You |
 | 4 | Check the figures testers will see | All 248 money figures are unverified | You |
 | 5 | Approve the visa routes in the portal, after matching each against its official page | 11 routes are added (work, points, open permit, parent visit), all unverified, so testers see none of them yet. UK, Singapore, Netherlands and Germany figures change around January 2027 | You |
 | 6 | Tailscale account, and confirm the free plan's non-commercial condition fits; then follow `beta-on-the-mac.md` | Not started. No cost | You |

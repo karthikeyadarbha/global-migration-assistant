@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import ask, auth, browse, records
+from app.api import ask, auth, browse, public, records
 from app.api.headers import Guarded
 from app.api.security import (
     QUESTION_WINDOW,
@@ -64,6 +64,7 @@ def create_app() -> FastAPI:
         allowed_hosts=[h.strip() for h in hosts.split(",") if h.strip()],
     )
     app.add_middleware(Guarded, https_only=https_only)  # outermost
+    app.include_router(public.router)
     app.include_router(auth.router)
     app.include_router(records.router)
     app.include_router(browse.router)
