@@ -33,12 +33,6 @@ _GAPS = (
     (r"\b(lowest|least|less|low) competition\b",
      "There is no information on how many people compete for jobs in any field "
      "or country."),
-    # A partner's right to work has a note of its own.
-    (r"^(?!.*\b(spouse|partner|wife|husband)\b).*(\bopen work permits?\b|"
-     r"\bgold card\b|\bTTPS\b|\btop talent pass\b|"
-     r"\bty(ing|ed)\b.{0,30}\bemployer\b|\btied to (a|one|the) (single )?employer\b)",
-     "Open work permits, such as a Gold Card or a talent pass that is not tied "
-     "to an employer, are not stored."),
     (r"\b(extra|premium|more)\b.{0,60}\b(ai|ml|machine learning)\b.{0,20}\bskills?\b",
      "There are no pay figures by skill, such as AI or machine learning."),
     (r"\bGCCs?\b|\bglobal capability cent",

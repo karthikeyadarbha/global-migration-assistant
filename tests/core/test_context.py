@@ -666,12 +666,52 @@ def test_hazard_notes_name_their_places_and_need_no_model(session):
     ("How much slower is tech hiring today compared to 2023?", "hiring trends"),
     ("How easily can I pivot into an AI engineer role?", "change role"),
     ("Which country has the lowest competition for risk roles?", "compete"),
-    ("Where can I get an open work permit?", "talent pass"),
 ])
 def test_things_not_stored_are_said_to_be(session, question, said):
     packet = context.build(session, None, question, today=TODAY)
     assert packet.status == "not_covered" and said in packet.message
 
 
-def test_a_partner_open_work_permit_is_not_a_gap():
-    assert gaps.gap("Can my spouse get an open work permit?") is None
+def test_a_partner_open_work_permit_is_left_to_the_model():
+    question = "Can my spouse get an open work permit?"
+    assert gaps.gap(question) is None and topics.match(question) is None
+
+
+def _visas(session):
+    source = session.scalars(select(Source)).first()
+    for country, kind, years in (
+            ("Germany", "work", 5), ("Singapore", "investor_talent", 3),
+            ("Ireland", "work", 0), ("United Kingdom", "family", None)):
+        place = session.scalars(
+            select(Destination).where(Destination.name == country)).one()
+        session.add(VisaRoute(
+            record_key=f"v-{country}", destination_id=place.destination_id,
+            route_type=kind, name=f"{country} route", years_to_pr=years,
+            status="verified", checked_on=TODAY, checked_by="t",
+            origin_country_code="IN", source_id=source.source_id))
+    session.commit()
+
+
+@pytest.mark.parametrize("question, places", [
+    ("Where can I get an open work permit?", {"Singapore"}),
+    ("Where can I get permanent residence directly through points?", {"Ireland"}),
+    ("Is there a Super Visa for relatives?", {"United Kingdom"}),
+])
+def test_a_kind_of_visa_shows_only_that_kind(session, question, places):
+    _visas(session)
+    packet = context.build(session, None, question, today=TODAY)
+    assert {i.about for i in packet.items if i.category == "visa"} == places
+    assert packet.caveat.startswith(context.ONLY_STORED)
+
+
+def test_an_unapproved_kind_of_visa_is_said_to_be_missing(session):
+    packet = context.build(
+        session, None, "Where can I get an open work permit?", today=TODAY)
+    assert packet.status == "not_covered" and "talent pass" in packet.message
+
+
+def test_visitor_visas_stay_out_of_work_visa_answers(session):
+    _visas(session)
+    packet = ask(session, "What is the work visa for the United Kingdom?",
+                 subject="visa")
+    assert packet.status == "not_covered"

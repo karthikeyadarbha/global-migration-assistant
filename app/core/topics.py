@@ -17,20 +17,35 @@ class Topic:
     says: re.Pattern | None = None  # only notes mentioning this; None is all
     caveat: str = ""  # what the notes do not show
     empty: str = ""  # if none of them may be shown
+    # Visa routes to show: "investor_talent", "family" or "direct_pr".
+    routes: str = ""
 
 
 _ONLY = "Only notes that mention it are listed. The others say nothing either way."
 
 
-def _topic(asked, notes, says=None, caveat="", empty=""):
+def _topic(asked, notes, says=None, caveat="", empty="", routes=""):
     return Topic(re.compile(asked, _I), tuple(notes.split()),
-                 re.compile(says, _I) if says else None, caveat, empty)
+                 re.compile(says, _I) if says else None, caveat, empty, routes)
 
 
 _HAZARD = re.compile(r"earthquake|typhoon|bushfire|flood", _I)
 _HAZARDS = _HAZARD.pattern + r"|natural (?:disaster|hazard|risk)"
 
 TOPICS = (
+    # A partner's right to work has a note of its own.
+    _topic(r"^(?!.*\b(?:spouse|partner|wife|husband)\b).*(?:\bopen work permits?\b|"
+           r"\bgold card\b|\bTTPS\b|\btop talent pass\b|"
+           r"\bty(?:ing|ed)\b.{0,30}\bemployer\b|"
+           r"\btied to (?:a|one|the) (?:single )?employer\b)",
+           "", routes="investor_talent",
+           empty="Open work permits, such as a Gold Card or a talent pass, are "
+                 "not in the approved facts yet. Check the official immigration "
+                 "site."),
+    _topic(r"(?=.*\b(?:PR|permanent residen\w+)\b).*(?:\bpoints?\b|\bdirect(?:ly)?\b)",
+           "", routes="direct_pr",
+           empty="Routes straight to permanent residence are not in the approved "
+                 "facts yet. Check the official immigration site."),
     _topic(r"\battendant\b|\bstay(?:ing)? overnight\b|\bvisiting (?:hours|rules)\b",
            "healthcare_hospitality", r"attendant|visiting", _ONLY),
     _topic(r"(?=.*\bhospitals?\b).*(?:\bhotels?\b|home[- ]?(?:cooked|made))",
@@ -57,8 +72,9 @@ TOPICS = (
            r"\b(?:temporary|corporate) (?:housing|accommodation)\b|"
            r"\brelocation allowance\b",
            "housing"),
-    _topic(r"(?=.*\bparents?\b).*\b(?:visit\w*|visitor|super visa|longer stays?)\b",
-           "parents",
+    _topic(r"(?=.*\bparents?\b).*\b(?:visit\w*|visitor|longer stays?)\b|"
+           r"\bsuper visa\b",
+           "parents", routes="family",
            empty="Visa rules for visiting parents are not in the approved facts "
                  "yet. Check the official immigration site."),
 )

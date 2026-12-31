@@ -410,16 +410,14 @@ def _within(routes, years: int):
             and Decimal(stated) <= years]
 
 
-def _visa_items(
-    about, found: facts.DestinationFacts, subject, years: int | None = None
-) -> list[Item]:
+def _of_kind(routes, kind: str):
+    if kind == "direct_pr":
+        return _within(routes, 0)
+    return [r for r in routes if r.route_type == kind]
+
+
+def _route_items(about, routes) -> list[Item]:
     items = []
-    if subject == "citizenship":
-        for record in found.citizenship:
-            text = "; ".join(f"{k}: {v}" for k, v in record.details)
-            items.append(_item(about, "visa", f"Citizenship. {text}", record.evidence))
-        return items
-    routes = found.routes if years is None else _within(found.routes, years)
     for route in routes:
         text = "; ".join(f"{k}: {v}" for k, v in route.details)
         items.append(_item(
@@ -432,6 +430,19 @@ def _visa_items(
                 about, "visa", f"{route.name} requires {r.kind}: {amount}".strip(" :"),
                 r.evidence))
     return items
+
+
+def _visa_items(
+    about, found: facts.DestinationFacts, subject, years: int | None = None
+) -> list[Item]:
+    items = []
+    if subject == "citizenship":
+        for record in found.citizenship:
+            text = "; ".join(f"{k}: {v}" for k, v in record.details)
+            items.append(_item(about, "visa", f"Citizenship. {text}", record.evidence))
+        return items
+    routes = found.routes if years is None else _within(found.routes, years)
+    return _route_items(about, routes)
 
 
 def _note_items(about, notes, subject) -> list[Item]:
@@ -545,6 +556,10 @@ def _gather(session, names, understood, question, today, show) -> list[Item]:
         found = facts.destination_facts(session, number, today)
         about = names[number]
         if subject in ("visa", "citizenship"):
+            if not _VISITING.search(question):
+                # A visitor visa is no answer to a question about working.
+                found = replace(found, routes=tuple(
+                    r for r in found.routes if r.route_type != "family"))
             items += _visa_items(
                 about, found, subject,
                 vocabulary.residence_years(question))
@@ -656,6 +671,11 @@ def _every_note(session, today, wanted) -> tuple[Item, ...]:
 
 
 TOPIC_NOTES = "These are the stored notes on that."
+TOPIC_ROUTES = (
+    "These are the stored visa records on that. They do not say whether you "
+    "qualify: check with a qualified adviser.")
+# Which visa questions are about relatives visiting.
+_VISITING = re.compile(r"(?i)\b(parents?|grandparents?|visit\w*|super visa)\b")
 ONLY_STORED = "Only the visa routes listed here are stored. Countries have others."
 
 
@@ -674,12 +694,22 @@ def _on_topic(session, topic, question, today) -> Packet:
         items += [_item(names[number], "note", n.text, n.evidence)
                   for n in notes if wanted(n)]
     # Nothing on the places named: what is stored about the others.
-    items = tuple(items) or _every_note(session, today, wanted)
+    if not items and topic.notes:
+        items = list(_every_note(session, today, wanted))
+    visa = []
+    if topic.routes:
+        for number in named or names:
+            found = facts.destination_facts(session, number, today).routes
+            visa += _route_items(names[number], _of_kind(found, topic.routes))
+    items = (*visa, *items)
     if not items:
         return Packet("not_covered", message=topic.empty or NOT_COVERED)
     caveat = topic.caveat
     if "safety" in topic.notes and vocabulary.about_women(question):
         caveat = f"{caveat} {NOT_ABOUT_WOMEN}".strip()
+    if visa:
+        return Packet("facts", message=TOPIC_ROUTES, items=items,
+                      caveat=f"{ONLY_STORED} {caveat}".strip())
     return Packet("facts", message=TOPIC_NOTES, items=items, caveat=caveat)
 
 

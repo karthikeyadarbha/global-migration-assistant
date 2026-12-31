@@ -1,4 +1,4 @@
-"""The first skilled-work visa route for five popular countries.
+"""Starting visa routes: skilled work, points, open permits and parent visits.
 
 Run with: python -m app.data.visa_routes --actor "Your name"
 
@@ -145,6 +145,7 @@ ROUTES = (
                 "Meeting these does not guarantee an invitation."
             ),
             dependant_rules="A spouse and dependent children are included.",
+            years_to_pr=Decimal("0"),
         ),
         _canada(
             "eligibility/federal-skilled-workers.html",
@@ -247,6 +248,196 @@ ROUTES = (
                   _BA_SOURCE, "50700", "EUR", "year"),
             _need("IT experience in the last 7 years, in years, without a degree",
                   _DIPLO_SOURCE, "3"),
+        ),
+    ),
+)
+
+
+_TW = "https://goldcard.nat.gov.tw/en/about/"
+_HK = "https://www.immd.gov.hk/eng/services/visas/TTPS.html"
+_AU = "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing"
+_SUPER = (
+    "services/visit-canada/parent-grandparent-super-visa"
+)
+_TW_SOURCE = _source(
+    _TW, "Taiwan Employment Gold Card Office, Government of Taiwan",
+    "What is the Taiwan Employment Gold Card (read 31 December 2026)")
+_HK_SOURCE = _source(
+    _HK, "Immigration Department, Hong Kong",
+    "Top Talent Pass Scheme (no date on the page; read 31 December 2026)")
+_AU_POINTS = _source(
+    f"{_AU}/skilled-independent-189/points-tested",
+    "Department of Home Affairs, Australia",
+    "Skilled Independent 189, points-tested (read 31 December 2026)")
+_AU_PARENT = _source(
+    f"{_AU}/sponsored-parent-temporary-870",
+    "Department of Home Affairs, Australia",
+    "Sponsored Parent (Temporary) 870 (read 31 December 2026)")
+
+
+def _super(path: str, locator: str, as_of: date):
+    return _source(
+        f"https://www.canada.ca/en/immigration-refugees-citizenship/{_SUPER}{path}",
+        "Immigration, Refugees and Citizenship Canada", locator, as_of)
+
+
+_UK_VISIT = _source(
+    "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa",
+    "UK Government",
+    "Standard Visitor visa fees (no date on the page; read 31 December 2026)")
+
+ROUTES += (
+    (
+        "Taiwan",
+        dict(
+            route_type="investor_talent",
+            name="Employment Gold Card",
+            purpose=(
+                "An open work permit and residence card in one. No employer or "
+                "job offer is needed, and the holder can change jobs freely."
+            ),
+            criteria=(
+                "Qualification in one of the listed professional fields, such "
+                "as digital, economy, finance or science and technology. Each "
+                "field has its own conditions, not stored here. Valid for 1 to "
+                "3 years."
+            ),
+            dependant_rules=(
+                "A spouse and children may apply for dependent residence. "
+                "Parents and grandparents on a visitor visa may be allowed to "
+                "stay up to one year per entry."
+            ),
+            fees="USD 100 to 310, by nationality and length of the card.",
+            processing_time=(
+                "About 30 days; 50 to 60 if more documents are asked for."
+            ),
+            years_to_pr=Decimal("3"),
+        ),
+        _TW_SOURCE,
+        (),
+    ),
+    (
+        "Hong Kong",
+        dict(
+            route_type="investor_talent",
+            name="Top Talent Pass Scheme",
+            purpose="Come to Hong Kong to work without a job offer first.",
+            criteria=(
+                "One of: an annual income of at least HKD 2.5 million; a degree "
+                "from a listed university with 3 years of work in the last 5; "
+                "or such a degree from the last 5 years with less work, within "
+                "an annual quota. First stay is 36 months for the income "
+                "category and 24 months otherwise, with no employer condition. "
+                "Right of abode can be applied for after 7 years."
+            ),
+            dependant_rules=(
+                "A spouse and unmarried children under 18 can be brought, and "
+                "may work or study."
+            ),
+            processing_time="Normally 4 weeks.",
+            years_to_pr=Decimal("7"),
+        ),
+        _HK_SOURCE,
+        (
+            _need("Annual income, income category", _HK_SOURCE,
+                  "2500000", "HKD", "year"),
+            _need("Years of work in the last 5, degree category", _HK_SOURCE, "3"),
+        ),
+    ),
+    (
+        "Australia",
+        dict(
+            route_type="work",
+            name="Skilled Independent (189), points-tested",
+            purpose=(
+                "Permanent residence from the day of grant, without an employer "
+                "or a temporary visa first."
+            ),
+            criteria=(
+                "An occupation on the skilled list, a suitable skills "
+                "assessment, at least 65 points, under 45 years old, at least "
+                "competent English, and an invitation to apply. Meeting these "
+                "does not guarantee an invitation."
+            ),
+            dependant_rules="Members of the family unit can be included.",
+            years_to_pr=Decimal("0"),
+        ),
+        _AU_POINTS,
+        (
+            _need("Points test score, at least", _AU_POINTS, "65"),
+            _need("Age at invitation, under", _AU_POINTS, "45"),
+        ),
+    ),
+    (
+        "Canada",
+        dict(
+            route_type="family",
+            name="Super visa for parents and grandparents",
+            purpose=(
+                "Parents or grandparents visit for up to 5 years at a time, "
+                "with multiple entries for up to 10 years."
+            ),
+            criteria=(
+                "The child or grandchild in Canada must be a citizen, permanent "
+                "resident or registered Indian, meet a minimum income and "
+                "invite them. The visitor applies from outside Canada, takes a "
+                "medical exam and has private health insurance for at least 1 "
+                "year."
+            ),
+            dependant_rules="Dependants cannot be included in the application.",
+            fees="From CAD 100.",
+            processing_time="Varies by country.",
+        ),
+        _super(".html", "Super visa overview", date(2026, 11, 16)),
+        (
+            _need("Private health insurance, in years",
+                  _super("/eligibility.html", "Who can apply", date(2026, 7, 6)),
+                  "1"),
+        ),
+    ),
+    (
+        "Australia",
+        dict(
+            route_type="family",
+            name="Sponsored Parent (Temporary, 870)",
+            purpose=(
+                "Parents visit for up to 3 or 5 years per visa, up to 10 years "
+                "in total. No work, and it does not lead to permanent residence."
+            ),
+            criteria=(
+                "A child must first be approved as sponsor: a citizen, or a "
+                "permanent resident (or eligible New Zealand citizen) who has "
+                "usually lived in Australia for at least 4 years, and who meets "
+                "the income test. The parent needs Australian health insurance."
+            ),
+            dependant_rules="Family members cannot be included.",
+            fees="Sponsorship application AUD 420; the visa fee is extra.",
+        ),
+        _AU_PARENT,
+        (
+            _need("Sponsor's taxable income, at least (can be combined)",
+                  _AU_PARENT, "83454.80", "AUD", "year"),
+        ),
+    ),
+    (
+        "United Kingdom",
+        dict(
+            route_type="family",
+            name="Long-term Standard Visitor visa",
+            purpose=(
+                "The general visitor visa, for people who visit often. It is "
+                "not only for parents. Valid for 2, 5 or 10 years."
+            ),
+            criteria=(
+                "Each visit is at most 6 months. No work, and visits must not "
+                "amount to living in the UK. Each person applies separately."
+            ),
+            fees="GBP 506 for 2 years, GBP 903 for 5, GBP 1,128 for 10.",
+            processing_time="Usually a decision within 3 weeks.",
+        ),
+        _UK_VISIT,
+        (
+            _need("Longest stay per visit, in months", _UK_VISIT, "6"),
         ),
     ),
 )
