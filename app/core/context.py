@@ -177,7 +177,7 @@ def _caveat(question: str, history: tuple[str, ...], items) -> str:
 
 @dataclass(frozen=True)
 class Packet:
-    status: str  # "facts", "ask", "declined", "blocked", "support", "not_covered" or "no_model"
+    status: str  # "facts", "ask", "declined", "blocked", "support", "covered", "not_covered" or "no_model"
     understood: Understood | None = None
     message: str = ""
     offer: str = ""
@@ -579,6 +579,13 @@ def _ranked(session, names, question, measure, count, today, show):
     return tuple(r[2] for r in shown), how
 
 
+def _covered(session) -> str:
+    """The destinations held; the origin is not one."""
+    held = [p.name for p in facts.destinations(session)]
+    return (f"There is information on {len(held)} destinations: "
+            f"{', '.join(held)}. What is stored differs between them.")
+
+
 def _names_a_measure(text: str, names, found) -> bool:
     """A reply that only says what to rank by: "savings" or "by tax rate"."""
     if re.match(r"(?i)\W*by\b", text):
@@ -628,6 +635,8 @@ def _build(
     if guard.overrides_rules(question):
         message, offer = DECLINES["instructions"]
         return Packet("declined", message=message, offer=offer)
+    if vocabulary.asks_which_places(question):
+        return Packet("covered", message=_covered(session))
     if model is None:
         return Packet("no_model", message=NO_MODEL)
     names = {p.destination_id: p.name for p in facts.destinations(session)}

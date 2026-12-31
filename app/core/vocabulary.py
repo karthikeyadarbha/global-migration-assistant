@@ -362,3 +362,25 @@ def rupees(text: str) -> int | None:
 def residence_years(text: str) -> int | None:
     match = _PR_YEARS.search(text)
     return int(match.group(1)) if match else None
+
+
+# "What countries do you support?": the whole list, with nothing else asked of
+# it. "Which countries list FinTech?" is a different question.
+_WHICH_PLACES = re.compile(
+    r"^\W*(?:(?:what|which|how many)(?: (?:all|are|is))?(?: the)?(?: list of)?"
+    r"(?: supported| covered| available)? "
+    r"(?:countries|destinations|places|nations)"
+    r"(?:(?: do| does| can| are| is| have| has| you| we| this| the| app| portal"
+    r"| site| support\w*| cover\w*| include[sd]?| available| there| listed| here"
+    r"| have| know)*)"
+    r"|(?:(?:list|show|tell)(?: me)?(?: all)?(?: of)?(?: the)? )?"
+    r"(?:(?:supported|covered|available) )?"
+    r"(?:list of )?(?:countries|destinations)(?: (?:you |do you )?"
+    r"(?:support\w*|cover\w*|available|have))?)"
+    r"(?: (?:information|data|info)(?: on| about| for)?)?\W*$",
+    re.IGNORECASE,
+)
+
+
+def asks_which_places(text: str) -> bool:
+    return _WHICH_PLACES.match(text.strip()) is not None

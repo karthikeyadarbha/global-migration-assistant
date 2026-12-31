@@ -512,3 +512,30 @@ def test_a_misspelled_country_is_looked_up_and_said(session):
     packet = ask(session, "Savings in Germny?", subject="savings")
     assert [i.about for i in packet.items] == ["Germany"]
     assert "Reading “Germny” as Germany." in answer.notes(packet)
+
+
+@pytest.mark.parametrize("question", [
+    "What countries do you support?",
+    "Which countries are covered?",
+    "which destinations do you have",
+    "List all the countries",
+    "How many countries are there?",
+    "Supported countries",
+])
+def test_asking_what_is_covered_lists_the_destinations(session, question):
+    packet = context.build(session, None, question)
+    assert packet.status == "covered"
+    assert "Germany" in packet.message and "Japan" in packet.message
+    assert "India" not in packet.message
+
+
+@pytest.mark.parametrize("question", [
+    "Which countries list FinTech?",
+    "Which countries are safe?",
+    "What countries have the highest savings?",
+    "Which countries do you recommend?",
+    "Top 3 countries",
+    "What visas does Germany have?",
+])
+def test_other_questions_about_countries_are_not_the_list(question):
+    assert not vocabulary.asks_which_places(question)
