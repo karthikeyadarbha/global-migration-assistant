@@ -232,14 +232,30 @@ def test_a_reviewer_still_sees_source_and_status(app, client, issue, data):
     assert 'href="/destinations"' in page and "Beta version" in page
 
 
-def test_top_five_without_a_measure_offers_choices(app, tester):
+def test_top_five_without_a_measure_offers_choices(app, tester, data):
     app.state.model = StandInModel(label("other"))
-    page = post(tester, "Top 5 countries").text
+    page = post(tester, "Top 1 countries").text
     assert context.RANK_BY_WHAT.split(":")[0] in page
-    assert 'value="Top 5 countries by savings"' in page
+    # The button says only what to rank by, so the count stays the one asked.
+    assert 'value="by savings"' in page
+    app.state.model = StandInModel(label("other"))
+    pressed = post(tester, "by savings", ["Top 1 countries"]).text
+    assert "The 1 with the highest published savings" in pressed
 
 
 def test_a_decline_has_no_side_panel(app, tester):
     app.state.model = StandInModel(label())
     page = post(tester, "What could a junior engineer save in Germany?").text
     assert 'class="stub"' not in page and 'class="pass plain"' in page
+
+
+def test_testers_are_told_who_figures_are_for_once(app, client, issue, data):
+    app.state.model = StandInModel(label("other"))
+    sign_in(client, issue(name="Tara", role="tester"))
+    page = post(client, "Top 2 countries by savings").text
+    assert 'class="stub"' not in page and "(for 1 earner" not in page
+    assert page.count("This is for 1 earner") == 1
+    app.state.model = StandInModel(label("other"))
+    sign_in(client, issue(name="Ravi", role="reviewer"))
+    page = post(client, "Top 2 countries by savings").text
+    assert 'class="stub"' in page and "(for 1 earner" in page

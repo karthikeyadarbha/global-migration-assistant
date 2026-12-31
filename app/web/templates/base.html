@@ -6,11 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Migrationalosophy{% endblock %}</title>
   <style>
-    :root { --ink: #13233f; --blue: #13315c; --bright: #14559f; --accent: #b83a17; --line: #d5e3f5; --gold: #ffc857; }
+    :root { --ink: #13233f; --blue: #13315c; --bright: #14559f; --accent: #b83a17; --line: #d8e1f3; --gold: #ffc857; }
     * { box-sizing: border-box; }
     body { margin: 0; color: var(--ink); line-height: 1.5; font-family: "Avenir Next", system-ui, sans-serif;
-           background: linear-gradient(160deg, #0b1f4d, #123a6b 45%, #0d5c63) fixed #0b1f4d; min-height: 100vh; }
-    .names { position: fixed; inset: 0; z-index: -1; overflow: hidden; color: var(--gold); opacity: .13;
+           background: #02040b; min-height: 100vh; }
+    /* The photograph is a layer of its own, so that it stays still on phones too. */
+    .sky { position: fixed; inset: 0; z-index: -2; background: url("/static/earth-night.jpg") center / cover no-repeat; }
+    .names { position: fixed; inset: 0; z-index: -1; overflow: hidden; color: var(--gold); opacity: .045;
              text-transform: uppercase; text-align: justify; font-size: 2.8rem; font-weight: 800; line-height: 1.8; }
     .wrap { max-width: 68rem; margin: 0 auto; padding: 1rem 1.25rem 2rem; }
     a { color: var(--bright); }
@@ -22,10 +24,10 @@
     .beta { display: inline-block; margin-left: .5rem; padding: .1rem .6rem; border-radius: 99px; background: var(--gold);
             color: #2b1c00; font-size: .7rem; font-weight: 800; letter-spacing: .1em; vertical-align: middle; }
     .banner { margin: .75rem 0 0; padding: .45rem .9rem; border-left: 5px solid var(--gold); border-radius: 6px;
-              background: rgb(255 255 255 / .12); color: #fff; font-size: .9rem; }
+              background: rgb(9 18 45 / .78); color: #fff; font-size: .9rem; }
     nav a { display: inline-block; margin-right: 1rem; font-weight: 600; }
     /* Text is read on a solid sheet, whatever is behind it. */
-    main { margin-top: 1rem; padding: 1rem 1.25rem; background: #fffdf8; border-radius: 22px; box-shadow: 0 16px 40px rgb(0 0 0 / .35); }
+    main { margin-top: 1rem; padding: 1rem 1.25rem; background: rgb(248 250 255 / .96); border-radius: 22px; box-shadow: 0 16px 48px rgb(0 0 0 / .55); }
     main h2 { margin-top: 0; }
     footer { margin-top: 1.5rem; color: #dbe7ff; font-size: .85rem; }
     table { border-collapse: collapse; width: 100%; background: #fff; }
@@ -35,7 +37,7 @@
     label { display: block; margin-top: .6rem; font-weight: 600; }
     input, select, textarea { font: inherit; padding: .4rem .6rem; border: 1px solid #9db8dd; border-radius: 8px; background: #fff; color: inherit; }
     textarea, input.wide { width: 100%; }
-    button { font: inherit; font-weight: 700; padding: .45rem 1.1rem; border: 0; border-radius: 99px; background: var(--accent); color: #fff; cursor: pointer; }
+    button { font: inherit; font-weight: 700; padding: .45rem 1.1rem; border: 0; border-radius: 99px; background: var(--gold); color: #1c1300; cursor: pointer; }
     .error { background: #fdecea; border-left: 4px solid #b3261e; padding: .5rem .75rem; }
     .value { white-space: pre-wrap; }
     .support { background: #e8f4ff; border: 2px solid var(--bright); border-radius: 14px; padding: .25rem 1.25rem; font-size: 1.15rem; font-weight: 600; }
@@ -93,6 +95,7 @@
   </style>
 </head>
 <body>
+  <div class="sky" aria-hidden="true"></div>
   <div class="names" aria-hidden="true">{% for _ in range(3) %}Australia Canada Japan Germany Norway Singapore Ireland Switzerland New Zealand France Denmark Taiwan Netherlands Finland Poland Belgium {% endfor %}</div>
   <div class="wrap">
     <header>
@@ -115,7 +118,7 @@
       {% block content %}{% endblock %}
     </main>
     {{ skyline() }}
-    <footer><p>Information only, not legal, tax or medical advice. Check official sources before acting.</p></footer>
+    <footer><p>Information only, not legal, tax or medical advice. Check official sources before acting. Background: Earth at night, NASA Earth Observatory.</p></footer>
   </div>
 </body>
 </html>

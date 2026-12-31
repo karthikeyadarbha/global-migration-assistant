@@ -15,7 +15,8 @@
   {% if earlier %}<a href="/ask">Start over</a>{% endif %}
 </form>
 {% if asked %}
-{% set side = ticket and (detail or ticket.household) %}
+{# The side panel is for reviewers. #}
+{% set side = ticket and detail %}
 <article class="pass{% if not side %} plain{% endif %}">
   <div class="ticket">
     {% if ticket and ticket.places %}
@@ -31,7 +32,7 @@
       <table>
         <tr><th>About</th><th>Fact</th>{% if detail %}<th>Source and status</th>{% endif %}</tr>
         {% for item in packet.items %}
-        <tr><td>{{ item.about }}</td><td class="value">{{ item.text }}</td>{% if detail %}<td>{{ evidence(item) }}</td>{% endif %}</tr>
+        <tr><td>{{ item.about }}</td><td class="value">{{ item.text if detail or not household else item.text|replace(" (for " ~ household ~ ")", "") }}</td>{% if detail %}<td>{{ evidence(item) }}</td>{% endif %}</tr>
         {% endfor %}
       </table>
     </div>
@@ -42,10 +43,10 @@
   </div>
   {% if side %}
   <dl class="stub">
-    {% if detail %}<dt>Status</dt><dd><span class="badge">{{ ticket.status }}</span></dd>{% endif %}
+    <dt>Status</dt><dd><span class="badge">{{ ticket.status }}</span></dd>
     {% if ticket.household %}<dt>For</dt><dd>{{ ticket.household }}</dd>{% endif %}
-    {% if detail %}<dt>Source</dt><dd>{{ ticket.source }}</dd>{% endif %}
-    {% if detail and ticket.dated %}<dt>Dated</dt><dd>{{ ticket.dated }}</dd>{% endif %}
+    <dt>Source</dt><dd>{{ ticket.source }}</dd>
+    {% if ticket.dated %}<dt>Dated</dt><dd>{{ ticket.dated }}</dd>{% endif %}
   </dl>
   {% endif %}
 </article>
@@ -53,7 +54,7 @@
 <form method="post" action="/ask" class="choices">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   {% for q in earlier %}<input type="hidden" name="earlier" value="{{ q }}">{% endfor %}
-  {% for choice in choices %}<button name="question" value="Top 5 countries by {{ choice }}">By {{ choice }}</button> {% endfor %}
+  {% for choice in choices %}<button name="question" value="by {{ choice }}">By {{ choice }}</button> {% endfor %}
 </form>
 {% endif %}
 {% else %}

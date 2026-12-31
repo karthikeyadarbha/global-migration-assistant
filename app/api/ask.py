@@ -95,12 +95,23 @@ def _ticket(packet: context.Packet) -> dict | None:
     }
 
 
+def _household(packet: context.Packet) -> str:
+    """Who every money figure shown is for, or "" if they differ."""
+    households = {i.household for i in packet.items if i.category == "money"}
+    return households.pop() if len(households) == 1 else ""
+
+
 def _notes(request: Request, packet: context.Packet) -> tuple[str, ...]:
     """Testers are not shown status: the beta banner says it for every page."""
     lines = answer.notes(packet)
     if request.state.member.role == "reviewer":
         return lines
-    return tuple(n for n in lines if n != answer.UNVERIFIED)
+    lines = tuple(n for n in lines if n != answer.UNVERIFIED)
+    # The rows do not repeat who the figures are for, so say it once. Other
+    # money answers already say it in their own words.
+    if (household := _household(packet)) and (packet.ranking or packet.table_only):
+        lines = (f"This is for {household}.", *lines)
+    return lines
 
 
 def _page(request: Request, status_code: int = 200, **values):
@@ -190,6 +201,7 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
             earlier=earlier if flagged else
             (*earlier, question)[-context.HISTORY_TURNS:],
             previous=earlier, packet=packet, notes=_notes(request, packet),
+            household=_household(packet),
         detail=request.state.member.role == "reviewer",
         choices=context.RANK_CHOICES
         if packet.message == context.RANK_BY_WHAT else (),

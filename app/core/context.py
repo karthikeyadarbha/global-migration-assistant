@@ -577,6 +577,15 @@ def _ranked(session, names, question, measure, count, today, show):
     return tuple(r[2] for r in shown), how
 
 
+def _names_a_measure(text: str, names, found) -> bool:
+    """A reply that only says what to rank by: "savings" or "by tax rate"."""
+    if re.match(r"(?i)\W*by\b", text):
+        return True
+    return (len(text.split()) <= 3
+            and vocabulary.rank_measure(text) is not None
+            and not vocabulary.places(text, names, []))
+
+
 def build(
     session: Session, model: Model | None, question: str,
     history: tuple[str, ...] = (), today: date | None = None,
@@ -648,9 +657,14 @@ def build(
 
     # "Top 5 countries", or "by savings" after being asked what to rank by.
     count, asked = vocabulary.top_n(question), question
-    if not count and history and re.match(r"(?i)\W*by\b", question):
-        count = vocabulary.top_n(history[-1])
-        asked = f"{history[-1]} {question}"
+    if not count and _names_a_measure(question, names, found):
+        # The count is in the question before this reply, or before the
+        # earlier replies to it.
+        for earlier in reversed(history):
+            if count := vocabulary.top_n(earlier):
+                asked = f"{earlier} {question}"
+            if count or not _names_a_measure(earlier, names, found):
+                break
     if count and reason in (None, "ranking", "unclear", "job_market") and not (
             vocabulary.asks_prediction(question)):
         measure = vocabulary.rank_measure(asked)

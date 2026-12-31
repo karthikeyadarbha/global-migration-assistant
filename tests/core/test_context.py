@@ -486,3 +486,23 @@ def test_a_safety_answer_for_women_says_the_scores_are_general(
 def test_other_answers_do_not_carry_the_line(session, question, says):
     packet = ask(session, question, **says)
     assert context.NOT_ABOUT_WOMEN not in answer.notes(packet)
+
+
+@pytest.mark.parametrize("reply_typed, history", [
+    ("savings", ("What are the top 3 nations for good IT career?",)),
+    ("by tax rate", ("Top 3 countries",)),
+    ("Take-home pay", ("Top 3 countries",)),
+    ("by tax rate", ("Top 3 countries", "savings")),
+])
+def test_the_count_survives_the_reply_that_says_what_to_rank_by(
+    session, reply_typed, history,
+):
+    packet = ask(session, reply_typed, *history, subject="savings")
+    assert packet.status == "facts" and len(packet.items) == 3
+    assert len({i.about for i in packet.items}) == 3
+
+
+def test_a_new_question_does_not_inherit_the_count(session):
+    packet = ask(session, "Savings in Germany", "Top 3 countries",
+                 subject="savings")
+    assert [i.about for i in packet.items] == ["Germany"]

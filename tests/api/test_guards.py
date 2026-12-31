@@ -114,3 +114,11 @@ def test_the_public_copy_lets_no_reviewer_in(app, client, issue):
     assert client.get("/records", follow_redirects=False).status_code == 303
     assert sign_in(client, reviewer).status_code == 401
     assert sign_in(client, tester).status_code == 303
+
+
+def test_the_background_picture_is_served_without_sign_in(client):
+    picture = client.get("/static/earth-night.jpg")
+    assert picture.status_code == 200
+    assert picture.headers["content-type"] == "image/jpeg"
+    assert client.get("/static/../api/main.py").status_code == 404
+    assert "/static/earth-night.jpg" in client.get("/signin").text

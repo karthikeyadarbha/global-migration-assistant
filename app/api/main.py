@@ -1,9 +1,11 @@
 """The tester pages and the review portal. Run with: uvicorn app.api.main:create_app --factory"""
 
 import os
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -66,6 +68,10 @@ def create_app() -> FastAPI:
     app.include_router(records.router)
     app.include_router(browse.router)
     app.include_router(ask.router)
+    # Pictures only, the same for everyone: no sign-in needed.
+    app.mount(
+        "/static",
+        StaticFiles(directory=Path(__file__).parents[1] / "web" / "static"))
 
     @app.exception_handler(NotSignedIn)
     def to_sign_in(request: Request, error: NotSignedIn):
