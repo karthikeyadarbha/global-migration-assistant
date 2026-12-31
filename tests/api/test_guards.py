@@ -117,11 +117,11 @@ def test_the_public_copy_lets_no_reviewer_in(app, client, issue):
 
 
 def test_the_background_picture_is_served_without_sign_in(client):
-    picture = client.get("/static/earth-night.jpg")
+    picture = client.get("/static/flight-routes.svg")
     assert picture.status_code == 200
-    assert picture.headers["content-type"] == "image/jpeg"
+    assert picture.headers["content-type"] == "image/svg+xml"
     assert client.get("/static/../api/main.py").status_code == 404
-    assert "/static/earth-night.jpg" in client.get("/signin").text
+    assert "/static/flight-routes.svg" in client.get("/signin").text
 
 
 def test_a_first_visit_is_told_what_the_portal_is(client, issue):

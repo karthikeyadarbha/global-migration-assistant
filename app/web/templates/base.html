@@ -10,8 +10,8 @@
     * { box-sizing: border-box; }
     body { margin: 0; color: var(--ink); line-height: 1.5; font-family: "Avenir Next", system-ui, sans-serif;
            background: #02040b; min-height: 100vh; }
-    /* The photograph is a layer of its own, so that it stays still on phones too. */
-    .sky { position: fixed; inset: 0; z-index: -2; background: url("/static/earth-night.jpg") center / cover no-repeat; }
+    /* The picture is a layer of its own, so that it stays still on phones too. */
+    .sky { position: fixed; inset: 0; z-index: -2; background: url("/static/flight-routes.svg") 70% center / cover no-repeat; }
     .names { position: fixed; inset: 0; z-index: -1; overflow: hidden; color: var(--gold); opacity: .045;
              text-transform: uppercase; text-align: justify; font-size: 2.8rem; font-weight: 800; line-height: 1.8; }
     .wrap { max-width: 68rem; margin: 0 auto; padding: 1rem 1.25rem 2rem; }
@@ -31,6 +31,7 @@
     main h2 { margin-top: 0; }
     footer { margin-top: 1.5rem; color: #dbe7ff; font-size: .85rem; }
     footer a { color: var(--gold); }
+    .routes { display: block; width: 100%; aspect-ratio: 1000 / 420; object-fit: cover; border-radius: 14px; }
     .assumes { margin: .5rem 0; padding: .45rem .75rem; border-left: 4px solid var(--gold); background: #fff8e6; color: var(--ink); }
     table { border-collapse: collapse; width: 100%; background: #fff; }
     th, td { border-bottom: 1px solid var(--line); padding: .45rem .6rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
@@ -126,7 +127,7 @@
       {% block content %}{% endblock %}
     </main>
     {{ skyline() }}
-    <footer><p>Information only, not legal, tax or medical advice. Check official sources before acting. Background: Earth at night, NASA Earth Observatory.</p>
+    <footer><p>Information only, not legal, tax or medical advice. Check official sources before acting. Map outlines: Natural Earth.</p>
       <p>Not affiliated with any government. <a href="/privacy">Privacy</a> · <a href="/sources">Sources and credits</a></p></footer>
   </div>
 </body>
