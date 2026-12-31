@@ -150,7 +150,11 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
                     if not guard.personal(q) and not guard.distress(q))
     earlier = earlier[-context.HISTORY_TURNS:]
     # No limit or queue stands between a person at risk and this.
-    flagged = (screen.screen(request.app.state.guard, question)
+    # A guest past the limit still gets the word patterns, but no more of the
+    # safety model's time.
+    over = request.state.member.is_guest and (
+        request.app.state.guest_questions.spent(address(request)))
+    flagged = (screen.screen(None if over else request.app.state.guard, question)
                if question else None)
     if flagged == "distress":
         return _page(

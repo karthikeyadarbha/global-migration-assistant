@@ -25,8 +25,8 @@ Recommended: start with a few people you know, and widen after a load test.
 | 7 | HTTPS settings: remove `COOKIE_SECURE=off`, set `ALLOWED_HOSTS` to the public name, check the question limit sees each visitor's address through the tunnel | Checked only on this Mac | Build |
 | 8 | New session secret and access keys for the public app | Development values | Build; you run |
 | 9 | Reviewer sign-in is refused on the public copy (`scripts/beta-public.sh`); check it there | Built, not yet tried through Tailscale | Both |
-| 10 | Security review of the whole app | Not done | Build |
-| 11 | Database backup, and one test restore | None | Build |
+| 10 | Security review of the whole app | Checked on 31 December: review pages need a reviewer key, no raw text is rendered, request size capped, safety model no longer open past the question limit, no known flaws in the libraries. A check by the same author as the code, not an independent test | Done for a small beta |
+| 11 | Database backup, and one test restore | Nightly backup scheduled by `deploy/setup.sh`. A dump of today's data restored into a fresh server database on the Mac. Repeat on the real server | You |
 | 12 | Test from a phone on mobile data, with several people at once | Not done | Both |
 | 13 | For daily exchange rates on the Mac, set `RATE_UPDATES=on` (the server has it on) | Rates of 31 December are stored; the Taiwan dollar stays at 20 December | You |
 

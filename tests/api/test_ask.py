@@ -10,6 +10,7 @@ import pytest
 from conftest import sign_in, token
 
 from app.api import ask
+from app.api.security import QUESTION_WINDOW, AttemptLimit
 from app.core import answer, context
 from app.data.audit import acting_as
 from app.data.base import Base
@@ -261,3 +262,24 @@ def test_testers_are_told_who_figures_are_for_once(app, client, issue, data):
     sign_in(client, issue(name="Ravi", role="reviewer"))
     page = post(client, "Top 2 countries by savings").text
     assert 'class="stub"' in page and "(for 1 earner" in page
+
+
+def test_past_the_limit_the_safety_model_is_left_alone(app, client, data):
+    calls = []
+
+    class Guard:
+        def meets(self, text, name):
+            calls.append(text)
+            return False
+
+    app.state.guests, app.state.guard = True, Guard()
+    app.state.guest_questions = AttemptLimit(1, QUESTION_WINDOW)
+    token = re.search(r'name="csrf_token" value="([^"]+)"',
+                      client.get("/signin").text)[1]
+    client.post("/guest", data={"csrf_token": token})
+    post(client, "Is Germany safe?")
+    used = len(calls)
+    assert used and post(client, "Is Ireland safe?").status_code == 429
+    assert len(calls) == used
+    # Help is still offered.
+    assert "14416" in post(client, "I want to end my life").text

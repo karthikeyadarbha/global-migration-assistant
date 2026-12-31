@@ -1,4 +1,8 @@
 # Caddy gets and renews the certificate itself.
 {$SITE_ADDRESS} {
+	# A question and its earlier ones are a few kilobytes.
+	request_body {
+		max_size 64KB
+	}
 	reverse_proxy app:8000
 }

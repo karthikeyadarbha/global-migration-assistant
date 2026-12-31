@@ -160,6 +160,14 @@ class AttemptLimit:
             recent.append(now)
             return now
 
+    def spent(self, address: str) -> bool:
+        """Whether the address has none left. Counts nothing."""
+        now = _now()
+        with self._lock:
+            return sum(now - t < (self._window or ATTEMPT_WINDOW)
+                       for t in self._tries.get(address, [])) >= (
+                self._limit or ATTEMPT_LIMIT)
+
     def succeeded(self, address: str, attempt: datetime) -> None:
         with self._lock:
             if attempt in self._tries.get(address, []):
