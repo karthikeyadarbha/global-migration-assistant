@@ -20,3 +20,4 @@ Claude outputs/
 
 # Model test reports
 reports/
+*.dump

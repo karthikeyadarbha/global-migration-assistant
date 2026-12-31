@@ -2,9 +2,9 @@
 
 31 December 2026. The app works on one Mac. This lists what has to be done before a link to it is shared, and what can wait.
 
-## Decided: run from the Mac, at no cost
+## Where it runs
 
-The server waits. `beta-on-the-mac.md` has the steps.
+It has to stay reachable with the Mac off, so it goes on the designed server: `deploy/README.md` has the steps, rehearsed on the Mac on 31 December. **Where the models run is still open**, and without them the Ask page cannot answer. `beta-on-the-mac.md` remains the free way to try it while the Mac is on.
 
 ## Still to decide: who gets the link
 

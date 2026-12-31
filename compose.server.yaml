@@ -1,0 +1,102 @@
+# The server: Caddy (https), the app and PostgreSQL. See deploy/README.md.
+name: gma-server
+
+x-app: &app
+  image: gma-app
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+x-settings: &settings
+  DATABASE_URL: postgresql+psycopg://gma_app:${GMA_APP_PASSWORD:?}@postgres:5432/gma
+  SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
+  AUDIT_LOG: "on"
+  # Empty until there is a machine to run the models.
+  MODEL_URL: ${MODEL_URL:-}
+  GUARD_URL: ${GUARD_URL:-}
+
+services:
+  postgres:
+    image: postgres:19.0
+    restart: unless-stopped
+    # No ports: only the other containers reach it.
+    environment:
+      POSTGRES_DB: gma
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      GMA_OWNER_PASSWORD: ${GMA_OWNER_PASSWORD:?set GMA_OWNER_PASSWORD}
+      GMA_APP_PASSWORD: ${GMA_APP_PASSWORD:?set GMA_APP_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP: the first start answers on the socket before it is ready.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "gma"]
+      interval: 5s
+      retries: 20
+
+  # The public copy: no reviewer sign-in. No access log, so visitors'
+  # addresses are not written anywhere.
+  app:
+    <<: *app
+    build: .
+    environment:
+      <<: *settings
+      ALLOWED_HOSTS: ${SITE_ADDRESS:?set SITE_ADDRESS}
+      GUEST_ACCESS: "on"
+      REVIEWER_ACCESS: "off"
+    command: >
+      uvicorn app.api.main:create_app --factory --host 0.0.0.0 --port 8000
+      --forwarded-allow-ips 172.30.50.2 --no-access-log
+
+  # For reviewers, over an SSH tunnel only.
+  review:
+    <<: *app
+    environment:
+      <<: *settings
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      COOKIE_SECURE: "off"
+    ports:
+      - "127.0.0.1:8002:8000"
+    command: >
+      uvicorn app.api.main:create_app --factory --host 0.0.0.0 --port 8000
+      --no-access-log
+
+  # One-off commands that change the schema, such as "alembic upgrade head".
+  admin:
+    <<: *app
+    profiles: [admin]
+    restart: "no"
+    environment:
+      <<: *settings
+      MIGRATION_DATABASE_URL: postgresql+psycopg://gma_owner:${GMA_OWNER_PASSWORD:?}@postgres:5432/gma
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        ipv4_address: 172.30.50.2
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.50.0/24
+          # Other containers are numbered from here, never taking Caddy's.
+          ip_range: 172.30.50.128/25
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

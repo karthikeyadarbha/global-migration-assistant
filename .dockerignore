@@ -1,0 +1,7 @@
+# Only what the Dockerfile copies is sent to the build.
+*
+!pyproject.toml
+!alembic.ini
+!app
+!migrations
+**/__pycache__

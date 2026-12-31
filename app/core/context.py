@@ -107,7 +107,7 @@ ORDERED_BY = {
     "upfront_cash": "published upfront cash", "total_cash": "published total cash",
     "safety": "safety score",
 }
-NO_MODEL = "Question answering is not available right now. Browse the destinations."
+NO_MODEL = "Question answering is not available right now. Please try again later."
 RULES = (
     "India is the origin country.",
     "Answer only from the facts given.",
