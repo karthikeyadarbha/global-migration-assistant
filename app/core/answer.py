@@ -25,6 +25,9 @@ AS_PUBLISHED = (
     "These are figures as published {when}. They do not show current exchange "
     "rates or changes over time."
 )
+NOT_THE_CITY = (
+    "{city} is counted as {place}. The stored facts are not specific to {city}."
+)
 WORDING = """You answer a question from an India-based IT professional about \
 moving abroad, using only the facts below.
 Write at most four short sentences, without a list.
@@ -116,7 +119,8 @@ def _as_published(items) -> str:
 
 
 def notes(packet: context.Packet) -> tuple[str, ...]:
-    lines = []
+    lines = [NOT_THE_CITY.format(city=city, place=place)
+             for city, place in packet.cities]
     if money := [i for i in packet.items if i.category == "money"]:
         lines.append(_as_published(money))
     if packet.roles_line:

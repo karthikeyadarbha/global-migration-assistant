@@ -325,3 +325,15 @@ def test_a_safety_question_about_a_rise_still_shows_the_note(session, decline):
         "decline": decline}))
     packet = context.build(session, model, "Is crime rising in Germany?")
     assert packet.status != "declined"
+
+
+def test_a_city_answer_says_the_facts_are_not_about_the_city(session):
+    first = "What could we save in London?"
+    packet = ask(session, first, subject="savings")
+    assert packet.cities == (("London", "United Kingdom"),)
+    model = StandInModel(json.dumps({
+        "type": "record", "subject": "savings", "other_place": False,
+        "level": "", "decline": "none"}))
+    follow_up = context.build(session, model, "How sure are you about this figure?", (first,))
+    assert follow_up.cities == packet.cities
+    assert ask(session, "What could we save in Germany?", subject="savings").cities == ()

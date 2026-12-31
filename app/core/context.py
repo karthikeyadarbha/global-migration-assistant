@@ -128,6 +128,8 @@ class Packet:
     offer: str = ""
     items: tuple[Item, ...] = ()
     roles_line: bool = False
+    # (city, destination) where a city was named but the facts are wider.
+    cities: tuple[tuple[str, str], ...] = ()
 
     @property
     def table_only(self) -> bool:
@@ -461,6 +463,17 @@ def _gather(session, names, understood, question, today) -> list[Item]:
                  for i in items}.values())
 
 
+def _cities_behind(question, history, names, understood):
+    """Cities that stood for a destination in this answer."""
+    shown = {names[i] for i in understood.destinations}
+    # A follow-up takes its place, and so its city, from an earlier question.
+    for said in (question, *reversed(history)):
+        if vocabulary.places(said, names, []):
+            return tuple((city, name) for city, name in vocabulary.cities(said)
+                         if name in shown)
+    return ()
+
+
 def build(
     session: Session, model: Model | None, question: str,
     history: tuple[str, ...] = (), today: date | None = None,
@@ -489,4 +502,5 @@ def build(
     return Packet(
         "facts", understood, items=items,
         roles_line=any(i.category == "money" for i in items),
+        cities=_cities_behind(question, history, names, understood),
     )

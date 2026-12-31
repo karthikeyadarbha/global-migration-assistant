@@ -39,3 +39,22 @@ def test_a_current_rate_is_recognised(question):
 def test_ordinary_questions_are_not_taken_for_either(question):
     assert not vocabulary.asks_history(question)
     assert not vocabulary.asks_current_rate(question)
+
+
+NAMES = {1: "United Kingdom", 2: "Ireland", 3: "Germany"}
+
+
+@pytest.mark.parametrize("question, place", [
+    ("What will I take home in London?", 1),
+    ("What’s the monthly saving like in Dublin?", 2),
+    ("is MUNICH safe", 3),
+])
+def test_a_city_stands_for_its_destination(question, place):
+    assert vocabulary.places(question, NAMES, []) == [place]
+
+
+def test_no_city_is_listed_twice_or_under_an_unknown_name():
+    cities = [c for known in vocabulary.CITIES.values() for c in known]
+    assert len(cities) == len(set(cities))
+    assert set(vocabulary.CITIES) <= set(vocabulary.PLACE_ALIASES) | {
+        "Luxembourg", "Hong Kong"}

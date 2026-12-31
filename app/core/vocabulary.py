@@ -30,6 +30,29 @@ PLACE_ALIASES = {
     "United Kingdom": ("UK", "Britain", "British", "England", "Scotland", "Wales"),
     "United States": ("US", "USA", "America", "American", "the States"),
 }
+# Cities people name, under the destination that holds the facts. The person is
+# told that the facts are not specific to the city.
+CITIES = {
+    "Australia": ("Sydney", "Melbourne", "Brisbane", "Perth"),
+    "Belgium": ("Brussels", "Antwerp"),
+    "Canada": ("Toronto", "Vancouver", "Montreal", "Ottawa"),
+    "Denmark": ("Copenhagen",),
+    "Finland": ("Helsinki",),
+    "France": ("Paris", "Lyon"),
+    "Germany": ("Berlin", "Munich", "Frankfurt", "Hamburg"),
+    "Ireland": ("Dublin",),
+    "Japan": ("Tokyo", "Osaka"),
+    "Netherlands": ("Amsterdam", "Rotterdam", "Eindhoven", "The Hague"),
+    "New Zealand": ("Auckland", "Wellington"),
+    "Norway": ("Oslo",),
+    "Poland": ("Warsaw", "Krakow"),
+    "Switzerland": ("Zurich", "Geneva", "Basel"),
+    "Taiwan": ("Taipei",),
+    "United Kingdom": ("London", "Manchester", "Edinburgh", "Birmingham"),
+    "United States": (
+        "New York", "San Francisco", "Seattle", "Boston", "Silicon Valley",
+        "Bay Area"),
+}
 _LEVEL = re.compile(
     r"\b(junior|fresher|entry[- ]level|mid[- ]?level|mid[- ]career|graduate|"
     r"intern|trainee|associate|senior|sr\.?|principal|lead|manager|"
@@ -133,10 +156,17 @@ def places(text: str, names: dict[int, str], found: list[Found]) -> list[int]:
     """Destination ids named in the text, or implied by a local word."""
     ids = [
         number for number, name in names.items()
-        if any(_mentions(text, w) for w in (name, *PLACE_ALIASES.get(name, ())))
+        if any(_mentions(text, w) for w in (
+            name, *PLACE_ALIASES.get(name, ()), *CITIES.get(name, ())))
     ]
     ids += [f.destination_id for f in found if f.destination_id in names]
     return list(dict.fromkeys(ids))
+
+
+def cities(text: str) -> list[tuple[str, str]]:
+    """(city, destination name) for each known city named in the text."""
+    return [(city, name) for name, known in CITIES.items()
+            for city in known if _mentions(text, city)]
 
 
 def level(text: str) -> str | None:
