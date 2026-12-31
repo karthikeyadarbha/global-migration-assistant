@@ -22,6 +22,8 @@ def database_url(tmp_path):
 def settings(monkeypatch, database_url):
     monkeypatch.delenv("ALLOWED_HOSTS", raising=False)
     monkeypatch.delenv("MODEL_URL", raising=False)
+    monkeypatch.delenv("GUEST_ACCESS", raising=False)
+    monkeypatch.delenv("GUEST_QUESTIONS_PER_HOUR", raising=False)
     for name, value in {**SETTINGS, "DATABASE_URL": database_url}.items():
         monkeypatch.setenv(name, value)
 

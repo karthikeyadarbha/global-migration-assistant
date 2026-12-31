@@ -9,6 +9,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api import ask, auth, browse, records
 from app.api.security import (
+    QUESTION_WINDOW,
     SESSION_LENGTH,
     AttemptLimit,
     NotSignedIn,
@@ -34,6 +35,12 @@ def create_app() -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.sessions = make_session_factory(make_engine())
     app.state.attempts = AttemptLimit()
+    # Off unless asked for: it lets anyone with the address ask questions.
+    app.state.guests = os.environ.get("GUEST_ACCESS") == "on"
+    per_hour = int(os.environ.get("GUEST_QUESTIONS_PER_HOUR", "20"))
+    if per_hour < 1:
+        raise RuntimeError("Set GUEST_QUESTIONS_PER_HOUR to 1 or more.")
+    app.state.guest_questions = AttemptLimit(per_hour, QUESTION_WINDOW)
     app.state.model = from_env()  # none: the pages still work
     app.state.questions = ask.QuestionQueue()
     app.add_middleware(

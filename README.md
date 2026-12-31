@@ -157,6 +157,18 @@ Qwen is kept for comparison. Both are under the Apache 2.0 licence:
 | `granite-4.2-8b-Q4_K_M.gguf` (5.4 GB) | [ibm-granite/granite-4.2-8b-GGUF](https://huggingface.co/ibm-granite/granite-4.2-8b-GGUF) |
 | `Qwen3.5-9B-Q4_K_M.gguf` (5.7 GB) | [unsloth/Qwen3.5-9B-GGUF](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF), a conversion of `Qwen/Qwen3.5-9B` |
 
+## Let visitors try it without a key
+
+Off by default. In `.env`, set `GUEST_ACCESS=on` and restart the portal: the
+sign-in page then has a "Try the beta" button. A visitor gets the Ask page only,
+and `GUEST_QUESTIONS_PER_HOUR` questions an hour from one address (20 if unset).
+Remove the line and restart to switch it off.
+
+Before the address is public: serve it over HTTPS, remove `COOKIE_SECURE=off`,
+and set `ALLOWED_HOSTS` to the public name. The visitor's address is read from
+the proxy's header only when the proxy runs on the same machine, which is the
+web server's default.
+
 ## Using SQLite instead
 
 No Docker or `.env` is needed.

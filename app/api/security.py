@@ -15,6 +15,9 @@ from app.review.keys import ROLES, hash_key
 SESSION_LENGTH = timedelta(hours=12)
 ATTEMPT_WINDOW = timedelta(minutes=15)
 ATTEMPT_LIMIT = 5
+# A visitor without a key, let in by the "Try the beta" button.
+GUEST_ID = 0
+QUESTION_WINDOW = timedelta(hours=1)
 
 
 class NotSignedIn(Exception):
@@ -28,6 +31,14 @@ class Member:
     access_key_id: int
     name: str
     role: str
+
+    @property
+    def is_guest(self) -> bool:
+        return self.access_key_id == GUEST_ID
+
+
+# A guest sees what a tester sees, and no more.
+GUEST = Member(GUEST_ID, "Guest", "tester")
 
 
 def _now() -> datetime:
@@ -46,6 +57,12 @@ def _usable(key: AccessKey | None) -> Member | None:
     return Member(key.access_key_id, key.name, key.role)
 
 
+def address(request: Request) -> str:
+    """The visitor's address. Behind a proxy on this machine, the web server
+    takes it from the proxy's header; it ignores the header from anyone else."""
+    return request.client.host if request.client else "unknown"
+
+
 def member_for_key(request: Request, key: str) -> Member | None:
     query = select(AccessKey).where(AccessKey.key_hash == hash_key(key))
     with request.app.state.sessions() as session:
@@ -58,16 +75,26 @@ def sign_in(request: Request, member: Member) -> None:
     request.session["signed_in_at"] = _now().timestamp()
 
 
+def sign_in_guest(request: Request) -> None:
+    request.session.clear()
+    request.session["guest"] = True
+    request.session["signed_in_at"] = _now().timestamp()
+
+
 def require_member(request: Request) -> Member:
     """Whoever is signed in, checked against the database on every request."""
     key_id = request.session.get("access_key_id")
     signed_in_at = request.session.get("signed_in_at")
     member = None
     # Checked here: a cookie's own age is renewed by activity.
-    if key_id and signed_in_at:
+    if signed_in_at:
         if _now().timestamp() - signed_in_at < SESSION_LENGTH.total_seconds():
-            with request.app.state.sessions() as session:
-                member = _usable(session.get(AccessKey, key_id))
+            if key_id:
+                with request.app.state.sessions() as session:
+                    member = _usable(session.get(AccessKey, key_id))
+            # Asked every time, so switching guests off ends their visits.
+            elif request.session.get("guest") and request.app.state.guests:
+                member = GUEST
     if member is None:
         request.session.clear()
         raise NotSignedIn()
@@ -102,9 +129,14 @@ async def checked_form(request: Request) -> FormData:
 
 
 class AttemptLimit:
-    """Wrong keys per address, in memory: enough for one server process."""
+    """Tries per address, in memory: enough for one server process.
 
-    def __init__(self):
+    Used for wrong keys and for guests' questions.
+    """
+
+    def __init__(self, limit: int | None = None, window: timedelta | None = None):
+        self._limit = limit
+        self._window = window
         self._tries: dict[str, list[datetime]] = {}
         self._lock = threading.Lock()
 
@@ -113,9 +145,9 @@ class AttemptLimit:
         now = _now()
         with self._lock:
             recent = [t for t in self._tries.get(address, [])
-                      if now - t < ATTEMPT_WINDOW]
+                      if now - t < (self._window or ATTEMPT_WINDOW)]
             self._tries[address] = recent
-            if len(recent) >= ATTEMPT_LIMIT:
+            if len(recent) >= (self._limit or ATTEMPT_LIMIT):
                 return None
             recent.append(now)
             return now

@@ -1,11 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Sign in{% endblock %}
 {% block content %}
+{% if request.app.state.guests %}
+<h2>Try the beta</h2>
+<p>Ask questions about moving abroad from India. No account is needed, and your questions are not stored.</p>
+<form method="post" action="/guest">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <p><button>Try the beta</button></p>
+</form>
+<h2>Sign in with a key</h2>
+{% else %}
 <h2>Sign in</h2>
+{% endif %}
 <form method="post" action="/signin">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <label for="key">Your invite key</label>
-  <input type="password" id="key" name="key" class="wide" required autocomplete="off" autofocus>
+  <input type="password" id="key" name="key" class="wide" required autocomplete="off">
   <p><button>Sign in</button></p>
 </form>
 {% endblock %}

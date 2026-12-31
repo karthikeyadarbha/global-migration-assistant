@@ -13,7 +13,7 @@ from fastapi.responses import StreamingResponse
 from starlette.datastructures import FormData
 
 from app.api.pages import render, templates
-from app.api.security import checked_form, csrf_token, require_member
+from app.api.security import address, checked_form, csrf_token, require_member
 from app.core import answer, context
 
 router = APIRouter(dependencies=[Depends(require_member)])
@@ -24,6 +24,7 @@ WAIT_SECONDS = 30.0
 QUESTION_CHARS = 500
 BUSY = "Other questions are being answered. Try again in a moment."
 EMPTY = "Type a question."
+TOO_MANY = "You have reached the question limit for now. Try again in an hour."
 # Where the page is cut, so that the facts go out before the wording is ready.
 ANSWER_HERE = "<!--answer-->"
 CODES = {
@@ -121,6 +122,11 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
     earlier = earlier[-context.HISTORY_TURNS:]
     if not question:
         return _page(request, 400, earlier=earlier, error=EMPTY)
+    # Visitors without a key share one Mac: each gets so many an hour.
+    if request.state.member.is_guest and (
+            request.app.state.guest_questions.start(address(request)) is None):
+        return _page(
+            request, 429, question=question, earlier=earlier, error=TOO_MANY)
 
     queue: QuestionQueue = request.app.state.questions
     model = request.app.state.model
