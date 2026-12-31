@@ -261,7 +261,9 @@ def _understand(model, question, history, names, found) -> dict:
     return ask_json(model, instructions, "\n".join(lines), _schema())
 
 
-def _checked(reply, question, history, names, found) -> tuple[Understood, str | None]:
+def _checked(
+    reply, question, history, names, found, as_typed
+) -> tuple[Understood, str | None]:
     """The model's reply, corrected by code, and the reason to decline if any."""
     asked = reply.get("type") if reply.get("type") in TYPES else "decline"
     subject = reply.get("subject") if reply.get("subject") in SUBJECTS else "other"
@@ -309,7 +311,8 @@ def _checked(reply, question, history, names, found) -> tuple[Understood, str | 
     elif vocabulary.asks_ranking(question):
         job = "job" in question.lower()
         reason = "job_market" if job else "ranking"
-    elif vocabulary.asks_current_rate(question):
+    # As typed: "the euro worth in rupees" is nothing without the currencies.
+    elif vocabulary.asks_current_rate(as_typed):
         reason = "current_rate"
     elif vocabulary.asks_history(question) and not safety:
         reason = "history"
@@ -569,6 +572,7 @@ def build(
         else:
             rate_line = NO_RATE.format(code=code)
     # From here the currency is settled: it is not a place or part of the ask.
+    as_typed = question
     question = vocabulary.without_currency(question)
 
     found = vocabulary.concepts(question, facts.vocabulary(session))
@@ -576,7 +580,8 @@ def build(
         reply = _understand(model, question, history, names, found)
     except ModelUnavailable:
         return Packet("no_model", message=NO_MODEL)
-    understood, reason = _checked(reply, question, history, names, found)
+    understood, reason = _checked(
+        reply, question, history, names, found, as_typed)
 
     # A currency and nothing to show in it: ask, rather than list everything.
     if (show and reason in (None, "unclear")

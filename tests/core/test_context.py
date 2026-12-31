@@ -415,3 +415,12 @@ def test_a_top_list_can_be_in_another_currency(session):
 def test_a_currency_alone_asks_what_to_show(session):
     packet = ask(session, "what options for euros", subject="money")
     assert packet.status == "ask" and not packet.items and "EUR" in packet.message
+
+
+@pytest.mark.parametrize("question", [
+    "What is the euro worth in rupees right now?",
+    "What is the rupee worth in euros today?",
+])
+def test_a_rate_question_is_declined_however_the_currencies_are_put(session, question):
+    packet = ask(session, question, subject="money")
+    assert packet.status == "declined" and not packet.items
