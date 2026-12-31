@@ -27,6 +27,7 @@
     {% endif %}
     {% if previous %}<small class="earlier">Earlier: {{ previous|join(" · ") }}</small>{% endif %}
     <h3>{{ asked }}</h3>
+    {% if assumption %}<p class="assumes">{{ assumption }}</p>{% endif %}
     {% if packet.items %}
     <div class="facts">
       <table>

@@ -102,7 +102,9 @@ def test_money_is_worded_by_code(app, tester):
     page = post(tester, "What could I save in Germany?")
     assert "amount that could be saved in Germany is INR 100,000" in page.text
     assert "requires" not in page.text
-    assert "No seniority level is stated." in page.text
+    # What the figures assume is said once, above them.
+    assert page.text.count("Assumes 1 earner") == 1
+    assert page.text.index("Assumes 1 earner") < page.text.index("<table>")
     assert "as published on 20 December 2026." in page.text
     assert len(app.state.model.asked) == 1  # the label only
 
@@ -254,7 +256,7 @@ def test_testers_are_told_who_figures_are_for_once(app, client, issue, data):
     sign_in(client, issue(name="Tara", role="tester"))
     page = post(client, "Top 2 countries by savings").text
     assert 'class="stub"' not in page and "(for 1 earner" not in page
-    assert page.count("This is for 1 earner") == 1
+    assert page.count("Assumes 1 earner") == 1
     app.state.model = StandInModel(label("other"))
     sign_in(client, issue(name="Ravi", role="reviewer"))
     page = post(client, "Top 2 countries by savings").text

@@ -28,6 +28,7 @@ Recommended: start with a few people you know, and widen after a load test.
 | 10 | Security review of the whole app | Not done | Build |
 | 11 | Database backup, and one test restore | None | Build |
 | 12 | Test from a phone on mobile data, with several people at once | Not done | Both |
+| 13 | For daily exchange rates on the Mac, set `RATE_UPDATES=on` (the server has it on) | Rates of 31 December are stored; the Taiwan dollar stays at 20 December | You |
 
 ## Should do in the first week
 

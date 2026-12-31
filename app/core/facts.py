@@ -308,14 +308,19 @@ def safety_scores(session: Session, today: date | None = None) -> list[Safety]:
     ))
 
 
-def exchange_rates(session: Session) -> dict[str, tuple[Decimal, date]]:
-    """For each currency, rupees per unit and the date, from the latest rate."""
+def latest_rates(session: Session) -> dict[str, ExchangeRate]:
+    """The newest stored rate of each currency."""
     query = select(ExchangeRate).order_by(
         ExchangeRate.currency, ExchangeRate.rate_date,
         ExchangeRate.exchange_rate_id)
+    return {rate.currency: rate for rate in session.scalars(query)}
+
+
+def exchange_rates(session: Session) -> dict[str, tuple[Decimal, date]]:
+    """For each currency, rupees per unit and the date, from the latest rate."""
     return {
-        rate.currency: (rate.inr_per_unit, rate.rate_date)
-        for rate in session.scalars(query)
+        currency: (rate.inr_per_unit, rate.rate_date)
+        for currency, rate in latest_rates(session).items()
     }
 
 

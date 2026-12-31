@@ -19,6 +19,7 @@ from app.api.security import (
     Member,
     require_member,
 )
+from app.data import rates
 from app.data.session import make_engine, make_session_factory
 from app.gateway import guardian
 from app.gateway.cache import CachingModel
@@ -40,6 +41,9 @@ def create_app() -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.state.sessions = make_session_factory(make_engine())
     app.state.attempts = AttemptLimit()
+    # Off unless asked for: it calls out to the European Central Bank.
+    if os.environ.get("RATE_UPDATES") == "on":
+        rates.keep_updated(app.state.sessions)
     # Off unless asked for: it lets anyone with the address ask questions.
     app.state.guests = os.environ.get("GUEST_ACCESS") == "on"
     app.state.reviewers = os.environ.get("REVIEWER_ACCESS") != "off"

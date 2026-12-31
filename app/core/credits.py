@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from app.core import facts
+from app.data import rates
+from app.data.models_reference import Source
 
 _OGL = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
 # Wording asked for by the sites that allow reuse, keyed by a part of the address.
@@ -16,6 +18,9 @@ _TERMS = (
      "https://creativecommons.org/licenses/by/3.0/au/"),
     ("ind.nl/", "Source: Immigration and Naturalisation Service (IND). "
                 "Summarised here.", "https://ind.nl/en/proclaimer"),
+    ("ecb.europa.eu/", "Exchange rates: European Central Bank euro reference "
+                       "rates, free of charge on its website. Rupee rates are "
+                       "calculated from them.", rates.FEED),
     ("goldcard.nat.gov.tw/", "Source: Taiwan Employment Gold Card Office. "
                              "Summarised here.",
      "https://goldcard.nat.gov.tw/en/legal/open-government-declaration/"),
@@ -52,6 +57,10 @@ UNPUBLISHED = "A document that is not published online"
 
 def credits(session: Session) -> list[Credit]:
     owners: dict[str, set[str]] = {}
+    for rate in facts.latest_rates(session).values():
+        source = session.get(Source, rate.source_id)
+        if source.link == rates.FEED:
+            owners.setdefault(source.owner, set()).add(source.link)
     for evidence in _evidence(session):
         owner = evidence.owner if evidence.clickable else UNPUBLISHED
         links = owners.setdefault(owner, set())

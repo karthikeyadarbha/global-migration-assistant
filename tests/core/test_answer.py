@@ -54,7 +54,7 @@ def test_good_wording_is_shown_with_the_lines_code_adds(session):
     said = "In Japan you could save INR 100,000 to 240,000 a month."
     result, model = worded(session, said)
     assert (result.wording, result.by_model, result.dropped) == (said, True, None)
-    assert result.notes == (context.ROLES_LINE, answer.UNVERIFIED, answer.NOTICE)
+    assert result.notes == (context.assumption(result.packet.items), answer.UNVERIFIED, answer.NOTICE)
     system, user, _ = model.asked[0]
     assert "INR 100,000 to 240,000" in system and "How much?" in user
 
@@ -144,8 +144,8 @@ def test_money_answers_are_written_by_code(session):
     assert model.asked == [] and not result.by_model
     assert result.wording == (
         "The published amount that could be saved in Japan is INR 100,000 to "
-        "240,000 a month. This is for 1 earner.")
-    assert context.ROLES_LINE in result.notes
+        "240,000 a month.")
+    assert result.notes[0] == context.assumption(result.packet.items)
 
 
 def test_money_sentences_keep_the_limit_remark_and_point_to_a_note(session):
@@ -154,7 +154,7 @@ def test_money_sentences_keep_the_limit_remark_and_point_to_a_note(session):
     result, _ = worded(session, "", packet(one, two))
     assert context.UPPER_PART in result.wording
     assert "The published tax rate in Germany is 30 to 40%." in result.wording
-    assert "This is for" not in result.wording  # the two households differ
+    assert "households that differ" in result.notes[0]
     assert result.wording.endswith("See the note in the table below.")
 
 

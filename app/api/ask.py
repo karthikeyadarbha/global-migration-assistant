@@ -102,16 +102,14 @@ def _household(packet: context.Packet) -> str:
 
 
 def _notes(request: Request, packet: context.Packet) -> tuple[str, ...]:
-    """Testers are not shown status: the beta banner says it for every page."""
+    """The notes under the facts. What the money figures assume goes above
+    them instead, and testers are not shown status: the beta banner says it."""
     lines = answer.notes(packet)
+    if packet.roles_line:
+        lines = lines[1:]
     if request.state.member.role == "reviewer":
         return lines
-    lines = tuple(n for n in lines if n != answer.UNVERIFIED)
-    # The rows do not repeat who the figures are for, so say it once. Other
-    # money answers already say it in their own words.
-    if (household := _household(packet)) and (packet.ranking or packet.table_only):
-        lines = (f"This is for {household}.", *lines)
-    return lines
+    return tuple(n for n in lines if n != answer.UNVERIFIED)
 
 
 def _page(request: Request, status_code: int = 200, **values):
@@ -202,6 +200,8 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
             (*earlier, question)[-context.HISTORY_TURNS:],
             previous=earlier, packet=packet, notes=_notes(request, packet),
             household=_household(packet),
+            assumption=context.assumption(packet.items)
+            if packet.roles_line else "",
         detail=request.state.member.role == "reviewer",
         choices=context.RANK_CHOICES
         if packet.message == context.RANK_BY_WHAT else (),

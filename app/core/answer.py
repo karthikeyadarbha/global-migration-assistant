@@ -22,8 +22,8 @@ FACTS_BELOW = "The facts are listed below."
 # Under every money answer, however the question was worded: the word rules
 # cannot catch every way of asking about today's rate or a change over time.
 AS_PUBLISHED = (
-    "These are figures as published {when}. They do not show current exchange "
-    "rates or changes over time."
+    "These are figures as published {when}. They do not show changes over "
+    "time, or later changes in pay, tax or prices."
 )
 NOT_THE_CITY = (
     "{city} is counted as {place}. The stored facts are not specific to {city}."
@@ -76,9 +76,6 @@ def _money(items) -> str:
         if item.remark:
             line += f" {item.remark}."
         lines.append(line)
-    households = {i.household for i in items}
-    if len(households) == 1:
-        lines.append(f"This is for {households.pop()}.")
     if any("Note: " in i.text for i in items):
         lines.append("See the note in the table below.")
     return " ".join(lines)
@@ -127,7 +124,8 @@ def _as_published(items) -> str:
 def notes(packet: context.Packet) -> tuple[str, ...]:
     if packet.status == "support":
         return ()  # nothing legal or technical beside an offer of help
-    lines = [f"Reading “{typed}” as {name}." for typed, name in packet.read_as]
+    lines = [context.assumption(packet.items)] if packet.roles_line else []
+    lines += [f"Reading “{typed}” as {name}." for typed, name in packet.read_as]
     lines += [NOT_THE_CITY.format(city=city, place=place)
               for city, place in packet.cities]
     if money := [i for i in packet.items if i.category == "money"]:
@@ -140,8 +138,6 @@ def notes(packet: context.Packet) -> tuple[str, ...]:
         lines.append(packet.caveat)
     if packet.rate_line:
         lines.append(packet.rate_line)
-    if packet.roles_line:
-        lines.append(context.ROLES_LINE)
     if any("not yet verified" in i.label for i in packet.items):
         lines.append(UNVERIFIED)
     return (*lines, NOTICE)
