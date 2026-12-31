@@ -71,7 +71,7 @@ def test_good_wording_is_shown_with_the_lines_code_adds(session):
 ])
 def test_unsupported_wording_is_dropped(session, wording, reason):
     result, _ = worded(session, wording)
-    assert result.wording == answer.FACTS_ABOVE and not result.by_model
+    assert result.wording == answer.FACTS_BELOW and not result.by_model
     assert reason in result.dropped
     assert result.packet.items  # the facts are still shown
 
@@ -110,13 +110,13 @@ def test_long_lists_are_written_by_code(session):
     many = packet(*[item(about=f"Place{n}") for n in range(20)])
     result, model = worded(session, "Invented.", many)
     assert model.asked == []
-    assert result.wording == "The facts for several destinations are in the table above."
+    assert result.wording == "The facts for several destinations are in the table below."
 
 
 @pytest.mark.parametrize("model", [None, StandInModel()])
 def test_facts_still_appear_with_the_model_off(session, model):
     result = answer.word(session, model, packet(), "How much?")
-    assert result.wording == answer.FACTS_ABOVE
+    assert result.wording == answer.FACTS_BELOW
     assert result.packet.items and result.notes[-1] == answer.NOTICE
 
 
@@ -155,13 +155,13 @@ def test_money_sentences_keep_the_limit_remark_and_point_to_a_note(session):
     assert context.UPPER_PART in result.wording
     assert "The published tax rate in Germany is 30 to 40%." in result.wording
     assert "This is for" not in result.wording  # the two households differ
-    assert result.wording.endswith("See the note in the table above.")
+    assert result.wording.endswith("See the note in the table below.")
 
 
 def test_many_figures_are_left_to_the_table(session):
     many = packet(*[figure(about=f"Place{n}") for n in range(7)])
     result, _ = worded(session, "", many)
-    assert result.wording == "The facts for several destinations are in the table above."
+    assert result.wording == "The facts for several destinations are in the table below."
 
 
 def test_every_measure_has_a_phrase():

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from app.api.pages import render
 from app.api.security import require_member
-from app.core import facts, money
+from app.core import facts, money, vocabulary
 from app.web.queries import to_id
 
 router = APIRouter(dependencies=[Depends(require_member)])
@@ -18,7 +18,8 @@ def _session(request: Request):
 @router.get("/destinations")
 def destinations(request: Request, session=Depends(_session)):
     return render(
-        request, "destinations.html", places=facts.destinations(session))
+        request, "destinations.html", places=facts.destinations(session),
+        cities={name: known[:2] for name, known in vocabulary.CITIES.items()})
 
 
 @router.get("/destinations/{number}")

@@ -1,0 +1,29 @@
+{# Simple line drawings, made for this project. #}
+{% macro landmark(place) -%}
+<svg class="art" viewBox="0 0 100 100" aria-hidden="true">
+{% if place == "Germany" %}<path d="M10 92h80M14 92V44m14 48V44m16 48V44m12 48V44m16 48V44m14 48V44M10 44h80M12 36h76v8H12zM28 36V26h44v10M42 26l4-10h8l4 10M50 16V8"/>
+{% elif place == "Japan" %}<path d="M4 86L38 30q4-4 8 0l4 3 4-3q4-4 8 0l34 56zM30 43l6 8 8-9 6 10 7-9 7 8 6-8"/><circle cx="80" cy="20" r="10"/>
+{% elif place == "United Kingdom" %}<path d="M36 92V34h28v58M32 34h36M38 34l12-24 12 24M50 10V4M30 92h40M42 58v34m8-34v34m8-34v34M36 56h28"/><circle cx="50" cy="45" r="8"/><path d="M50 40v5l4 2"/>
+{% elif place == "Australia" %}<path d="M6 80h88M10 72h80M16 72c2-26 12-42 24-48-2 18 2 36 10 48M40 72c4-30 16-48 30-54-4 22-2 40 6 54M70 72c2-14 10-24 20-28-4 10-4 20-2 28M6 88c8-4 14 4 22 0s14 4 22 0 14 4 22 0 14 4 22 0"/>
+{% elif place == "Dubai" %}<path d="M50 4v14M46 18h8v18h5v22h5v34H36V58h5V36h5zM50 36v56M42 58v34m16-34v34M26 92h48M20 92V70h10v22m40 0V66h10v26"/>
+{% elif place == "Netherlands" %}<path d="M38 92l6-50h12l6 50zM44 42l6-10 6 10M50 36L18 14l-6 9 32 17M50 36l32-22 6 9-32 17M50 36L22 62l7 8 25-28M50 36l28 26-7 8-25-28M46 92V78h8v14"/><circle cx="50" cy="36" r="3"/>
+{% elif place == "United States" %}<path d="M34 92h32l-4-16H38zM42 76l2-32h12l2 32M50 44c-6 0-8-12 0-12s8 12 0 12M41 31l-6-6m9 3l-2-9m8 7V16m6 12l2-9m1 12l6-6M44 48L30 30V14M27 14h6l-3-9zM56 50l10 8-4 12-8-4z"/>
+{% elif place == "France" %}<path d="M50 6v10M46 16h8l3 30 9 26 16 20M46 16l-3 30-9 26-16 20M43 46h14M34 72h32M30 92c4-14 12-20 20-20s16 6 20 20M45 34l12 12M55 34L43 46M40 58l26 14M60 58L34 72"/>
+{% else %}<path d="M50 92S22 60 22 40a28 28 0 0 1 56 0c0 20-28 52-28 52z"/><circle cx="50" cy="40" r="9"/>
+{% endif %}</svg>
+{%- endmacro %}
+
+{% macro skyline() -%}
+<div class="skyline" aria-hidden="true">
+<svg class="art" viewBox="0 0 100 100"><path d="M8 90h84M14 90V42m72 48V42M11 42h6m66 0h6M14 42l0-6m72 6v-6M26 90V60h48v30M36 60c-4-10 2-20 14-30 12 10 18 20 14 30M50 30v-10M42 90V76c0-6 4-10 8-12 4 2 8 6 8 12v14M28 60c0-6 3-9 6-11 3 2 6 5 6 11m20 0c0-6 3-9 6-11 3 2 6 5 6 11"/></svg>
+<svg class="art" viewBox="0 0 100 100"><path d="M50 6v10M46 16h8l3 30 9 26 16 20M46 16l-3 30-9 26-16 20M43 46h14M34 72h32M30 92c4-14 12-20 20-20s16 6 20 20M45 34l12 12M55 34L43 46M40 58l26 14M60 58L34 72"/></svg>
+<svg class="art" viewBox="0 0 100 100"><path d="M36 92V34h28v58M32 34h36M38 34l12-24 12 24M50 10V4M30 92h40M42 58v34m8-34v34m8-34v34M36 56h28"/><circle cx="50" cy="45" r="8"/><path d="M50 40v5l4 2"/></svg>
+<svg class="art" viewBox="0 0 100 100"><path d="M4 88L28 62l20 8 24-30 24 6M4 76l24-26 20 8 24-30 24 6M28 62V50m20 20V58m24-18V28M20 58v-8h16v8M64 36v-10h16v10M20 50h3v-5h4v5h3v-5h4v5h2M64 26h3v-5h4v5h3v-5h4v5h2"/></svg>
+<svg class="art" viewBox="0 0 100 100"><path d="M34 92h32l-4-16H38zM42 76l2-32h12l2 32M50 44c-6 0-8-12 0-12s8 12 0 12M41 31l-6-6m9 3l-2-9m8 7V16m6 12l2-9m1 12l6-6M44 48L30 30V14M27 14h6l-3-9zM56 50l10 8-4 12-8-4z"/></svg>
+<svg class="art" viewBox="0 0 100 100"><path d="M50 4v14M46 18h8v18h5v22h5v34H36V58h5V36h5zM50 36v56M42 58v34m16-34v34M26 92h48M20 92V70h10v22m40 0V66h10v26"/></svg>
+<svg class="art" viewBox="0 0 100 100"><path d="M6 80h88M10 72h80M16 72c2-26 12-42 24-48-2 18 2 36 10 48M40 72c4-30 16-48 30-54-4 22-2 40 6 54M70 72c2-14 10-24 20-28-4 10-4 20-2 28M6 88c8-4 14 4 22 0s14 4 22 0 14 4 22 0 14 4 22 0"/></svg>
+<svg class="art" viewBox="0 0 100 100"><path d="M4 86L38 30q4-4 8 0l4 3 4-3q4-4 8 0l34 56zM30 43l6 8 8-9 6 10 7-9 7 8 6-8"/><circle cx="80" cy="20" r="10"/></svg>
+<svg class="art" viewBox="0 0 100 100"><path d="M38 92l6-50h12l6 50zM44 42l6-10 6 10M50 36L18 14l-6 9 32 17M50 36l32-22 6 9-32 17M50 36L22 62l7 8 25-28M50 36l28 26-7 8-25-28M46 92V78h8v14"/><circle cx="50" cy="36" r="3"/></svg>
+<svg class="art" viewBox="0 0 100 100"><path d="M10 92h80M14 92V44m14 48V44m16 48V44m12 48V44m16 48V44m14 48V44M10 44h80M12 36h76v8H12zM28 36V26h44v10M42 26l4-10h8l4 10M50 16V8"/></svg>
+</div>
+{%- endmacro %}

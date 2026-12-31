@@ -140,7 +140,7 @@ def test_typed_text_is_shown_as_text(app, tester):
 def test_unsupported_wording_is_not_shown(app, tester):
     app.state.model = StandInModel(label("safety"), "There are 999,000 police.")
     page = post(tester, "Is Germany safe?")
-    assert "999,000" not in page.text and answer.FACTS_ABOVE in page.text
+    assert "999,000" not in page.text and answer.FACTS_BELOW in page.text
 
 
 def test_a_decline_shows_no_figures(app, tester):
@@ -204,5 +204,19 @@ def test_the_turn_is_given_up_after_an_error(app, tester, monkeypatch, module, n
             post(tester, "Savings in Germany?")
     else:
         page = post(tester, "Savings in Germany?")
-        assert answer.FACTS_ABOVE in page.text and "SECRETDETAIL" not in page.text
+        assert answer.FACTS_BELOW in page.text and "SECRETDETAIL" not in page.text
     assert app.state.questions.enter()
+
+
+def test_the_ticket_shows_the_route_status_and_source(app, tester):
+    app.state.model = StandInModel(label())
+    page = post(tester, "What could I save in Germany?").text
+    assert "DEU<small>Germany</small>" in page
+    assert '<span class="badge">from PDF, not yet verified</span>' in page
+    assert "book.pdf, p. 3" in page
+
+
+def test_a_decline_has_no_side_panel(app, tester):
+    app.state.model = StandInModel(label())
+    page = post(tester, "What could a junior engineer save in Germany?").text
+    assert 'class="stub"' not in page and 'class="pass plain"' in page

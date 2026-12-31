@@ -26,6 +26,15 @@ BUSY = "Other questions are being answered. Try again in a moment."
 EMPTY = "Type a question."
 # Where the page is cut, so that the facts go out before the wording is ready.
 ANSWER_HERE = "<!--answer-->"
+CODES = {
+    "Australia": "AUS", "Barcelona": "BCN", "Belgium": "BEL", "Canada": "CAN",
+    "Denmark": "DNK", "Dubai": "DXB", "Finland": "FIN", "France": "FRA",
+    "Germany": "DEU", "Hong Kong": "HKG", "Ireland": "IRL", "Japan": "JPN",
+    "Luxembourg": "LUX", "Netherlands": "NLD", "New Zealand": "NZL",
+    "Norway": "NOR", "Poland": "POL", "Singapore": "SGP", "Switzerland": "CHE",
+    "Taiwan": "TWN", "United Kingdom": "GBR", "United States": "USA",
+}
+ROUTE_PLACES = 3  # more destinations than this are left to the table
 
 
 class QuestionQueue:
@@ -56,6 +65,31 @@ class QuestionQueue:
 
     def leave(self) -> None:
         self._turn.release()
+
+
+def _ticket(packet: context.Packet) -> dict | None:
+    """The ticket's side panel: what the facts shown have in common."""
+    if not packet.items:
+        return None
+
+    def one(values, several):
+        values = list(dict.fromkeys(v for v in values if v))
+        return values[0] if len(values) == 1 else several(values) if values else ""
+
+    places = list(dict.fromkeys(
+        i.about for i in packet.items if i.about in CODES))
+    return {
+        "places": [(CODES[p], p) for p in places]
+        if len(places) <= ROUTE_PLACES else [],
+        "status": one((i.label for i in packet.items), lambda v: "Mixed: see each fact"),
+        "household": one((i.household for i in packet.items),
+                         lambda v: "Differs: see each fact"),
+        "source": one(
+            (f"{i.link}{', ' + i.locator if i.locator else ''}" for i in packet.items),
+            lambda v: f"{len(v)} references: see each fact"),
+        "dated": one((str(i.as_of or "") for i in packet.items),
+                     lambda v: "Several dates"),
+    }
 
 
 def _page(request: Request, status_code: int = 200, **values):
@@ -95,7 +129,7 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
             # The kind of error only: its message could repeat the question.
             log.error("wording failed: %s", type(error).__name__)
             return answer.Answer(
-                packet, answer.FACTS_ABOVE, notes=answer.notes(packet))
+                packet, answer.FACTS_BELOW, notes=answer.notes(packet))
         finally:
             queue.leave()
 
@@ -108,6 +142,7 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
             member=request.state.member, asked=question, question="",
             earlier=(*earlier, question)[-context.HISTORY_TURNS:],
             previous=earlier, packet=packet, notes=answer.notes(packet),
+        ticket=_ticket(packet),
         ).split(ANSWER_HERE)
         later = queue.worker.submit(wording)
     finally:

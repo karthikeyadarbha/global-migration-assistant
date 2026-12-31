@@ -1,3 +1,4 @@
+{% from "_landmarks.html" import skyline %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -5,38 +6,104 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Global Migration Assistant{% endblock %}</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 64rem; padding: 1rem; line-height: 1.5; }
-    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; }
-    footer { border-top: 1px solid #ccc; margin-top: 2rem; color: #555; font-size: .9rem; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border-bottom: 1px solid #ddd; padding: .35rem .5rem; text-align: left; vertical-align: top; }
-    fieldset { border: 1px solid #ccc; margin: 1rem 0; }
-    label { display: block; margin-top: .6rem; }
-    input, select, textarea { font: inherit; padding: .25rem; }
-    textarea, input.wide { width: 100%; box-sizing: border-box; }
+    :root { --ink: #13233f; --blue: #13315c; --bright: #1a67c9; --accent: #c4441f; --line: #d5e3f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); line-height: 1.5; font-family: "Avenir Next", system-ui, sans-serif;
+           background: linear-gradient(#cfeaff, #f7fbff 30rem) #f7fbff; min-height: 100vh; }
+    .names { position: fixed; inset: 0; z-index: -1; overflow: hidden; color: var(--bright); opacity: .045;
+             text-transform: uppercase; text-align: justify; font-size: 2.8rem; font-weight: 800; line-height: 1.8; }
+    .wrap { max-width: 68rem; margin: 0 auto; padding: 1rem 1.25rem 2rem; }
+    a { color: var(--bright); }
+    header { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 1.2rem; margin: 0; }
+    header h1 a, nav a { color: var(--ink); text-decoration: none; }
+    nav a { display: inline-block; margin-right: 1rem; font-weight: 600; }
+    main { margin-top: 1rem; }
+    footer { margin-top: 1.5rem; color: #47566f; font-size: .85rem; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    th, td { border-bottom: 1px solid var(--line); padding: .45rem .6rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+    td small, td small a { overflow-wrap: anywhere; }
+    fieldset { border: 1px solid var(--line); border-radius: 12px; background: #fff; margin: 1rem 0; }
+    label { display: block; margin-top: .6rem; font-weight: 600; }
+    input, select, textarea { font: inherit; padding: .4rem .6rem; border: 1px solid #9db8dd; border-radius: 8px; background: #fff; color: inherit; }
+    textarea, input.wide { width: 100%; }
+    button { font: inherit; font-weight: 700; padding: .45rem 1.1rem; border: 0; border-radius: 99px; background: var(--accent); color: #fff; cursor: pointer; }
     .error { background: #fdecea; border-left: 4px solid #b3261e; padding: .5rem .75rem; }
     .value { white-space: pre-wrap; }
+    /* The question page's ticket */
+    .askbar { display: flex; gap: .6rem; margin: .4rem 0; }
+    .askbar input { flex: 1; min-width: 0; padding: .75rem 1.1rem; border: 2px solid var(--bright); border-radius: 99px; }
+    .pass { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; margin-top: 1rem; background: #fff;
+            border-radius: 20px; overflow: hidden; box-shadow: 0 12px 30px rgb(26 103 201 / .2); }
+    .pass.plain { grid-template-columns: minmax(0, 1fr); }
+    /* The facts are sent first; the answer is only placed above them. */
+    .ticket { display: flex; flex-direction: column; padding: 1.2rem 1.5rem; min-width: 0; }
+    .ticket h3 { margin: .4rem 0; }
+    .route, .ticket h3, .earlier { order: 0; }
+    .waiting, .answer { order: 1; font-size: 1.15rem; font-weight: 700; margin: .4rem 0; }
+    .answer p { margin: 0; }
+    .waiting { color: #47566f; font-weight: 400; }
     .waiting:has(~ .answer) { display: none; }
+    .notes { order: 2; font-size: .85rem; padding-left: 1.1rem; }
+    .facts { order: 3; font-size: .9rem; overflow-x: auto; }
+    .route { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; font-size: 1.9rem; font-weight: 800; }
+    .route small { display: block; font-size: .75rem; font-weight: 600; color: #5b6b87; }
+    .stub { background: var(--blue); color: #fff; padding: 1.2rem; border-left: 4px dashed #cfeaff; overflow-wrap: anywhere; }
+    .stub dt { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+    .stub dd { margin: 0 0 1rem; }
+    .badge { display: inline-block; background: #fff0cc; color: #6d4700; font-weight: 700; font-size: .85rem; padding: .1rem .6rem; border-radius: 99px; }
+    /* The world map */
+    .chart { margin: 1rem 0; padding: 6px; background: #e7dcc0; border: 1px solid #8a6d3b; border-radius: 6px; }
+    .chart svg { display: block; width: 100%; height: auto; }
+    .chart figcaption { font-size: .7rem; color: #5a431d; text-align: right; }
+    .land { fill: #cbb98c; stroke: #7b5e2e; stroke-width: .6; }
+    .arc { fill: none; stroke: #9c2f1f; stroke-width: 1.2; stroke-dasharray: 4 4; }
+    .pin { fill: #9c2f1f; } .home { fill: #1f5c4a; }
+    .pin-t, .home-t { font: italic 11px Georgia, serif; fill: #2d2417; }
+    /* Destination cards and landmarks */
+    .cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
+    .cards li { background: #fff; border-radius: 16px; padding: 1rem; box-shadow: 0 4px 14px rgb(26 103 201 / .12); }
+    .cards a { font-size: 1.15rem; font-weight: 800; color: var(--ink); }
+    .cards small { display: block; color: #47566f; }
+    .art { width: 4.5rem; height: 4.5rem; fill: none; stroke: var(--bright); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .skyline { display: flex; justify-content: space-between; align-items: flex-end; overflow: hidden; margin-top: 2.5rem; border-bottom: 3px solid var(--blue); }
+    .skyline .art { flex: 0 0 auto; stroke: var(--blue); width: 5.6rem; height: 5.6rem; }
+    @media (max-width: 44rem) {
+      .pass { grid-template-columns: minmax(0, 1fr); }
+      .stub { border-left: 0; border-top: 4px dashed #cfeaff; }
+      .skyline .art { width: 3.4rem; height: 3.4rem; }
+      .pin-t, .home-t { display: none; }
+      /* One fact under another: three columns do not fit a phone. */
+      .facts table, .facts tbody, .facts tr, .facts td { display: block; }
+      .facts tr:first-child { display: none; }
+      .facts tr { border-bottom: 1px solid var(--line); padding: .4rem 0; }
+      .facts td { border: 0; padding: .1rem 0; }
+      .facts td:first-child { font-weight: 800; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1><a href="/">Global Migration Assistant</a></h1>
-    {% if member %}
-    <nav>
-      <a href="/ask">Ask</a> · <a href="/destinations">Destinations</a> · <a href="/safety">Safety scores</a> · <a href="/roles">Role tracks</a>
-      {% if member.role == "reviewer" %} · <a href="/records">Review portal</a>{% endif %}
-    </nav>
-    <form method="post" action="/signout">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-      {{ member.name }} <button>Sign out</button>
-    </form>
-    {% endif %}
-  </header>
-  <main>
-    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-    {% block content %}{% endblock %}
-  </main>
-  <footer><p>Information only, not legal, tax or medical advice. Check official sources before acting.</p></footer>
+  <div class="names" aria-hidden="true">{% for _ in range(3) %}Australia Canada Japan Germany Norway Singapore Ireland Switzerland New Zealand France Denmark Taiwan Netherlands Finland Poland Belgium {% endfor %}</div>
+  <div class="wrap">
+    <header>
+      <h1><a href="/">🌏 Global Migration Assistant</a></h1>
+      {% if member %}
+      <nav>
+        <a href="/ask">Ask</a><a href="/destinations">Destinations</a><a href="/safety">Safety scores</a><a href="/roles">Role tracks</a>
+        {% if member.role == "reviewer" %}<a href="/records">Review portal</a>{% endif %}
+      </nav>
+      <form method="post" action="/signout">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        {{ member.name }} <button>Sign out</button>
+      </form>
+      {% endif %}
+    </header>
+    <main>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    {{ skyline() }}
+    <footer><p>Information only, not legal, tax or medical advice. Check official sources before acting.</p></footer>
+  </div>
 </body>
 </html>

@@ -18,7 +18,7 @@ NOTICE = (
     "sources before acting."
 )
 UNVERIFIED = "Some of these facts are not yet verified."
-FACTS_ABOVE = "The facts are listed above."
+FACTS_BELOW = "The facts are listed below."
 # Under every money answer, however the question was worded: the word rules
 # cannot catch every way of asking about today's rate or a change over time.
 AS_PUBLISHED = (
@@ -80,7 +80,7 @@ def _money(items) -> str:
     if len(households) == 1:
         lines.append(f"This is for {households.pop()}.")
     if any("Note: " in i.text for i in items):
-        lines.append("See the note in the table above.")
+        lines.append("See the note in the table below.")
     return " ".join(lines)
 
 
@@ -104,7 +104,7 @@ def _fixed(packet: context.Packet, found) -> str | None:
         return f"The role tracks covered are: {tracks}.{fde}"
     money = all(i.measure for i in packet.items)
     if packet.table_only or (money and len(packet.items) > MAX_SENTENCES):
-        return f"The facts for {places} are in the table above."
+        return f"The facts for {places} are in the table below."
     if money:
         return _money(packet.items)
     return None
@@ -144,19 +144,19 @@ def word(
     if (sentence := _fixed(packet, found)) is not None:
         return Answer(packet, sentence, notes=shown)
     if model is None:
-        return Answer(packet, FACTS_ABOVE, dropped="no model", notes=shown)
+        return Answer(packet, FACTS_BELOW, dropped="no model", notes=shown)
 
     try:
         wording = model.chat(
             f"{WORDING}\n\n{packet.prompt()}", f"Question: {question}",
             max_tokens=WORDING_TOKENS)
     except ModelUnavailable as error:
-        return Answer(packet, FACTS_ABOVE, dropped=str(error), notes=shown)
+        return Answer(packet, FACTS_BELOW, dropped=str(error), notes=shown)
 
     # The question is not a source: a number in it does not support an answer.
     supporting = "\n".join(
         f"{i.about} {i.text} {i.label} {i.as_of or ''}" for i in packet.items)
     names = [p.name for p in facts.destinations(session)] + ["India"]
     if reason := check.problem(wording, supporting, names):
-        return Answer(packet, FACTS_ABOVE, dropped=reason, notes=shown)
+        return Answer(packet, FACTS_BELOW, dropped=reason, notes=shown)
     return Answer(packet, wording, by_model=True, notes=shown)

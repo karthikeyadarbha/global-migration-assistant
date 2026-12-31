@@ -1,11 +1,17 @@
 {% extends "base.html" %}
+{% from "_landmarks.html" import landmark %}
 {% block title %}Destinations{% endblock %}
 {% block content %}
 <h2>Destinations</h2>
-<table>
-  <tr><th>Destination</th><th>Coverage</th></tr>
+{% include "_world_map.svg" %}
+<ul class="cards">
   {% for place in places %}
-  <tr><td><a href="/destinations/{{ place.destination_id }}">{{ place.name }}</a></td><td>{{ place.coverage.replace("_", " ") }}</td></tr>
-  {% else %}<tr><td colspan="2">Not covered yet</td></tr>{% endfor %}
-</table>
+  <li>
+    {{ landmark(place.name) }}<br>
+    <a href="/destinations/{{ place.destination_id }}">{{ place.name }}</a>
+    {% if cities.get(place.name) %}<small>{{ cities[place.name]|join(" · ") }}</small>{% endif %}
+    <small>Coverage: {{ place.coverage.replace("_", " ") }}</small>
+  </li>
+  {% else %}<li>Not covered yet</li>{% endfor %}
+</ul>
 {% endblock %}
