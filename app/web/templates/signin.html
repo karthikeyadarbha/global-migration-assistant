@@ -3,7 +3,7 @@
 {% block content %}
 {% if request.app.state.guests %}
 <h2>Try the beta</h2>
-<p>Ask questions about moving abroad from India. No account is needed. Questions are recorded for 30 days to improve this beta.{% if request.app.state.outside %} They are processed by an outside AI service.{% endif %} <a href="/privacy">Privacy notice</a></p>
+<p>Ask questions about moving abroad. No account is needed. Questions are recorded for 30 days to improve this beta.{% if request.app.state.outside %} They are processed by an outside AI service.{% endif %} <a href="/privacy">Privacy notice</a></p>
 <form method="post" action="/guest">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
   <p><button>Try the beta</button></p>
