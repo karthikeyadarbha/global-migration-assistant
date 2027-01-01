@@ -101,7 +101,8 @@ docker desktop start
 docker compose up -d postgres
 sleep 15
 docker compose exec -T postgres pg_dump -U postgres -Fc \
-  --exclude-table-data=access_key --exclude-table-data=question_log gma > ~/gma.dump
+  --exclude-table-data=access_key --exclude-table-data=question_log \
+  --exclude-table-data=answer_report gma > ~/gma.dump
 scp ~/gma.dump root@<ip>:global-migration-assistant/ && rm ~/gma.dump
 ```
 
@@ -211,6 +212,8 @@ dc logs --tail 50 app
 A line with `guard model failed` means a question was checked by the word patterns alone.
 
 ### Review records
+
+Answers that people reported as wrong are on the same portal, under **Reported answers**.
 
 The public site refuses reviewer sign-in. Issue a key on the server, then open a tunnel from the **Mac** and go to <http://localhost:8002>:
 

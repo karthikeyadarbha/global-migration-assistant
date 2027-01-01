@@ -17,6 +17,9 @@
 <p>It is used to find questions that were answered badly. Entries older than {{ days }} days are deleted when the next question comes in.</p>
 <p>A message in which the app notices personal details or signs of distress is not recorded. The check can miss things, so please don't type names, phone numbers, ID numbers or health details about a person.</p>
 
+<h3>If you report a wrong answer</h3>
+<p>The question, the answer you were shown, anything you write as the right answer, the time and the same session number are kept for {{ days }} days. The people who run the app read them. What you write is not sent to an AI model and does not change any stored fact by itself.</p>
+
 <h3>Who sees your question</h3>
 {% if request.app.state.outside %}
 <p>The people who run the app can read recorded questions.</p>

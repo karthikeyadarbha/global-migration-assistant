@@ -31,6 +31,12 @@ WAIT_SECONDS = 30.0
 QUESTION_CHARS = 500
 BUSY = "Other questions are being answered. Try again in a moment."
 EMPTY = "Type a question."
+REPORT_PERSONAL = (
+    "Your report was not saved. Please leave out phone numbers, email addresses "
+    "and ID, passport or card numbers, and send it again."
+)
+TOO_MANY_REPORTS = "You have sent many reports. Try again in an hour."
+REPORTS_PER_HOUR = 10
 TOO_MANY = "You have reached the question limit for now. Try again in an hour."
 # Where the page is cut, so that the facts go out before the wording is ready.
 ANSWER_HERE = "<!--answer-->"
@@ -155,6 +161,39 @@ def queue_for(at_once: str, outside: bool) -> QuestionQueue:
         waiting=min(WAITING_LIMIT * count, MOST_WAITING), at_once=count)
 
 
+SHOWN_CHARS = 2000
+SUGGESTED_CHARS = 1000
+THANKS = "Thank you. Your report was saved, and a person will read it."
+
+
+@router.post("/ask/report")
+def report(request: Request, form: FormData = Depends(checked_form)):
+    """Keep what somebody says was wrong. It changes no fact and no answer."""
+    def text(name: str, most: int) -> str:
+        return " ".join(str(form.get(name, "")).split())[:most]
+
+    question = text("question", QUESTION_CHARS)
+    shown = text("shown", SHOWN_CHARS)
+    suggested = text("suggested", SUGGESTED_CHARS)
+    if not question:
+        return _page(request, 400, error=EMPTY)
+    written = (question, suggested)
+    if any(map(guard.distress, written)):
+        return _page(request, support=guard.SUPPORT)
+    if any(map(guard.personal, written)):
+        return _page(request, 400, error=REPORT_PERSONAL)
+    if request.app.state.reports.start(address(request)) is None:
+        return _page(request, 429, error=TOO_MANY_REPORTS)
+    visitor = request.session.setdefault("visitor_id", secrets.token_hex(8))
+    member = request.state.member
+    with request.app.state.sessions() as session:
+        question_log.report(
+            session, visitor, "guest" if member.is_guest else member.role,
+            question, shown, suggested)
+        session.commit()
+    return _page(request, thanks=THANKS)
+
+
 @router.post("/ask")
 def ask(request: Request, form: FormData = Depends(checked_form)):
     def text(value) -> str:
@@ -211,6 +250,7 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
             queue.leave()
 
     later = None
+    token = csrf_token(request)
     try:
         with sessions() as session:
             packet = context.build(
@@ -239,7 +279,10 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
 
     def parts():
         yield before
-        yield templates.get_template("_answer.html").render(answer=later.result())
+        yield templates.get_template("_answer.html").render(
+            answer=later.result(), question=question, csrf_token=token,
+            # A request the safety check flagged is not repeated back.
+            reportable=not flagged and packet.status not in ("support", "blocked"))
         yield after
 
     return StreamingResponse(

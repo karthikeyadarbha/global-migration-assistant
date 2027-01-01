@@ -1,1 +1,15 @@
 <div class="answer" role="status"><p><strong>{{ answer.wording }}</strong></p></div>
+{% if reportable %}
+<details class="report">
+  <summary>This answer is wrong</summary>
+  <form method="post" action="/ask/report">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="question" value="{{ question }}">
+    <input type="hidden" name="shown" value="{{ answer.wording }}">
+    <label for="suggested">What should the answer be? If you know, add where it can be checked.</label>
+    <textarea id="suggested" name="suggested" rows="3" maxlength="1000"></textarea>
+    <p><small>You can leave this empty. The question, the answer and what you write are kept for 30 days. Please don't include names, phone numbers or ID numbers.</small></p>
+    <button>Send report</button>
+  </form>
+</details>
+{% endif %}

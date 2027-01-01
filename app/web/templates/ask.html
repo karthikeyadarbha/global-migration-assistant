@@ -3,6 +3,7 @@
 {% block title %}Ask a question{% endblock %}
 {% block content %}
 <h2>Ask a question</h2>
+{% if thanks %}<p class="assumes" role="status">{{ thanks }}</p>{% endif %}
 {% if support %}<div class="support" role="alert"><p>{{ support }}</p></div>{% endif %}
 <form method="post" action="/ask">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

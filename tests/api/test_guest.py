@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.api import ask
 from app.api.main import create_app
+from app.core import question_log
 
 
 @pytest.fixture
@@ -76,3 +77,60 @@ def test_switching_it_off_ends_a_guest_visit(open_app):
     enter(client)
     open_app.state.guests = False
     assert client.get("/ask", follow_redirects=False).status_code == 303
+
+
+def report(client, **values):
+    data = {"csrf_token": token(client, "/ask"), "question": "Savings in Germany?",
+            "shown": "Some answer.", "suggested": "About 1 lakh, says a site."}
+    return client.post("/ask/report", data={**data, **values})
+
+
+def kept(session_factory):
+    with session_factory() as session:
+        return [(r.role, r.question, r.shown, r.suggested)
+                for r in question_log.reports(session)]
+
+
+def test_each_answer_offers_a_way_to_say_it_is_wrong(open_app):
+    client = visitor(open_app)
+    enter(client)
+    page = question(client).text
+    assert "This answer is wrong" in page and 'name="suggested"' in page
+
+
+def test_a_report_is_kept_with_the_suggested_answer(open_app, session_factory):
+    client = visitor(open_app)
+    enter(client)
+    assert "Your report was saved" in report(client).text
+    assert report(client, suggested="").status_code == 200
+    assert kept(session_factory) == [
+        ("guest", "Savings in Germany?", "Some answer.", ""),
+        ("guest", "Savings in Germany?", "Some answer.",
+         "About 1 lakh, says a site.")]
+
+
+def test_personal_details_and_distress_are_not_kept(open_app, session_factory):
+    client = visitor(open_app)
+    enter(client)
+    assert report(client, suggested="Mail me at a@example.com").status_code == 400
+    assert "14416" in report(client, suggested="I want to die").text
+    assert kept(session_factory) == []
+
+
+def test_reports_are_limited_and_need_the_form_token(open_app, session_factory):
+    client = visitor(open_app)
+    enter(client)
+    assert client.post("/ask/report", data={"question": "x"}).status_code == 403
+    codes = [report(client).status_code for _ in range(ask.REPORTS_PER_HOUR + 1)]
+    assert codes[-2:] == [200, 429]
+    assert client.get("/reports").status_code == 403  # a guest cannot read them
+
+
+def test_a_reviewer_reads_the_reports_as_text(app, issue, session_factory):
+    with session_factory() as session:
+        question_log.report(session, "v", "guest", "Q?", "A.", "<b>bold</b>")
+        session.commit()
+    client = visitor(app)
+    client.post("/signin", data={"csrf_token": token(client), "key": issue()})
+    page = client.get("/reports").text
+    assert "&lt;b&gt;bold" in page and "<b>bold" not in page

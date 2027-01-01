@@ -8,6 +8,7 @@ umask 077
 mkdir -p "$dir"
 out="$dir/gma-$(date +%F).dump"
 docker compose -f compose.server.yaml exec -T postgres \
-  pg_dump -U postgres -Fc --exclude-table-data=question_log gma > "$out.part"
+  pg_dump -U postgres -Fc --exclude-table-data=question_log \
+  --exclude-table-data=answer_report gma > "$out.part"
 mv "$out.part" "$out"
 find "$dir" -name 'gma-*.dump' -mtime +13 -delete

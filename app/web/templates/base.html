@@ -69,6 +69,8 @@
     .route, .ticket h3, .earlier { order: 0; }
     .waiting, .answer { order: 1; font-size: 1.15rem; font-weight: 700; margin: .4rem 0; }
     .answer p { margin: 0; white-space: pre-line; }
+    .report { order: 4; margin-top: .75rem; font-size: .9rem; }
+    .report summary { cursor: pointer; text-decoration: underline; }
     .choices { margin: .75rem 0; display: flex; flex-wrap: wrap; gap: .5rem; }
     .waiting { color: #6b4a5e; font-weight: 400; }
     .waiting:has(~ .answer) { display: none; }
@@ -128,7 +130,7 @@
       {% if member %}
       <nav>
         {% if member.role == "reviewer" %}
-        <a href="/ask">Ask</a><a href="/destinations">Destinations</a><a href="/safety">Safety scores</a><a href="/roles">Role tracks</a><a href="/records">Review portal</a>
+        <a href="/ask">Ask</a><a href="/destinations">Destinations</a><a href="/safety">Safety scores</a><a href="/roles">Role tracks</a><a href="/records">Review portal</a><a href="/reports">Reported answers</a>
         {% endif %}
       </nav>
       <form method="post" action="/signout">

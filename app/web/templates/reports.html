@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Reported answers{% endblock %}
+{% block content %}
+<h2>Reported answers</h2>
+<p>What people said was wrong, newest first, kept for {{ days }} days. A suggested answer is only a claim: check it against an official source before changing any record.</p>
+{% if reports %}
+<table>
+  <tr><th>When (UTC)</th><th>Question</th><th>Answer shown</th><th>Suggested answer</th></tr>
+  {% for r in reports %}
+  <tr><td>{{ r.reported_at.strftime("%d %b %Y %H:%M") }}</td><td>{{ r.question }}</td><td>{{ r.shown }}</td><td>{{ r.suggested or "(none given)" }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No reports.</p>
+{% endif %}
+{% endblock %}

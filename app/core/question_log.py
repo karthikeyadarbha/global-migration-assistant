@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import context, guard
-from app.data.models_ops import QuestionLog
+from app.data.models_ops import AnswerReport, QuestionLog
 
 KEEP = timedelta(days=30)
 NOTICE = (
@@ -29,13 +29,37 @@ def outcome(packet: context.Packet) -> str:
     return packet.status
 
 
+def _remove_old(session: Session, now: datetime) -> None:
+    for model, when in ((QuestionLog, QuestionLog.asked_at),
+                        (AnswerReport, AnswerReport.reported_at)):
+        for entry in session.scalars(select(model).where(when < now - KEEP)):
+            session.delete(entry)
+
+
+def report(session: Session, visitor_id: str, role: str, question: str,
+           shown: str, suggested: str) -> None:
+    """Keep one report of a wrong answer. The caller has checked the text for
+    personal details and distress, and commits."""
+    now = datetime.now(timezone.utc)
+    _remove_old(session, now)
+    session.add(AnswerReport(
+        reported_at=now, visitor_id=visitor_id, role=role, question=question,
+        shown=shown, suggested=suggested))
+
+
+def reports(session: Session) -> list[AnswerReport]:
+    """The reports still kept, newest first."""
+    since = datetime.now(timezone.utc) - KEEP
+    return list(session.scalars(
+        select(AnswerReport).where(AnswerReport.reported_at >= since).order_by(
+            AnswerReport.reported_at.desc(), AnswerReport.answer_report_id.desc())))
+
+
 def record(session: Session, visitor_id: str, role: str, question: str,
            packet: context.Packet) -> None:
     """Add one entry and remove those past their time. The caller commits."""
     now = datetime.now(timezone.utc)
-    old = select(QuestionLog).where(QuestionLog.asked_at < now - KEEP)
-    for entry in session.scalars(old):
-        session.delete(entry)
+    _remove_old(session, now)
     if guard.personal(question) or guard.distress(question):
         return
     session.add(QuestionLog(

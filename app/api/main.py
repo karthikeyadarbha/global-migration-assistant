@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app.api import ask, auth, browse, public, records
+from app.api import ask, auth, browse, public, records, reports
 from app.api.headers import Guarded
 from app.api.security import (
     QUESTION_WINDOW,
@@ -52,6 +52,7 @@ def create_app() -> FastAPI:
     if per_hour < 1:
         raise RuntimeError("Set GUEST_QUESTIONS_PER_HOUR to 1 or more.")
     app.state.guest_questions = AttemptLimit(per_hour, QUESTION_WINDOW)
+    app.state.reports = AttemptLimit(ask.REPORTS_PER_HOUR, QUESTION_WINDOW)
     model = from_env()  # none: the pages still work
     app.state.model = CachingModel(model) if model else None
     app.state.guard = guardian.from_env()  # none: the word patterns alone
@@ -77,6 +78,7 @@ def create_app() -> FastAPI:
     app.include_router(public.router)
     app.include_router(auth.router)
     app.include_router(records.router)
+    app.include_router(reports.router)
     app.include_router(browse.router)
     app.include_router(ask.router)
     # Pictures only, the same for everyone: no sign-in needed.

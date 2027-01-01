@@ -182,4 +182,6 @@ def test_app_role_can_remove_a_logged_question_but_not_change_it(app_engine):
         app_engine,
         "UPDATE question_log SET question = 'something else'",
         "TRUNCATE question_log",
+        "UPDATE answer_report SET question = 'something else'",
+        "TRUNCATE answer_report",
     )

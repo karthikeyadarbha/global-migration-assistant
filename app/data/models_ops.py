@@ -67,3 +67,19 @@ class QuestionLog(Base):
     role: Mapped[str] = mapped_column(String(20))
     question: Mapped[str] = mapped_column(Text)
     outcome: Mapped[str] = mapped_column(String(40))
+
+
+class AnswerReport(Base):
+    """An answer somebody said was wrong. Removed after a while, as questions are."""
+
+    __tablename__ = "answer_report"
+    audited = False
+
+    answer_report_id: Mapped[int] = mapped_column(primary_key=True)
+    reported_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    visitor_id: Mapped[str] = mapped_column(String(16))
+    role: Mapped[str] = mapped_column(String(20))
+    question: Mapped[str] = mapped_column(Text)
+    shown: Mapped[str] = mapped_column(Text)
+    # What the person says the answer should be; may be empty. Never a fact.
+    suggested: Mapped[str] = mapped_column(Text)
