@@ -2,7 +2,7 @@
 
 Run with: python -m app.data.visa_routes --actor "Your name"
 
-The figures were read from official pages on or before 31 December 2026. Every
+The figures were read from official pages on or before 1 January 2027. Every
 record is added as unverified, so a tester sees none of it until a reviewer has
 matched it against the page in the portal and approved it. Running this again
 adds only what is missing; change an existing record in the portal.
@@ -438,6 +438,264 @@ ROUTES += (
         _UK_VISIT,
         (
             _need("Longest stay per visit, in months", _UK_VISIT, "6"),
+        ),
+    ),
+)
+
+
+# Read on 1 January 2027. Only what was on a page read is stored.
+_NEW = date(2027, 1, 1)
+_USCIS = "https://www.uscis.gov/working-in-the-united-states"
+_H1B = _source(
+    f"{_USCIS}/h-1b-specialty-occupations",
+    "U.S. Citizenship and Immigration Services",
+    "H-1B Specialty Occupations (reviewed 21 September 2026)", date(2026, 9, 21))
+_H1B_REG = _source(
+    f"{_USCIS}/temporary-workers/h-1b-specialty-occupations/"
+    "h-1b-electronic-registration-process",
+    "U.S. Citizenship and Immigration Services",
+    "H-1B Electronic Registration Process", date(2026, 9, 21))
+
+
+def _l1(page: str, name: str):
+    return _source(
+        f"{_USCIS}/temporary-workers/{page}",
+        "U.S. Citizenship and Immigration Services",
+        f"{name} (reviewed 31 August 2026)", date(2026, 8, 31))
+
+
+_L1B = _l1("l-1b-intracompany-transferee-specialized-knowledge", "L-1B")
+_IE = (
+    "https://enterprise.gov.ie/en/What-We-Do/Workplace-and-Skills/"
+    "Employment-Permits/Permit-Types"
+)
+
+
+def _ie(page: str, name: str):
+    return _source(
+        f"{_IE}/{page}/",
+        "Department of Enterprise, Ireland",
+        f"{name} (no date on the page; read 1 January 2027)", _NEW)
+
+
+_CSEP = _ie("Critical-Skills-Employment-Permit", "Critical Skills Employment Permit")
+_GEP = _ie("General-Employment-Permit", "General Employment Permit")
+_UAE = (
+    "https://u.ae/ar/information-and-services/visa-and-emirates-id/Types-of-visas"
+)
+_UAE_WORK = _source(
+    f"{_UAE}/residence-visa-for-working-in-the-uae",
+    "Government of the United Arab Emirates",
+    "Residence visa for working in the UAE, Arabic page", date(2026, 9, 28))
+_UAE_GREEN = _source(
+    f"{_UAE}/Investor-visa/Green-visa",
+    "Government of the United Arab Emirates",
+    "Green visa, Arabic page", date(2026, 3, 2))
+_NZ = "https://www.immigration.govt.nz"
+_NZ_AEWV = _source(
+    f"{_NZ}/new-zealand-visas/visas/visa/accredited-employer-work-visa",
+    "Immigration New Zealand",
+    "Accredited Employer Work Visa (no date on the page; read 1 January 2027)",
+    _NEW)
+_NZ_STR = _source(
+    f"{_NZ}/visas/straight-to-residence-visa/",
+    "Immigration New Zealand",
+    "Straight to Residence Visa (no date on the page; read 1 January 2027)", _NEW)
+_JETRO = _source(
+    "https://www.jetro.go.jp/hrportal/forprofessionals/status_of_residence.html",
+    "Japan External Trade Organization (JETRO)",
+    "Status of residence, Japanese page (no date; read 1 January 2027)", _NEW)
+
+ROUTES += (
+    (
+        "United States",
+        dict(
+            route_type="work",
+            name="H-1B specialty occupation",
+            purpose="Temporary work for a US employer in a specialty occupation.",
+            criteria=(
+                "A job needing a bachelor's degree or higher in a directly "
+                "related field. The employer files the petition and must pay at "
+                "least the required wage for the job and area. Capped visas are "
+                "allotted after an employer registers in a yearly selection. A "
+                "USD 100,000 payment has applied to some petitions for people "
+                "outside the US since 21 September 2025; court cases affect it, "
+                "so check its current status. Admission for up to 3 years, 6 in "
+                "total, with exceptions."
+            ),
+            dependant_rules=(
+                "A spouse and unmarried children under 21 may come as H-4. Some "
+                "H-4 spouses may be allowed to work."
+            ),
+            fees="Registration USD 215; petition and other fees are extra.",
+        ),
+        _H1B,
+        (
+            _need("Registration fee", _H1B_REG, "215", "USD", "once"),
+        ),
+    ),
+    (
+        "United States",
+        dict(
+            route_type="work",
+            name="L-1 intracompany transfer",
+            purpose="A transfer to a US office of the same employer.",
+            criteria=(
+                "Generally 1 continuous year of work for the employer abroad in "
+                "the last 3 years. L-1A is for managers and executives, up to 7 "
+                "years; L-1B is for specialised knowledge, up to 5 years."
+            ),
+            dependant_rules=(
+                "A spouse and children under 21 may come as L-2. An L-2S spouse "
+                "may work."
+            ),
+        ),
+        _L1B,
+        (),
+    ),
+    (
+        "Ireland",
+        dict(
+            route_type="work",
+            name="Critical Skills Employment Permit",
+            purpose="Work in a highly skilled occupation, such as ICT.",
+            criteria=(
+                "A job offer of at least 2 years. At least EUR 40,904 a year with "
+                "a relevant degree in a listed shortage occupation (EUR 36,848 if "
+                "the degree was awarded in the last 12 months), or over EUR "
+                "68,911 for any eligible occupation. The date these amounts took "
+                "effect is not shown on the page. Long-term residence can be "
+                "applied for after 60 months of residence permission."
+            ),
+            dependant_rules=(
+                "Family may join; a partner can apply for a free employment permit."
+            ),
+            fees="EUR 1,000.",
+            years_to_pr=Decimal("5"),
+        ),
+        _CSEP,
+        (
+            _need("Minimum salary with a relevant degree, shortage occupation",
+                  _CSEP, "40904", "EUR", "year"),
+        ),
+    ),
+    (
+        "Ireland",
+        dict(
+            route_type="work",
+            name="General Employment Permit",
+            purpose="Work in occupations not covered by the critical skills permit.",
+            criteria=(
+                "Usually at least EUR 36,605 a year, and the employer must in "
+                "most cases have advertised the job first. Up to 24 months, "
+                "extendable by 3 years. Long-term residence can be applied for "
+                "after 5 years."
+            ),
+            dependant_rules=(
+                "Partners and dependants get no dependant employment permit; they "
+                "must apply for permission in their own right."
+            ),
+            fees="EUR 500 up to 6 months; EUR 1,000 for 6 to 24 months.",
+            years_to_pr=Decimal("5"),
+        ),
+        _GEP,
+        (
+            _need("Minimum salary, usual", _GEP, "36605", "EUR", "year"),
+        ),
+    ),
+    (
+        "Dubai",
+        dict(
+            route_type="work",
+            name="UAE work residence visa",
+            purpose="Live in the UAE while working for an employer there.",
+            criteria=(
+                "The employer applies. Valid for 2 years and renewable. No route "
+                "to permanent residence is stated."
+            ),
+        ),
+        _UAE_WORK,
+        (),
+    ),
+    (
+        "Dubai",
+        dict(
+            route_type="work",
+            name="UAE Green visa",
+            purpose=(
+                "5 years of renewable residence without a local sponsor, for "
+                "skilled workers, the self-employed and investors."
+            ),
+            criteria=(
+                "Salary and qualification conditions were not confirmed; check "
+                "the official page. No route to permanent residence is stated."
+            ),
+            dependant_rules="A spouse and children can be sponsored.",
+        ),
+        _UAE_GREEN,
+        (),
+    ),
+    (
+        "New Zealand",
+        dict(
+            route_type="work",
+            name="Accredited Employer Work Visa",
+            purpose="Work for an accredited New Zealand employer.",
+            criteria=(
+                "A job offer of at least 30 hours a week, and 2 years of relevant "
+                "experience or a level 4 qualification. Pay and English rules "
+                "depend on the job. Up to 5 years for most jobs. Can lead to a "
+                "resident visa."
+            ),
+            dependant_rules=(
+                "Family cannot be included; a partner and children may be able "
+                "to apply for their own visas."
+            ),
+            fees="From NZD 1,540.",
+            processing_time="80% within 5.5 weeks.",
+        ),
+        _NZ_AEWV,
+        (),
+    ),
+    (
+        "New Zealand",
+        dict(
+            route_type="work",
+            name="Straight to Residence (Green List Tier 1)",
+            purpose="Residence from the start for a job on the Green List, Tier 1.",
+            criteria=(
+                "Aged 55 or under, with a job or offer from an accredited "
+                "employer on Tier 1 of the Green List, meeting its pay and "
+                "qualification rules, and able to speak English. Whether a given "
+                "IT role is on Tier 1 was not confirmed. A permanent resident "
+                "visa can be applied for after 2 years."
+            ),
+            dependant_rules=(
+                "A partner and dependent children aged 24 or under can be included."
+            ),
+            fees="From NZD 6,450.",
+            processing_time="80% within 4 months.",
+            years_to_pr=Decimal("0"),
+        ),
+        _NZ_STR,
+        (),
+    ),
+    (
+        "Japan",
+        dict(
+            route_type="work",
+            name="Highly Skilled Professional (points)",
+            purpose="A points-based status with several preferences.",
+            criteria=(
+                "At least 70 points. With 80 points or more, permanent residence "
+                "can be applied for after 1 year of residence. How points are "
+                "counted was not read. This comes from JETRO's summary, not the "
+                "immigration agency's own page: check that before relying on it."
+            ),
+        ),
+        _JETRO,
+        (
+            _need("Points, at least", _JETRO, "70"),
         ),
     ),
 )
