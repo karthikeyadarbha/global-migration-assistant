@@ -20,8 +20,10 @@ x-settings: &settings
   DATABASE_URL: postgresql+psycopg://gma_app:${GMA_APP_PASSWORD:?}@postgres:5432/gma
   SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET}
   AUDIT_LOG: "on"
-  # Empty until there is a machine to run the models.
+  # Empty: the Ask page cannot answer. A hosted model also needs the key.
   MODEL_URL: ${MODEL_URL:-}
+  MODEL_NAME: ${MODEL_NAME:-local}
+  MODEL_API_KEY: ${MODEL_API_KEY:-}
   GUARD_URL: ${GUARD_URL:-}
 
 services:

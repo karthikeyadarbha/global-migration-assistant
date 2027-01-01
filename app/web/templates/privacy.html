@@ -2,7 +2,7 @@
 {% block title %}Privacy{% endblock %}
 {% block content %}
 <h2>Privacy notice</h2>
-<p>Last updated 31 December 2026. This is a free beta, for trial use.</p>
+<p>Last updated 1 January 2027. This is a free beta, for trial use.</p>
 
 <h3>Who runs it</h3>
 <p>{% if operator %}{{ operator }}.{% else %}The person who shared the link with you.{% endif %}
@@ -18,7 +18,19 @@
 <p>A message in which the app notices personal details or signs of distress is not recorded. The check can miss things, so please don't type names, phone numbers, ID numbers or health details about a person.</p>
 
 <h3>Who sees your question</h3>
+{% if request.app.state.outside %}
+<p>The people who run the app can read recorded questions.</p>
+<p>To understand your question, write some answers and check it is safe to answer, the app sends it, with up to three earlier questions from the same visit, to <a href="https://openrouter.ai/privacy" rel="noopener noreferrer" target="_blank">OpenRouter</a>, an outside company, which passes it to a company that runs the AI model (at present CoreWeave). This includes messages about distress or self-harm. These companies may process it outside India.</p>
+<ul>
+  <li>We ask only for model providers that do not keep what is sent or train on it.</li>
+  <li>OpenRouter says it does not store questions or answers unless an account chooses that, and does not train models on them. It keeps details such as size and timing, sorts a small sample into categories without names, and checks all requests for child sexual abuse material, which it may keep and report.</li>
+  <li>A question in which the app notices contact or ID details is not sent. The check can miss things, and does not look for names.</li>
+  <li>Your name, email and internet address are not added to what is sent.</li>
+</ul>
+<p>Your question is not sold or used for advertising.</p>
+{% else %}
 <p>The people who run the app can read recorded questions. AI models run by this service read your question to answer it and to check it is safe to answer. It is not sent to an outside AI company, and it is not sold or used for advertising.</p>
+{% endif %}
 
 <h3>Cookie and internet address</h3>
 <ul>

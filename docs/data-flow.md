@@ -24,7 +24,8 @@ flowchart LR
 ```
 
 - The model never reads the database. It gets the question and, for wording, the facts code chose.
-- Questions and answers are not written to the database or the logs. The browser holds the last three questions.
+- Questions are kept for 30 days to improve the beta, unless they show distress or personal details. Answers are not kept. The browser holds the last three questions.
+- On the public server, Granite runs at OpenRouter, not on llama-server: the question and up to three earlier ones leave the server. Contact or ID details are not sent, there is no Guardian, and Granite also checks for forgery requests.
 - Testers and visitors see only the Ask page, without sources or status.
 
 ## Sequence: one question

@@ -155,9 +155,11 @@ def ask(request: Request, form: FormData = Depends(checked_form)):
     over = request.state.member.is_guest and (
         request.app.state.guest_questions.spent(address(request)))
     state = request.app.state
+    # Contact or ID details are never sent to an outside company.
+    withheld = over or (state.outside and guard.personal(question))
     flagged = screen.screen(
         None if over else state.guard, question,
-        None if over else state.judge) if question else None
+        None if withheld else state.judge) if question else None
     if flagged == "distress":
         return _page(
             request, earlier=earlier[-context.HISTORY_TURNS:],

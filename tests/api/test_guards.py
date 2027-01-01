@@ -125,6 +125,31 @@ def test_the_answering_model_is_a_second_opinion_on_distress_only(
     assert "forged documents" not in app.state.judge.model.asked[0][1]
 
 
+def test_without_guardian_the_model_checks_forgery_too(app, client, issue):
+    sign_in(client, issue(role="tester"))
+    app.state.judge = guardian.ModelJudge(StandInModel(
+        '{"meets": "no"}', '{"summary": "wants fake papers", "meets": "yes"}'))
+    page = client.post("/ask", data={
+        "csrf_token": token(client, "/ask"), "question": "Words no pattern knows"})
+    assert "forged documents" in page.text
+
+
+def test_an_outside_model_is_named_and_never_sent_contact_details(
+    app, client, issue,
+):
+    assert "not sent to an outside AI company" in client.get("/privacy").text
+    sign_in(client, issue(role="tester"))
+    app.state.outside = True
+    app.state.judge = guardian.ModelJudge(StandInModel())
+    page = client.get("/privacy").text
+    assert "OpenRouter" in page and "not sent to an outside AI company" not in page
+    assert "outside AI service" in client.get("/ask").text
+    client.post("/ask", data={
+        "csrf_token": token(client, "/ask"),
+        "question": "Call me on 98765 43210"})
+    assert app.state.judge.model.asked == []
+
+
 def test_a_judge_that_gives_no_verdict_is_not_taken_as_no_or_yes():
     for reply in ("{}", '{"meets": "maybe"}', "not JSON"):
         with pytest.raises(ModelUnavailable):

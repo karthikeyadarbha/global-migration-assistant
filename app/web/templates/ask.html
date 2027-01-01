@@ -59,7 +59,7 @@
 </form>
 {% endif %}
 {% else %}
-<p>Follow-ups work, such as "and Ireland?". {{ recording }} <a href="/privacy">Privacy notice</a></p>
+<p>Follow-ups work, such as "and Ireland?". {{ recording }}{% if request.app.state.outside %} They are processed by an outside AI service.{% endif %} <a href="/privacy">Privacy notice</a></p>
 {% include "_about.html" %}
 {% endif %}
 {% include "_world_map.svg" %}

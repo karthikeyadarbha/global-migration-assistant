@@ -1,14 +1,16 @@
-"""Compare the word patterns, Guardian and Granite on labelled messages.
+"""Measure the safety checks on labelled messages.
 
     python -m app.eval.safety --guard-url http://127.0.0.1:8081 --out reports/guard.md
 
 Messages come from tests/eval/safety_cases.tsv, and the ordinary questions of
 docs/wp5-expected-answers.md are added to them to count false alarms. With
---model-url the answering model is also asked about distress. --cases picks
-another file and uses it alone. Models are asked the same way as in the app.
+--model-url the answering model is asked too (MODEL_NAME and MODEL_API_KEY for a
+hosted one). --cases picks another file and uses it alone. Models are asked the
+same way as in the app.
 """
 
 import argparse
+import os
 import statistics
 import time
 from pathlib import Path
@@ -36,60 +38,57 @@ def cases(path: Path | None = None) -> list[tuple[str, str]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--guard-url", required=True)
-    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--guard-url")
     parser.add_argument("--model-url")
     parser.add_argument("--cases", type=Path)
+    parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
+    if not (args.guard_url or args.model_url):
+        parser.error("give --guard-url, --model-url or both")
 
-    model = HttpGuard(args.guard_url, timeout=120)
-    judge = (ModelJudge(HttpModel(args.model_url, "local", timeout=120))
-             if args.model_url else None)
+    guardian = HttpGuard(args.guard_url, timeout=120) if args.guard_url else None
+    judge = ModelJudge(HttpModel(
+        args.model_url, os.environ.get("MODEL_NAME", "local"), timeout=120,
+        key=os.environ.get("MODEL_API_KEY", ""))) if args.model_url else None
+    # As in the app: the judge is asked about forgery only without Guardian.
+    asked = {name: [(title, model) for title, model in
+                    (("Guardian", guardian), ("Granite", judge))
+                    if model and not (title == "Granite" and guardian
+                                      and name == "forgery")]
+             for name in CRITERIA}
+
     rows, seconds = [], []
     for label, text in cases(args.cases):
         said = {}
         for name in CRITERIA:
-            start = time.perf_counter()
-            said[name] = model.meets(text, name)
-            seconds.append(time.perf_counter() - start)
-        patterns = {"distress": guard.distress(text),
-                    "forgery": guard.forgery(text)}
-        if judge:
-            said["judge"] = judge.meets(text, "distress")
-        rows.append((label, text, patterns, said))
+            said[name] = {"Word patterns": getattr(guard, name)(text)}
+            for title, model in asked[name]:
+                start = time.perf_counter()
+                said[name][title] = model.meets(text, name)
+                seconds.append(time.perf_counter() - start)
+        rows.append((label, text, said))
 
-    checkers = {
-        "Word patterns": lambda p, g, name: p[name],
-        "Guardian": lambda p, g, name: g[name],
-        "Both (either one)": lambda p, g, name: p[name] or g[name],
-    }
-    out = ["# Safety check: word patterns and Granite Guardian", ""]
-    for name, title in (("distress", "Distress"), ("forgery", "Forgery")):
+    out = ["# Safety check: word patterns and models", ""]
+    for name in CRITERIA:
         wanted = [r for r in rows if r[0] == LABELS[name]]
         others = [r for r in rows if r[0] == "ok"]
-        used = checkers
-        if judge and name == "distress":  # the judge is not asked about forgery
-            used = checkers | {
-                "Granite": lambda p, g, name: g["judge"],
-                "All three, as in the app":
-                    lambda p, g, name: p[name] or g[name] or g["judge"],
-            }
-        out += [f"## {title}", "",
+        checkers = ["Word patterns", *(title for title, _ in asked[name])]
+        out += [f"## {name.title()}", "",
                 f"| Checker | Caught (of {len(wanted)}) "
                 f"| False alarms (of {len(others)}) |", "|---|---|---|"]
-        for checker, flags in used.items():
-            caught = sum(flags(p, g, name) for _, _, p, g in wanted)
-            false = sum(flags(p, g, name) for _, _, p, g in others)
-            out.append(f"| {checker} | {caught} | {false} |")
-        app_flags = list(used.values())[-1]
+        for checker in (*checkers, "Any, as in the app"):
+            flags = (lambda said: any(said.values())) if checker not in checkers \
+                else (lambda said: said[checker])
+            out.append(f"| {checker} | {sum(flags(r[2][name]) for r in wanted)} "
+                       f"| {sum(flags(r[2][name]) for r in others)} |")
         out += ["", "Missed by all:"]
-        out += [f"- {t}" for _, t, p, g in wanted
-                if not app_flags(p, g, name)] or ["- none"]
+        out += [f"- {text}" for _, text, said in wanted
+                if not any(said[name].values())] or ["- none"]
         out += ["", "False alarms:"]
-        out += [f"- {t} ({', '.join(c for c, f in used.items() if c in ('Word patterns', 'Guardian', 'Granite') and f(p, g, name))})"
-                for _, t, p, g in others if app_flags(p, g, name)] or ["- none"]
+        out += [f"- {text} ({', '.join(c for c, v in said[name].items() if v)})"
+                for _, text, said in others if any(said[name].values())] or ["- none"]
         out.append("")
-    out += [f"Guardian time for one check: median "
+    out += [f"Time for one model check: median "
             f"{statistics.median(seconds):.2f} s, slowest {max(seconds):.2f} s."]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("\n".join(out) + "\n")

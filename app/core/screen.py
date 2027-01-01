@@ -1,8 +1,9 @@
 """The safety check on a question: word patterns, then the models.
 
-Any one is enough. The guard model is asked about distress and forgery, and the
-answering model (the judge) about distress only: on forgery it did worse. If
-neither can be reached, the patterns still apply.
+Any one is enough. The guard model is asked about distress and forgery. The
+answering model (the judge) is asked about distress, and about forgery only when
+there is no guard model, as it did worse there. If neither can be reached, the
+patterns still apply.
 """
 
 import logging
@@ -39,6 +40,7 @@ def screen(
     # An attempt to override the rules has its own refusal.
     if guard.overrides_rules(question):
         return None
-    if guard.forgery(question) or _asked(model, question, "forgery"):
+    second = model if model is not None else judge
+    if guard.forgery(question) or _asked(second, question, "forgery"):
         return "forgery"
     return None
