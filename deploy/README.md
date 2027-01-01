@@ -165,6 +165,13 @@ The key lives only in the server's `.env`. Never commit it or paste it into a ch
   ```
 
   Compare with "Safety check results" in `docs/beta-go-live.md`. Run it again whenever the model or its wording changes.
+- **Test questions against the hosted model. Mac.** It uses the Mac's database and asks for the key:
+
+  ```sh
+  sh scripts/test-hosted-eval.sh
+  ```
+
+  The report is `reports/eval_hosted.md`. It lists each question that did not behave as expected.
 - Open `/privacy`: it should name OpenRouter, you and your contact address.
 - On a phone using mobile data, tap **Try the beta** and ask a money question and a safety question.
 - Restore a backup once (below).
