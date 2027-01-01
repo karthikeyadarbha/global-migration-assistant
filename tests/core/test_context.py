@@ -783,3 +783,20 @@ def test_savings_answers_show_the_spending_behind_them(session):
     packet = ask(session, "How much can I save in Singapore?", subject="savings")
     assert [i.measure for i in packet.items] == ["savings", "spending"]
     assert "633,000 to 762,000" in packet.items[1].amount
+
+
+@pytest.mark.parametrize("other_place", [False, True])
+def test_a_salary_question_about_a_region_shows_pay_there_only(session, other_place):
+    packet = ask(session, "How much of salary can be earned in Europe?",
+                 subject="money", other_place=other_place)
+    assert {i.measure for i in packet.items} == {"gross_pay"}
+    places = {i.about for i in packet.items}
+    assert "Germany" in places and "United Kingdom" in places
+    assert not places & {"Singapore", "Dubai", "Canada", "India"}
+    assert "Only European destinations are shown." in answer.notes(packet)
+
+
+def test_a_region_narrows_safety_too(session):
+    packet = ask(session, "How safe is Asia?", subject="safety", type="text")
+    assert {i.about for i in packet.items} <= {
+        "Hong Kong", "Japan", "Singapore", "Taiwan"}

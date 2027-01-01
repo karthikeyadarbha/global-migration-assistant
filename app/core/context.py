@@ -976,9 +976,22 @@ def _build(
     if reason:
         message, offer = DECLINES[reason]
         return Packet("declined", understood, message, offer)
-    if reply.get("other_place") is True and not understood.destinations:
+    # "In Europe" names several destinations, not one that is missing.
+    region = None if understood.destinations else vocabulary.region(question)
+    if reply.get("other_place") is True and not (
+            understood.destinations or region):
         return Packet("not_covered", understood, "That destination is not covered.")
+    # "What salary in Europe?" asks for pay, not for every money figure.
+    measure = vocabulary.rank_measure(question)
+    if understood.subject == "money" and measure in MEASURES:
+        understood = replace(understood, subject=measure)
     items = tuple(_gather(session, names, understood, question, today, show))
+    among = ""
+    if region:
+        label, places = region
+        outside = set(names.values()) - set(places)
+        items = tuple(i for i in items if i.about not in outside)
+        among = f"Only {label} destinations are shown."
     if not items:
         return Packet("not_covered", understood, NOT_COVERED)
     return Packet(
@@ -986,5 +999,6 @@ def _build(
         roles_line=any(i.category == "money" for i in items),
         rate_line=rate_line if any(i.category == "money" for i in items) else "",
         cities=_cities_behind(question, history, names, understood),
-        caveat=_caveat(question, history, items),
+        caveat=" ".join(filter(None, (
+            among, _caveat(question, history, items)))),
     )
