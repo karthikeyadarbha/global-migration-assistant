@@ -66,9 +66,20 @@ _PAY = re.compile(
     r"income|package|ctc|wages?)\b",
     re.IGNORECASE,
 )
+# The figures are for one earner, two adults and one child. These say otherwise.
+_NUMBER = r"(?:one|two|three|four|five|six|seven|eight|\d{1,2})"
+_NOT_THREE = r"(?:one|two|four|five|six|seven|eight|(?!3\b)\d{1,2})"
 _HOUSEHOLD = re.compile(
-    r"\b(single person|single professional|bachelor|unmarried|no (?:kids|children)|"
-    r"(?:two|three|four|2|3|4) (?:kids|children)|dual[- ]income|both (?:of us )?work)\b",
+    rf"\b(?:(?:family|household) of {_NOT_THREE}|"
+    rf"(?:household|family) size (?:of |is )?{_NOT_THREE}|"
+    r"single (?:person|professional|parent|adult|man|woman)|bachelor|unmarried|"
+    r"just me|(?:live|living|moving) alone|no (?:kids|children)|"
+    r"(?:two|three|four|five|six|[2-9]) (?:kids|children)|"
+    r"(?:one|1|three|four|[3-9]) adults|"
+    r"couple(?! (?:with|and) (?:a|one|1) (?:child|kid))(?! of)|"
+    r"dual[- ](?:income|earner)s?|two (?:incomes|earners)|"
+    r"both (?:of us |adults |partners )?(?:work\w*|earn\w*)|"
+    r"(?:spouse|wife|husband|partner) (?:also|will also) (?:works?|earns?))\b",
     re.IGNORECASE,
 )
 _PREDICTION = re.compile(

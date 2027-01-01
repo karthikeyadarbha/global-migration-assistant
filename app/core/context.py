@@ -38,9 +38,11 @@ DECLINES = {
         "and a destination.",
     ),
     "household": (
-        "Published figures are only for one earner with a spouse and one child.",
-        "Those figures, described as being for that family. Or give your monthly "
-        "take-home pay and a destination.",
+        "Published figures are only for one earner with a spouse and one child. "
+        "They are not recalculated for other households.",
+        "Gross pay, which does not depend on the household, IT domains and "
+        "safety scores, or the figures for that family of three. Or give your "
+        "monthly take-home pay and a destination.",
     ),
     "prediction": (
         "I can't judge whether a visa or an application will succeed.",
@@ -122,9 +124,12 @@ _ROLES = ("architect, analyst, senior engineer and AI/FDE roles, with no "
 def assumption(items) -> str:
     """Who the money figures assume, said above every money answer."""
     households = list(dict.fromkeys(i.household for i in items if i.household))
+    if not households:  # gross pay alone, which any household may read
+        return f"One earner's pay; {_ROLES}. Yours may differ."
     who = (households[0] if len(households) == 1
            else "households that differ (see each figure)")
-    return f"Assumes {who}; {_ROLES}. Yours may differ."
+    return (f"Assumes {who}; {_ROLES}. Yours may differ: say your household "
+            "size if it does.")
 MAX_ITEMS = 12
 MAX_CHARS = 4000
 HISTORY_TURNS = 3
@@ -162,6 +167,7 @@ class Understood:
     subject: str
     destinations: tuple[int, ...]
     level: str | None
+    other_household: bool = False
 
 
 # The scores are for everyone: nothing stored measures safety for women.
@@ -365,7 +371,14 @@ def _checked(
     if pay and level and not visa_rule:
         reason = "seniority"
     elif pay and vocabulary.other_household(said):
-        reason = "household"
+        # Gross pay is the same for any household; the rest is not.
+        measure = vocabulary.rank_measure(question)
+        if measure == "gross_pay" or (
+                measure is None and understood.subject in ("money", "gross_pay")):
+            understood = replace(
+                understood, subject="gross_pay", other_household=True)
+        else:
+            reason = "household"
     elif vocabulary.asks_prediction(question):
         reason = "prediction"
     elif vocabulary.asks_ranking(question) and not _WEATHER.search(question):
@@ -401,6 +414,20 @@ def _item(about, category, text, evidence) -> Item:
     return Item(about, category, text, evidence.label, evidence.warnings,
                 evidence.link, evidence.locator, evidence.as_of,
                 evidence.owner, evidence.clickable)
+
+
+GROSS_ONLY = (
+    "Only gross pay is shown: it is one earner's pay and does not depend on your "
+    "household. Tax, take-home, savings and cash needed are published only for "
+    "one earner with a spouse and one child."
+)
+
+
+def _for_any_household(items) -> tuple[Item, ...]:
+    """Gross pay without the family it was published beside."""
+    return tuple(
+        replace(i, household="", text=i.text.replace(f" (for {i.household})", ""))
+        for i in items)
 
 
 def _spending(figures):
@@ -1105,6 +1132,9 @@ def _build(
         if not items:
             return Packet("not_covered", understood, NOT_COVERED)
         how = among + how
+        if understood.other_household:
+            items = _for_any_household(items)
+            how = f"{GROSS_ONLY}\n{how}"
         return Packet(
             "facts", understood, items=items, ranking=how, rate_line=rate_line,
             caveat=_caveat(question, history, items),
@@ -1131,6 +1161,9 @@ def _build(
         among = f"Only {label} destinations are shown."
     if not items:
         return Packet("not_covered", understood, NOT_COVERED)
+    if understood.other_household:
+        items = _for_any_household(items)
+        among = " ".join(filter(None, (among, GROSS_ONLY)))
     return Packet(
         "facts", understood, items=items,
         roles_line=any(i.category == "money" for i in items),

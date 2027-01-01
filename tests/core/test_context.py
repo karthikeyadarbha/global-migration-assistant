@@ -891,3 +891,26 @@ def test_how_soon_is_not_a_prediction(session):
     packet = ask(session, "Can I get a green card quickly in the US?",
                  type="decline", subject="visa", decline="prediction")
     assert packet.status != "declined"
+
+
+def test_gross_pay_is_shown_for_any_household(session):
+    packet = ask(session, "What gross salary would a family of four see in Germany?",
+                 subject="gross_pay")
+    assert packet.status == "facts"
+    assert {i.measure for i in packet.items} == {"gross_pay"}
+    assert not any(i.household for i in packet.items)
+    assert "(for " not in text(packet)
+    assert context.GROSS_ONLY in packet.caveat
+    assert context.assumption(packet.items).startswith("One earner's pay")
+
+
+def test_money_for_another_household_shows_gross_pay_alone(session):
+    packet = ask(session, "Show the money figures in Germany for a couple.",
+                 subject="money")
+    assert {i.measure for i in packet.items} == {"gross_pay"}
+
+
+def test_savings_for_another_household_are_still_declined(session):
+    packet = ask(session, "How much would a family of five save in Germany?",
+                 subject="savings")
+    assert packet.status == "declined" and not packet.items

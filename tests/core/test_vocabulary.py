@@ -129,3 +129,22 @@ def test_a_question_about_a_past_rate(question, code):
 ])
 def test_other_questions_are_not_about_a_past_rate(question):
     assert vocabulary.rate_history(question) is None
+
+
+@pytest.mark.parametrize("question", [
+    "What would a family of four save?", "For a household of 5, what is left?",
+    "What would a couple save?", "I am single, just me, what would I save?",
+    "We have 2 kids", "Both of us work", "My wife also works", "A dual-earner home",
+])
+def test_another_household_is_recognised(question):
+    assert vocabulary.other_household(question)
+
+
+@pytest.mark.parametrize("question", [
+    "What would a family of three save?", "For a family of 3, what is left?",
+    "What would a couple with one child save?", "We are 2 adults and 1 child",
+    "Can my spouse work there?", "Which places let a family save the most?",
+    "What happens after a couple of years?",
+])
+def test_the_published_household_is_not_another_one(question):
+    assert not vocabulary.other_household(question)

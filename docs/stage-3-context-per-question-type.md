@@ -40,6 +40,10 @@ The money figures are for the PDF’s target roles (architect, analyst, senior e
 
 A question on how a currency has moved against the rupee is answered by code from the European Central Bank's rates, comparing the latest with one and five years earlier (test questions 28 and 401). It makes no forecast. Without past rates loaded it is declined as before. Pay, rent and savings still have no history.
 
+## Household size (added 1 January 2027)
+
+The default is the published household: one earner, two adults and one child. It is said above every money answer. Code reads another size or make-up from the question. Gross pay is then shown, as it does not depend on the household. Tax, take-home, savings and cash needed are declined: no cost figures are stored to recalculate them, and none are estimated.
+
 ## Decisions taken at freeze
 
 | Question | Decision |
