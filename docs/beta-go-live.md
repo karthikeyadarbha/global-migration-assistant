@@ -1,48 +1,36 @@
 # Beta go-live: what is left
 
-31 December 2026. The app works on one Mac. This lists what has to be done before a link to it is shared, and what can wait.
+Updated 1 January 2027. The public site is up at `migrationopedia.duckdns.org`, on a small server with the model at OpenRouter. `deploy/README.md` has the steps.
 
-## Where it runs
+## Done
 
-It has to stay reachable with the Mac off, so since 1 January it runs on a server, with the model at OpenRouter: `deploy/README.md` has the steps. `beta-on-the-mac.md` remains the free way to try it while the Mac is on.
+- HTTPS, new secrets and keys on the server, and reviewer sign-in refused on the public site.
+- Privacy notice naming the operator, a contact and OpenRouter, with a credits page.
+- Safety checks measured against the hosted model (below).
+- Up to eight questions answered at once. In a test on the Mac with a stand-in model taking 1 second a call, 30 people asking at the same moment were all answered, the slowest in 6.4 seconds. One at a time, 25 of the 30 were turned away. The server itself has not been load tested.
+- A nightly backup, and containers that restart after a reboot.
+- No web access log, and container logs capped in size.
+- Tests run on every push, and a site check about every 15 minutes (`.github/workflows`).
 
-## Still to decide: who gets the link
+## Before sharing widely
 
-The hosting design (`hosting-design.md`) plans a trial on the Mac for **two or three people**, then a server for 10–20 invited testers. A link on LinkedIn or a WhatsApp status is a wider audience than either. On the Mac, one question is answered at a time, four wait, and the rest are told to try again. The Mac must also stay awake.
+| # | Item | Who |
+|---|---|---|
+| 1 | Update the server, and load past exchange rates | You |
+| 2 | Set a credit limit on the OpenRouter key, so that heavy use or abuse cannot run up a bill | You |
+| 3 | Run `sh deploy/test-restore.sh` on the server, and copy one backup off it | You |
+| 4 | Have the privacy notice checked: questions leave India. Read OpenRouter's and the provider's terms | You |
+| 5 | Approve visa routes in the portal after matching each against its official page; until then visa questions are mostly not covered | You |
+| 6 | Check the money figures; all are unverified and labelled so | You |
+| 7 | Run `sh scripts/test-hosted-eval.sh` after the latest changes, and read what is not as expected | You |
+| 8 | Try it from a phone on mobile data | You |
+| 9 | Check that GitHub emails you when a workflow fails (GitHub, Settings, Notifications, Actions) | You |
 
-Recommended: start with a few people you know, and widen after a load test.
+## In the first weeks
 
-## Must do before anyone outside uses it
-
-| # | Item | Today | Who |
-|---|---|---|---|
-| 1 | Upgrade the `gma` database for the question log (`alembic upgrade head`) and restart the app | Database is at 0006; the log needs 0007 | You |
-| 2 | Connect the model. Public server: OpenRouter (`deploy/README.md`), then measure the safety checks against it. Mac: both model servers. Without a model only the word patterns check for distress and forgery | Connected and safety-checked on 1 January | You |
-| 3 | Read the privacy notice at `/privacy` and set `OPERATOR_NAME` and `CONTACT_EMAIL`. Check what privacy law requires | Built, with a credits page at `/sources`. Neither setting is set, and no lawyer has read it | You |
-| 4 | Check the figures testers will see | All 248 money figures are unverified | You |
-| 5 | Approve the visa routes in the portal, after matching each against its official page | 11 routes are added (work, points, open permit, parent visit), all unverified, so testers see none of them yet. UK, Singapore, Netherlands and Germany figures change around January 2027 | You |
-| 6 | Tailscale account, and confirm the free plan's non-commercial condition fits; then follow `beta-on-the-mac.md` | Not started. No cost | You |
-| 7 | HTTPS settings: remove `COOKIE_SECURE=off`, set `ALLOWED_HOSTS` to the public name, check the question limit sees each visitor's address through the tunnel | Checked only on this Mac | Build |
-| 8 | New session secret and access keys for the public app | Development values | Build; you run |
-| 9 | Reviewer sign-in is refused on the public copy (`scripts/beta-public.sh`); check it there | Built, not yet tried through Tailscale | Both |
-| 10 | Security review of the whole app | Checked on 31 December: review pages need a reviewer key, no raw text is rendered, request size capped, safety model no longer open past the question limit, no known flaws in the libraries. A check by the same author as the code, not an independent test | Done for a small beta |
-| 11 | Database backup, and one test restore | Nightly backup scheduled by `deploy/setup.sh`. A dump of today's data restored into a fresh server database on the Mac. Repeat on the real server | You |
-| 12 | Test from a phone on mobile data, with several people at once | Not done | Both |
-| 13 | For daily exchange rates on the Mac, set `RATE_UPDATES=on` (the server has it on) | Rates of 31 December are stored; the Taiwan dollar stays at 20 December | You |
-
-## Should do in the first week
-
-- Start the database, both models and the app again automatically after a reboot. Only the database does so now.
-- Get told when the site is down.
 - Read the question log, and fix the questions answered badly.
-- Keep web server logs for 7 days only: they hold visitors' addresses.
-
-## Before calling it production
-
-- The server is up at `migrationopedia.duckdns.org` since 1 January. Restore one backup there, and copy one off it.
-- Read OpenRouter's and the model provider's terms, and have the privacy notice checked: questions leave India.
+- Watch memory on the server (`free -m`, `dc logs app`): it has 1 GB.
 - A domain name of your own.
-- Tests run automatically on every push.
 - A regular review of stored facts, with dates shown to users.
 
 ## Safety check results

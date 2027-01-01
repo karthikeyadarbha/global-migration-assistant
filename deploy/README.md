@@ -222,6 +222,14 @@ dc run --rm review python -m app.review.keys issue --name "<you>" --role reviewe
 ssh -L 8002:127.0.0.1:8002 root@<ip>     # Mac
 ```
 
+### Many questions at once, and cost
+
+With a hosted model eight questions are answered at once and 24 more wait. `QUESTIONS_AT_ONCE` in `.env` changes it (1 to 12), then `dc up -d`. Each guest address may ask 20 an hour. Set a credit limit on the key at OpenRouter: nothing in the app caps the total.
+
+### Is it up?
+
+GitHub runs `.github/workflows/site-check.yml` about every 15 minutes and emails when it fails. If the host name changes, change it there too.
+
 ### Backups
 
 One runs each night at 02:30 server time, kept 14 days in `~/backups`, without logged questions. A backup on the same server is lost with it, so copy one to the **Mac** now and then. It holds the access keys' hashes and names, so keep it private and outside the project folder:
@@ -230,13 +238,10 @@ One runs each night at 02:30 server time, kept 14 days in `~/backups`, without l
 scp root@<ip>:backups/gma-<date>.dump ~/
 ```
 
-To check that a backup restores, without touching the live database:
+To check that the newest backup restores, without touching the live database. **Server:**
 
 ```sh
-dc exec -T postgres createdb -U postgres -O gma_owner restore_test
-dc exec -T postgres pg_restore -U postgres -d restore_test --exit-on-error < ~/backups/gma-<date>.dump
-dc exec -T postgres psql -U postgres -d restore_test -c "select version_num from alembic_version"
-dc exec -T postgres dropdb -U postgres restore_test
+sh deploy/test-restore.sh
 ```
 
 After losing a server: follow steps 2 to 4 on a new one, point the name at it, and use a backup as the dump in step 5.

@@ -22,6 +22,11 @@ router = APIRouter(dependencies=[Depends(require_member)])
 log = logging.getLogger(__name__)
 
 WAITING_LIMIT = 4
+# A hosted model takes several at once; one on this machine takes one. Waiting
+# questions each hold one of the server's 40 threads, so both are kept low.
+HOSTED_AT_ONCE = 8
+MOST_AT_ONCE = 12
+MOST_WAITING = 24
 WAIT_SECONDS = 30.0
 QUESTION_CHARS = 500
 BUSY = "Other questions are being answered. Try again in a moment."
@@ -41,17 +46,20 @@ ROUTE_PLACES = 3  # more destinations than this are left to the table
 
 
 class QuestionQueue:
-    """One question at a time reaches the model; a few may wait their turn."""
+    """So many questions reach the model at once; a few may wait their turn."""
 
-    def __init__(self, waiting: int = WAITING_LIMIT, seconds: float = WAIT_SECONDS):
+    def __init__(
+        self, waiting: int = WAITING_LIMIT, seconds: float = WAIT_SECONDS,
+        at_once: int = 1,
+    ):
         self.limit = waiting
         self.seconds = seconds
         self.waiting = 0
-        self._turn = threading.Lock()
+        self._turn = threading.Semaphore(at_once)
         self._count = threading.Lock()
-        # A thread of its own finishes the wording and gives up the turn, even
+        # Threads of their own finish the wording and give up the turn, even
         # if the person closes the page before reading it.
-        self.worker = ThreadPoolExecutor(max_workers=1)
+        self.worker = ThreadPoolExecutor(max_workers=at_once)
 
     def enter(self) -> bool:
         if self._turn.acquire(blocking=False):
@@ -136,6 +144,15 @@ def _record(request: Request, question: str, packet: context.Packet) -> None:
 @router.get("/ask")
 def ask_page(request: Request):
     return _page(request)
+
+
+def queue_for(at_once: str, outside: bool) -> QuestionQueue:
+    """The queue for this model. at_once is the setting, or "" for the usual."""
+    count = int(at_once or (HOSTED_AT_ONCE if outside else 1))
+    if not 1 <= count <= MOST_AT_ONCE:
+        raise RuntimeError(f"Set QUESTIONS_AT_ONCE from 1 to {MOST_AT_ONCE}.")
+    return QuestionQueue(
+        waiting=min(WAITING_LIMIT * count, MOST_WAITING), at_once=count)
 
 
 @router.post("/ask")

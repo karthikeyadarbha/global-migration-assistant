@@ -283,3 +283,25 @@ def test_past_the_limit_the_safety_model_is_left_alone(app, client, data):
     assert len(calls) == used
     # Help is still offered.
     assert "14416" in post(client, "I want to end my life").text
+
+
+def test_several_questions_may_be_answered_at_once():
+    queue = ask.QuestionQueue(waiting=0, at_once=2)
+    assert queue.enter() and queue.enter()
+    assert not queue.enter()
+    queue.leave()
+    assert queue.enter()
+
+
+@pytest.mark.parametrize("setting, outside, at_once, waiting", [
+    ("", False, 1, 4), ("", True, 8, 24), ("3", True, 3, 12),
+])
+def test_a_hosted_model_is_asked_several_at_once(setting, outside, at_once, waiting):
+    queue = ask.queue_for(setting, outside)
+    assert queue.limit == waiting
+    assert sum(queue._turn.acquire(blocking=False) for _ in range(20)) == at_once
+
+
+def test_too_many_at_once_is_refused():
+    with pytest.raises(RuntimeError):
+        ask.queue_for("50", True)

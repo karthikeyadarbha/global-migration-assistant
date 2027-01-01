@@ -1,0 +1,16 @@
+# Is the public site up? A failed run sends GitHub's failure email.
+# GitHub may run it late, and stops it after 60 days without a commit.
+name: site check
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    steps:
+      - run: >-
+          curl --fail --silent --show-error --output /dev/null --max-time 20
+          --retry 3 --retry-delay 30 --retry-all-errors
+          https://migrationopedia.duckdns.org/signin
