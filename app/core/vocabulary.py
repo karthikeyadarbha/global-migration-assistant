@@ -89,7 +89,9 @@ _HISTORY = re.compile(
     r"\b(trend\w*|history|historical|year[- ](?:on|over|by)[- ]year|yoy|"
     r"over (?:the )?(?:last |past )?(?:few |\d+ )?(?:years|months)|"
     r"(?:going|gone) (?:up|down)|(?:getting|got|gotten) (?:stronger|weaker)|"
-    r"rising|risen|falling(?! (?:ill|sick))|fallen(?! (?:ill|sick)))\b",
+    r"rising|risen|falling(?! (?:ill|sick))|fallen(?! (?:ill|sick))|"
+    r"shot up|soared|surged|than (?:it (?:was|did) )?(?:\w+ ){1,2}years? ago|"
+    r"(?:done|doing|performed|fared) \w+ against)\b",
     re.IGNORECASE,
 )
 # A currency beside the rupee, asked about as it stands now.
@@ -101,9 +103,17 @@ _FOREIGN = re.compile(
 _AGAINST = re.compile(r"\b(rupees?|INR|exchange)\b|₹", re.IGNORECASE)
 _NOW = re.compile(
     r"\b(worth|today['’]?s?|now|currently|at the moment|exchange rate|"
-    r"(?<!tax )rate)\b",
+    r"(?<!tax )rate|at present|this (?:morning|afternoon|evening|week))\b",
     re.IGNORECASE,
 )
+# "Is the dollar dear these days?" compares with the rupee without naming it.
+_DEAR = re.compile(
+    r"\b(?:euro|pound|sterling|dollar|franc|yen|dirham)\b.{0,20}\b"
+    r"(?:expensive|cheap|costly|dear|strong|weak)\b",
+    re.IGNORECASE,
+)
+_HOW_SOON = re.compile(
+    r"\bcan (?:i|we) get\b.{0,40}\b(?:quick(?:ly)?|fast|soon)\b", re.IGNORECASE)
 _SAFETY = re.compile(r"\b(safe\w*|unsafe|crime\w*|anti-?social)\b", re.IGNORECASE)
 _CHANGED = re.compile(r"\b(changed?|changes|updated?)\b", re.IGNORECASE)
 _AMOUNT = re.compile(
@@ -337,7 +347,14 @@ def asks_ranking(text: str) -> bool:
 def asks_current_rate(text: str) -> bool:
     if _CURRENT_RATE.search(text):
         return True
+    if _DEAR.search(text) and _NOW.search(text):
+        return True
     return all(p.search(text) for p in (_FOREIGN, _AGAINST, _NOW))
+
+
+def asks_how_soon(text: str) -> bool:
+    """How fast something can be had, which the stored rules may answer."""
+    return _HOW_SOON.search(text) is not None
 
 
 _WOMEN = re.compile(

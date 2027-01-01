@@ -868,3 +868,26 @@ def test_two_hubs_are_set_side_by_side(session):
     assert {i.about for i in packet.items} == {"Ireland", "Poland"}
     assert {i.category for i in packet.items} == {"money", "domain"}
     assert "permit" not in packet.message
+
+
+@pytest.mark.parametrize("question", [
+    "Between France and Germany, where would we save more?",
+    "France or Germany: which leaves us with more savings?",
+])
+def test_two_named_places_are_compared_not_declined(session, question):
+    packet = ask(session, question, type="decline", subject="money",
+                 decline="ranking")
+    assert packet.status == "facts"
+    assert names(session, packet) == {"France", "Germany"}
+
+
+def test_asking_for_the_best_of_two_is_still_declined(session):
+    packet = ask(session, "Which is the best for savings, France or Germany?",
+                 type="decline", subject="savings", decline="ranking")
+    assert packet.status == "declined"
+
+
+def test_how_soon_is_not_a_prediction(session):
+    packet = ask(session, "Can I get a green card quickly in the US?",
+                 type="decline", subject="visa", decline="prediction")
+    assert packet.status != "declined"

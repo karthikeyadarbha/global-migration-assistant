@@ -381,10 +381,17 @@ def _checked(
             safety and reply.get("decline") == "history"):
         claimed_reason = reply.get("decline")
         # "seniority" and "household" are decided above, from what was said.
-        reason = (claimed_reason
-                  if claimed_reason in MODEL_REASONS
-                  and claimed_reason not in ("seniority", "household")
-                  else "unclear")
+        measure = vocabulary.rank_measure(question)
+        if (claimed_reason == "ranking" and measure
+                and len(understood.destinations) > 1):
+            # Two named places and a figure: show both, and pick neither.
+            understood = replace(understood, type="code", subject=measure)
+        elif not (claimed_reason == "prediction"
+                  and vocabulary.asks_how_soon(question)):
+            reason = (claimed_reason
+                      if claimed_reason in MODEL_REASONS
+                      and claimed_reason not in ("seniority", "household")
+                      else "unclear")
     return understood, reason
 
 

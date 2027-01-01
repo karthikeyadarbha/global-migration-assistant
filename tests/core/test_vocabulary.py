@@ -41,6 +41,36 @@ def test_ordinary_questions_are_not_taken_for_either(question):
     assert not vocabulary.asks_current_rate(question)
 
 
+@pytest.mark.parametrize("question", [
+    "Has the pound done well against the rupee lately?",
+    "Have rents in the Netherlands shot up recently?",
+    "Is pay in Singapore higher than it was five years ago?",
+    "Have house prices in Canada soared?",
+    "Is tax lower than two years ago in Poland?",
+])
+def test_other_ways_of_asking_for_history(question):
+    assert vocabulary.asks_history(question)
+
+
+@pytest.mark.parametrize("question", [
+    "How many rupees will one Swiss franc get me this morning?",
+    "Is the dollar expensive for Indians at present?",
+    "Is the euro strong these days, or currently weak?",
+])
+def test_other_ways_of_asking_for_todays_rate(question):
+    assert vocabulary.asks_current_rate(question)
+
+
+@pytest.mark.parametrize("question", [
+    "I moved out three years ago, so what would I save in Germany?",
+    "Is the rent in Switzerland expensive?",
+    "Can we open a bank account this week?",
+])
+def test_nearby_wordings_are_left_alone(question):
+    assert not vocabulary.asks_history(question)
+    assert not vocabulary.asks_current_rate(question)
+
+
 NAMES = {1: "United Kingdom", 2: "Ireland", 3: "Germany"}
 
 
