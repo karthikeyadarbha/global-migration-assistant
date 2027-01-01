@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import select
 
-from app.core import answer, context, gaps, topics, vocabulary
+from app.core import answer, context, gaps, own_pay, topics, vocabulary
 from app.data.audit import acting_as
 from app.data.load.apply import apply
 from app.data.load.read import read_all
@@ -53,7 +53,8 @@ def test_savings_for_one_destination(session):
     packet = ask(session, "How much could we save each month in Singapore?",
                  subject="savings")
     assert packet.status == "facts" and packet.roles_line
-    assert [i.about for i in packet.items] == ["Singapore"]
+    assert [(i.about, i.measure) for i in packet.items] == [
+        ("Singapore", "savings"), ("Singapore", "spending")]
     assert packet.items[0].text.startswith("Savings: INR ")
     assert packet.items[0].label == "from PDF, not yet verified"
 
@@ -331,7 +332,7 @@ def test_asking_about_this_figure_keeps_the_place(session):
     packet = ask(session, "How sure are you about this figure?",
                  "How much could we save in Japan?", subject="savings",
                  other_place=True)
-    assert [i.about for i in packet.items] == ["Japan"]
+    assert {i.about for i in packet.items} == {"Japan"}
 
 
 @pytest.mark.parametrize("decline", ["none", "history"])
@@ -408,14 +409,14 @@ def test_the_model_is_not_given_status_or_sources(session):
 def test_money_is_shown_in_the_currency_asked_for(session):
     packet = ask(session, "How much could we save in Germany in euros?",
                  subject="savings")
-    assert len(packet.items) == 1 and packet.items[0].amount.startswith("about EUR ")
+    assert all(i.amount.startswith("about EUR ") for i in packet.items)
     assert packet.rate_line.startswith("1 EUR = ₹")
 
 
 def test_in_euros_after_a_question_asks_it_again(session):
     first = "How much could we save in Germany?"
     packet = ask(session, "and in euros?", first, subject="savings")
-    assert [i.about for i in packet.items] == ["Germany"]
+    assert {i.about for i in packet.items} == {"Germany"}
     assert "EUR" in packet.items[0].amount
     then = ask(session, "and Ireland?", first, "and in euros?", subject="savings")
     assert then.items[0].about == "Ireland" and "EUR" in then.items[0].amount
@@ -521,12 +522,12 @@ def test_the_count_survives_the_reply_that_says_what_to_rank_by(
 def test_a_new_question_does_not_inherit_the_count(session):
     packet = ask(session, "Savings in Germany", "Top 3 countries",
                  subject="savings")
-    assert [i.about for i in packet.items] == ["Germany"]
+    assert {i.about for i in packet.items} == {"Germany"}
 
 
 def test_a_misspelled_country_is_looked_up_and_said(session):
     packet = ask(session, "Savings in Germny?", subject="savings")
-    assert [i.about for i in packet.items] == ["Germany"]
+    assert {i.about for i in packet.items} == {"Germany"}
     assert "Reading “Germny” as Germany." in answer.notes(packet)
 
 
@@ -603,7 +604,7 @@ def test_an_indian_city_stands_for_india_in_a_comparison(session):
         session, "How much more will we save in Dubai than in Mumbai?",
         subject="money")
     assert {i.about for i in packet.items} == {"Dubai", "India"}
-    assert {i.measure for i in packet.items} == {"savings"}
+    assert {i.measure for i in packet.items} == {"savings", "spending"}
 
 
 @pytest.mark.parametrize("question, subject, about", [
@@ -733,3 +734,52 @@ def test_a_top_list_can_be_kept_to_a_region(session):
     assert packet.status == "facts" and packet.items
     assert packet.ranking.startswith("Only European destinations")
     assert not {"Singapore", "Japan", "Dubai"} & {i.about for i in packet.items}
+
+
+def test_own_take_home_pay_is_set_against_the_familys_spending(session):
+    packet = context.build(
+        session, None, "My take-home is 4.5 lakh a month, what would I save in Germany?",
+        (), TODAY)
+    # Germany: 585,000 take-home, 92,000 to 157,000 saved.
+    assert "spending of INR 428,000 to 493,000" in packet.message
+    assert "from about INR 43,000 short to INR 22,000 saved" in packet.message
+    assert "smaller one would likely spend less" in packet.caveat
+    assert not packet.roles_line
+
+
+def test_own_pay_works_in_another_currency_and_follows_on(session):
+    asked = "I'm offered 9,000 euros a month in hand in the Netherlands"
+    first = context.build(session, None, asked, (), TODAY)
+    assert "EUR 9,000 a month" in first.message and "would save" in first.message
+    assert "1 EUR = " in first.rate_line
+    next_ = context.build(session, None, "and Ireland?", (asked,), TODAY)
+    assert next_.message.count("Ireland:") == 1 and "EUR 9,000" in next_.message
+
+
+@pytest.mark.parametrize("question, says", [
+    ("My salary is 40 LPA, what can I save in Germany?", "take-home pay"),
+    ("I have a gross offer of 90,000 euros in Germany", "take-home pay"),
+    ("My take-home is 5000 a month in Germany", "Which currency"),
+    ("My take-home is 5 lakh a month, what would I save?", "Name up to 3"),
+])
+def test_unclear_pay_is_asked_about(session, question, says):
+    packet = context.build(session, None, question, (), TODAY)
+    assert packet.status == "ask" and says in packet.message
+
+
+@pytest.mark.parametrize("question", [
+    "Which destinations save over ₹2 lakh a month?",
+    "Can I save 2 lakh a month in Germany?",
+    "Which places have take-home above 5 lakh?",
+    "What is the take-home pay in Germany?",
+    "How much do I get in Germany in 2026?",
+    "My parents are 65, can they get a visa for Canada?",
+])
+def test_a_question_without_ones_own_pay_is_not_read_as_having_it(question):
+    assert own_pay.parse(question) is None
+
+
+def test_savings_answers_show_the_spending_behind_them(session):
+    packet = ask(session, "How much can I save in Singapore?", subject="savings")
+    assert [i.measure for i in packet.items] == ["savings", "spending"]
+    assert "633,000 to 762,000" in packet.items[1].amount

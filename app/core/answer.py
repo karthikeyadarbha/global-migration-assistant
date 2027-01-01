@@ -46,7 +46,9 @@ MEASURE_PHRASES = {
     "upfront_cash": "cash needed to move to {place}",
     "total_cash": "cash needed to move to {place} and live there for six months",
 }
-MAX_SENTENCES = 6  # more figures than this are left to the table
+# Not published as such: code takes savings from take-home pay.
+SPENDING = "Monthly spending in {place}, being take-home pay less savings, is {amount}."
+MAX_SENTENCES = 7  # more figures than this are left to the table
 
 
 @dataclass(frozen=True)
@@ -71,8 +73,11 @@ def _money(items) -> str:
     """The figures as sentences. Nothing is compared or judged."""
     lines = []
     for item in items:
-        line = (f"The published {MEASURE_PHRASES[item.measure].format(place=item.about)}"
-                f" is {item.amount}.")
+        if item.measure == "spending":
+            line = SPENDING.format(place=item.about, amount=item.amount)
+        else:
+            line = (f"The published {MEASURE_PHRASES[item.measure].format(place=item.about)}"
+                    f" is {item.amount}.")
         if item.remark:
             line += f" {item.remark}."
         lines.append(line)

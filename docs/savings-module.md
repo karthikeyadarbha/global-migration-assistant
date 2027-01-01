@@ -103,3 +103,12 @@ A rough check of take-home against the gross band and tax rate (band ÷ 12, less
 
 - [ ] Before building v1: choose an exchange-rate provider and check its terms
 - [ ] Before any calculator: name sources for tax rules and living costs
+
+## Added on 1 January 2027
+
+This changes "shows published figures and calculates nothing", at the owner's request, so that people other than the one published household can use the figures.
+
+- **Spending line:** a savings answer also shows take-home pay less savings, as what the household spends.
+- **Own pay:** a person may give their monthly take-home pay and up to three destinations. Code takes the spending from it and shows what is left, or short, as a range (`app/core/own_pay.py`). No model does the sum.
+- **Still not done:** tax on pay before tax (the person is asked for take-home pay), and costs for other households. Both need sourced figures.
+- The spending is still the family's (one earner, spouse, one child, private school), and the answer says so.

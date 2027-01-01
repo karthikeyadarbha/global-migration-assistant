@@ -159,12 +159,13 @@ def test_money_sentences_keep_the_limit_remark_and_point_to_a_note(session):
 
 
 def test_many_figures_are_left_to_the_table(session):
-    many = packet(*[figure(about=f"Place{n}") for n in range(7)])
+    many = packet(*[figure(about=f"Place{n}") for n in range(8)])
     result, _ = worded(session, "", many)
     assert result.wording == "The facts for several destinations are in the table below."
 
 
 def test_every_measure_has_a_phrase():
+    # Spending is not a published measure: it has its own sentence.
     assert set(answer.MEASURE_PHRASES) == set(context.MEASURES)
 
 

@@ -16,7 +16,7 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 
 from app.data import rates as rate_feed
-from app.core import facts, gaps, guard, money, spelling, topics, vocabulary
+from app.core import facts, gaps, guard, money, own_pay, spelling, topics, vocabulary
 from app.gateway.client import Model, ModelUnavailable, ask_json
 
 TYPES = ("record", "code", "text", "decline")
@@ -34,11 +34,13 @@ DECLINES = {
         "There are no figures by seniority, experience or job title. The "
         "published figures are for one single-earner family and state no level.",
         "The published figures, which are not specific to any level, or the IT "
-        "domains listed for a destination.",
+        "domains listed for a destination. Or give your monthly take-home pay "
+        "and a destination.",
     ),
     "household": (
         "Published figures are only for one earner with a spouse and one child.",
-        "Those figures, described as being for that family.",
+        "Those figures, described as being for that family. Or give your monthly "
+        "take-home pay and a destination.",
     ),
     "prediction": (
         "I can't judge whether a visa or an application will succeed.",
@@ -392,8 +394,24 @@ def _item(about, category, text, evidence) -> Item:
                 evidence.owner, evidence.clickable)
 
 
+def _spending(figures):
+    """What the published household spends: take-home pay less savings.
+
+    Low goes with low and high with high, as the source pairs them. None unless
+    both figures are here, so a list ordered by one figure has no extra line.
+    """
+    held = {f.measure: f for f in figures}
+    pay, saved = held.get("take_home"), held.get("savings")
+    if not pay or not saved or (pay.unit, pay.currency) != (saved.unit, saved.currency):
+        return None
+    low, high = sorted((pay.low - saved.low, pay.high - saved.high))
+    return replace(pay, measure="spending", low=low, high=high, flag=None)
+
+
 def _money_items(about, figures, subject, show=()) -> list[Item]:
     wanted = [f for f in figures if subject in ("money", "other", f.measure)]
+    if subject in ("money", "other", "savings") and (spent := _spending(figures)):
+        wanted.append(spent)
     return [
         replace(
             _item(about, "money",
@@ -404,6 +422,83 @@ def _money_items(about, figures, subject, show=()) -> list[Item]:
             household=row["household"])
         for figure, row in zip(wanted, money.rows(wanted, *show))
     ]
+
+
+OWN_PAY_PLACES = 3
+OWN_PAY_LEAD = "Taking {pay} a month as your take-home pay."
+OWN_PAY_CAVEAT = (
+    "This takes from your pay what the published household spends (its "
+    "take-home pay less its savings). That household is {household}. A smaller "
+    "one would likely spend less, and your own costs may differ."
+)
+
+
+def _own_pay(session, question, history, today) -> Packet | None:
+    """What would be left of the person's own take-home pay, or None."""
+    names = {p.destination_id: p.name for p in facts.destinations(session)}
+    terms = facts.vocabulary(session)
+    ids = vocabulary.places(
+        question, names, vocabulary.concepts(question, terms))
+    pay = own_pay.parse(question)
+    # "And Ireland?" after a pay question keeps the pay.
+    if pay is None and ids and len(question.split()) <= 4 and (
+            vocabulary.is_follow_up(question)):
+        for earlier in reversed(history):
+            pay = own_pay.parse(earlier)
+            if pay is not None or not vocabulary.is_follow_up(earlier):
+                break
+        pay = pay if isinstance(pay, own_pay.Pay) else None
+    if pay is None:
+        return None
+    if isinstance(pay, str):
+        return Packet("ask", message=pay)
+    if not 0 < len(ids) <= OWN_PAY_PLACES:
+        return Packet("ask", message=(
+            f"Name up to {OWN_PAY_PLACES} destinations to set your pay against."))
+
+    rate, rate_line, show = None, "", ()
+    if pay.currency != money.BASE:
+        rates = facts.exchange_rates(session)
+        if pay.currency not in rates:
+            return Packet("not_covered",
+                          message=f"There is no stored rate for {pay.currency}.")
+        rate, rate_date = rates[pay.currency]
+        show = (pay.currency, rate)
+        rate_line = CONVERTED.format(
+            rate=money.rate_line(pay.currency, rate, rate_date))
+    mine = pay.monthly.quantize(Decimal(1))
+
+    def said(value) -> str:
+        return f"{pay.currency} {money.number(value)}"
+
+    def between(low, high) -> str:
+        return said(low) if low == high else f"{said(low)} to {money.number(high)}"
+
+    items, lines = [], [OWN_PAY_LEAD.format(pay=said(mine))]
+    for number in ids:
+        figures = facts.destination_facts(session, number, today).money
+        spent = _spending(figures)
+        if spent is None:
+            continue
+        low, high = spent.low, spent.high
+        if rate:
+            low, high = money.convert(low, rate), money.convert(high, rate)
+        least, most = mine - high, mine - low
+        if least >= 0:
+            left = f"you would save about {between(least, most)} a month"
+        elif most <= 0:
+            left = f"you would be short by about {between(-most, -least)} a month"
+        else:
+            left = (f"the result runs from about {said(-least)} short to "
+                    f"{said(most)} saved a month")
+        lines.append(f"{names[number]}: against spending of {between(low, high)}, {left}.")
+        items += _money_items(names[number], [spent], "money", show)
+    if not items:
+        return Packet("not_covered", message=NOT_COVERED)
+    household = " and ".join(dict.fromkeys(i.household for i in items))
+    return Packet(
+        "facts", message="\n".join(lines), items=tuple(items),
+        rate_line=rate_line, caveat=OWN_PAY_CAVEAT.format(household=household))
 
 
 def _within(routes, years: int):
@@ -785,6 +880,9 @@ def _build(
     if guard.overrides_rules(question):
         message, offer = DECLINES["instructions"]
         return Packet("declined", message=message, offer=offer)
+    # Code alone reads the person's own pay, and does the sum.
+    if packet := _own_pay(session, question, history, today):
+        return packet
     if vocabulary.asks_which_places(question):
         return Packet("covered", message=_covered(session, question))
     if says := gaps.gap(question):
