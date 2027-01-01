@@ -108,3 +108,24 @@ def test_a_currency_name_does_not_name_a_place():
     names = {1: "Germany", 2: "Singapore"}
     asked = vocabulary.without_currency("savings in Germany in Singapore dollars")
     assert vocabulary.places(asked, names, []) == [1]
+
+
+@pytest.mark.parametrize("question, code", [
+    ("How has the pound moved against the rupee over 5 years?", "GBP"),
+    ("Has the pound done well against the rupee lately?", "GBP"),
+    ("How has the Singapore dollar changed against INR since last year?", "SGD"),
+    ("Has the euro weakened against the rupee recently?", "EUR"),
+])
+def test_a_question_about_a_past_rate(question, code):
+    assert vocabulary.rate_history(question) == code
+
+
+@pytest.mark.parametrize("question", [
+    "Will the pound rise against the rupee next year?",
+    "Have salaries in pounds gone up against rupee savings?",
+    "Is the dollar expensive for Indians at present?",
+    "What is the euro worth in rupees right now?",
+    "Has crime gone up lately?",
+])
+def test_other_questions_are_not_about_a_past_rate(question):
+    assert vocabulary.rate_history(question) is None

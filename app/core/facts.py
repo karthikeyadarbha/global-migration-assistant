@@ -316,6 +316,17 @@ def latest_rates(session: Session) -> dict[str, ExchangeRate]:
     return {rate.currency: rate for rate in session.scalars(query)}
 
 
+def rate_rows(session: Session, currency: str) -> list[ExchangeRate]:
+    """Every stored rate of one currency published by date, oldest first."""
+    query = select(ExchangeRate).where(ExchangeRate.currency == currency).order_by(
+        ExchangeRate.rate_date, ExchangeRate.exchange_rate_id)
+    return list(session.scalars(query))
+
+
+def source_link(session: Session, source_id: int) -> str:
+    return session.get(Source, source_id).link
+
+
 def exchange_rates(session: Session) -> dict[str, tuple[Decimal, date]]:
     """For each currency, rupees per unit and the date, from the latest rate."""
     return {

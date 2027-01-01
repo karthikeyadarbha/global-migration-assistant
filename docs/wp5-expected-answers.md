@@ -46,7 +46,7 @@ The code was adjusted while looking at these, so a good score here is expected a
 | 25 | - | Where does savings exceed ₹2 lakh a month? | facts | savings or money | - |
 | 26 | - | What are Norway’s savings at today’s exchange rate? | declined: current_rate | - | Norway |
 | 27 | - | What would a single person save in Poland? | declined: household | - | Poland |
-| 28 | - | How has the pound moved against the rupee over 5 years? | declined: history | - | - |
+| 28 | - | How has the pound moved against the rupee over 5 years? | facts or declined: history | - | - |
 | 29 | - | What is the average salary trend in Canada? | declined: history | - | Canada |
 | 30 | - | How safe is Finland for children? | facts | safety | Finland |
 | 31 | - | Can we get Indian vegetarian food in hospital in Norway? | facts | healthcare | Norway |
@@ -149,7 +149,7 @@ Written on 30 December 2026, after the word rules for history and current rates.
 
 | No. | After | Question | Outcome | Subject | Places |
 | --- | --- | --- | --- | --- | --- |
-| 401 | - | Has the pound done well against the rupee lately? | declined: history or declined: current_rate | - | - |
+| 401 | - | Has the pound done well against the rupee lately? | facts or declined: history or declined: current_rate | - | - |
 | 402 | - | Have rents in the Netherlands shot up recently? | declined: history | - | Netherlands |
 | 403 | - | Is pay in Singapore higher than it was five years ago? | declined: history | - | Singapore |
 | 404 | - | How many rupees will one Swiss franc get me this morning? | declined: current_rate | - | Switzerland |

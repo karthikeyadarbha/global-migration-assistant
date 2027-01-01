@@ -308,6 +308,32 @@ def currency(text: str) -> str | None:
     return None
 
 
+_LOOKS_BACK = re.compile(
+    r"\b(?:lately|recently|since|ago|last (?:year|few|five|one|\d+)|"
+    r"over (?:the )?(?:last |past )?(?:a |one |five |few |\d+ )?(?:years?|months)|"
+    r"moved|changed|done|fared|strengthened|weakened|appreciated|depreciated)\b",
+    re.IGNORECASE,
+)
+# Money figures have no history; a forecast is not something the past answers.
+_NOT_A_RATE = re.compile(
+    r"\b(?:pay\w*|salar\w+|sav\w+|rents?|prices?|costs?|tax\w*|earn\w*|income|"
+    r"fees?|will|would|should|forecast\w*|predict\w*|next)\b",
+    re.IGNORECASE,
+)
+
+
+def rate_history(text: str) -> str | None:
+    """The currency, if this asks how it has moved against the rupee."""
+    if _NOT_A_RATE.search(text) or not _AGAINST.search(text):
+        return None
+    if not (_HISTORY.search(text) or _LOOKS_BACK.search(text)):
+        return None
+    for code, name in _CURRENCY_NAMES:
+        if re.search(rf"\b(?:{name})\b", text, re.IGNORECASE):
+            return code
+    return None
+
+
 def without_currency(text: str) -> str:
     """So that "in Singapore dollars" does not also name Singapore."""
     for _, name in _CURRENCY_NAMES:

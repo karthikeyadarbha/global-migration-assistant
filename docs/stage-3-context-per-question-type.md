@@ -36,6 +36,10 @@ The money figures are for the PDF’s target roles (architect, analyst, senior e
 - When no level is mentioned, the answer is given and **code** adds the line about which roles the figures are for.
 - These cases are part of the agent test set, run on both engines.
 
+## Exchange-rate history (added 1 January 2027)
+
+A question on how a currency has moved against the rupee is answered by code from the European Central Bank's rates, comparing the latest with one and five years earlier (test questions 28 and 401). It makes no forecast. Without past rates loaded it is declined as before. Pay, rent and savings still have no history.
+
 ## Decisions taken at freeze
 
 | Question | Decision |

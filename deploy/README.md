@@ -156,6 +156,14 @@ A short greeting and a time mean it works.
 
 The key lives only in the server's `.env`. Never commit it or paste it into a chat.
 
+### Past exchange rates
+
+Load once on each database, so that "how has the pound moved against the rupee?" can be answered. It is safe to run again.
+
+```sh
+dc exec app python -m app.data.rates --history     # server
+```
+
 ## 8. Check before sharing
 
 - **Safety checks against the hosted model. Mac.** It asks for the key and does not save it:

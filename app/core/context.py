@@ -10,7 +10,7 @@ get into a packet. Nothing here stores a question or a packet.
 import json
 import re
 from dataclasses import asdict, dataclass, replace
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from sqlalchemy.orm import Session
@@ -128,6 +128,8 @@ def assumption(items) -> str:
 MAX_ITEMS = 12
 MAX_CHARS = 4000
 HISTORY_TURNS = 3
+# Past rates are stored monthly, so the nearest is close to the day wanted.
+RATE_SLACK = timedelta(days=45)
 UPPER_PART = "Only the upper part of this range is above the amount"
 
 
@@ -475,6 +477,53 @@ def _weighed(session, question, today) -> Packet | None:
         "facts", message=WEIGHED.format(places=", ".join(names[n] for n in ids))
         + (NO_RATINGS if re.search(r"(?i)\bpermit", question) else ""),
         items=tuple(items), roles_line=any(i.category == "money" for i in items))
+
+
+def _rate_history(session, question) -> Packet | None:
+    """How a currency has moved against the rupee, worked out by code."""
+    code = vocabulary.rate_history(question)
+    if not code:
+        return None
+    rows = [row for row in facts.rate_rows(session, code)]
+    if not rows:
+        return None
+    now = rows[-1]
+    sentences, used = [], [now]
+    for years, label in ((1, "A year"), (5, "Five years")):
+        target = now.rate_date - timedelta(days=round(365.25 * years))
+        past = min(rows, key=lambda r: abs(r.rate_date - target))
+        if abs(past.rate_date - target) > RATE_SLACK:
+            sentences.append(f"No rate from {label.lower()} earlier is stored.")
+            continue
+        used.append(past)
+        change = (now.inr_per_unit - past.inr_per_unit) / past.inr_per_unit * 100
+        moved = ("about the same" if abs(change) < Decimal("0.05") else
+                 f"{'up' if change > 0 else 'down'} {abs(change):.1f}%")
+        sentences.append(
+            f"{label} earlier, on {_day(past.rate_date)}, it cost "
+            f"₹{_rupee(past.inr_per_unit)}: {moved} since then.")
+    if len(used) == 1:
+        return None
+    message = " ".join((
+        f"1 {code} cost ₹{_rupee(now.inr_per_unit)} on {_day(now.rate_date)}.",
+        *sentences, "This is what happened, not a forecast."))
+    items = tuple(
+        Item(about=code, category="rate",
+             text=f"1 {code} = ₹{_rupee(row.inr_per_unit)} on {_day(row.rate_date)}",
+             label=row.provider, warnings=(), link=link, locator=None,
+             as_of=row.rate_date, owner=rate_feed.OWNER, clickable=True)
+        for row, link in ((r, facts.source_link(session, r.source_id))
+                          for r in used))
+    return Packet("facts", message=message, items=items)
+
+
+def _day(day: date) -> str:
+    return f"{day.day} {day:%B %Y}"
+
+
+def _rupee(value: Decimal) -> str:
+    """Four significant figures, enough for a yen as well as a pound."""
+    return f"{value.quantize(Decimal(1).scaleb(value.adjusted() - 3)):f}"
 
 
 def _safe_and_english(session, question, today) -> Packet | None:
@@ -970,6 +1019,8 @@ def _build(
         return Packet("covered", message=_covered(session, question))
     if says := gaps.gap(question):
         return Packet("not_covered", message=says)
+    if packet := _rate_history(session, question):
+        return packet
     if packet := (_safe_and_english(session, question, today)
                   or _weighed(session, question, today)):
         return packet
