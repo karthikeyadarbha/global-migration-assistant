@@ -66,7 +66,7 @@ curl -s 127.0.0.1:8081/health; echo      # {"status":"ok"}
 | A change to the code or `.env` does not show | Restart the portal |
 | `guard model failed` in the portal's terminal | The safety model is not running; only the word checks apply |
 
-To let others reach it: [from this Mac](docs/beta-on-the-mac.md), free while the Mac is on, or [on a server](deploy/README.md).
+To let others reach it: [from this Mac](docs/beta-on-the-mac.md), free while the Mac is on, or on a public server that stays up without it: [the deployment guide](deploy/README.md).
 
 ## First-time setup
 
@@ -266,7 +266,7 @@ docker compose stop               # keeps the data
 | `app/api`, `app/web` | the pages: routes, then templates, pictures and queries |
 | `app/gateway` | calls to the two models |
 | `app/eval` | runs the test questions against a model |
-| `deploy`, `scripts` | server setup, and the public copy on the Mac |
+| `deploy`, `scripts` | [the deployment guide](deploy/README.md) and server setup, and the public copy on the Mac |
 | `app/monitor` | empty for now |
 | `migrations` | schema changes |
 | `data/baseline` | the starting data |

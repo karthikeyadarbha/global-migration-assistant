@@ -4,7 +4,7 @@
 
 ## Where it runs
 
-It has to stay reachable with the Mac off, so it goes on the designed server: `deploy/README.md` has the steps, rehearsed on the Mac on 31 December. **Where the models run is still open**, and without them the Ask page cannot answer. `beta-on-the-mac.md` remains the free way to try it while the Mac is on.
+It has to stay reachable with the Mac off, so since 1 January it runs on a server, with the model at OpenRouter: `deploy/README.md` has the steps. `beta-on-the-mac.md` remains the free way to try it while the Mac is on.
 
 ## Still to decide: who gets the link
 
