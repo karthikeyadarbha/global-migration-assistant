@@ -800,3 +800,71 @@ def test_a_region_narrows_safety_too(session):
     packet = ask(session, "How safe is Asia?", subject="safety", type="text")
     assert {i.about for i in packet.items} <= {
         "Hong Kong", "Japan", "Singapore", "Taiwan"}
+
+
+def built(session, question):
+    return context.build(session, None, question, (), TODAY)
+
+
+def test_a_language_area_is_not_another_country(session):
+    packet = built(session, "Does it matter if I live in a Dutch-speaking area of Belgium?")
+    assert packet.status == "not_covered" and "language" in packet.message
+
+
+@pytest.mark.parametrize("question, says", [
+    ("What is the 3-month waiting period for healthcare in Canada?", "Waiting periods"),
+    ("Do visa holders get ACC and PBS in New Zealand?", "not stored"),
+    ("Why are US tech job postings below 2020 levels?", "job postings"),
+    ("Are any currencies pegged to the US Dollar?", "Hong Kong dollar"),
+    ("If I care more about PR than savings, how does the top-5 ranking change?",
+     "can't weigh"),
+])
+def test_what_is_not_stored_is_said_plainly(session, question, says):
+    packet = built(session, question)
+    assert packet.status == "not_covered" and says in packet.message
+
+
+@pytest.mark.parametrize("question, category, about", [
+    ("What happens to my PPF, mutual funds and bank accounts when I move?",
+     "note", "All destinations"),
+    ("Why is Luxembourg's public transport free?", "note", "Luxembourg"),
+    ("Can I filter out every country with winter snow?", "note", "All destinations"),
+])
+def test_a_stored_note_is_found(session, question, category, about):
+    packet = built(session, question)
+    assert packet.status == "facts"
+    assert about in {i.about for i in packet.items}
+
+
+def test_a_trade_off_shows_both_sides_without_choosing(session):
+    packet = built(session, "Between Denmark, Norway and Finland, which has the "
+                            "best balance of pay, taxes and tech jobs?")
+    assert {i.about for i in packet.items} == {"Denmark", "Norway", "Finland"}
+    assert {i.category for i in packet.items} == {"money", "domain"}
+    assert "don't pick one" in packet.message
+
+
+def test_safety_with_no_language_barrier_lists_english_places(session):
+    packet = built(session, "If safety and zero language barrier are my only "
+                            "non-negotiables, which three countries are left?")
+    places = [i.about for i in packet.items]
+    assert places[0] == "Singapore" and len(places) == 3
+    assert "Japan" not in places and "Switzerland" not in places
+    assert "hospitals" in packet.caveat
+
+
+def test_other_than_banking_leaves_banking_out(session):
+    packet = ask(session, "Which countries have strong IT jobs in shipping, pharma "
+                          "or wind energy instead of just banking?",
+                 subject="it_domains")
+    assert packet.items and all(
+        any(w in i.text for w in ("Shipping", "Maritime", "Pharma", "Wind", "Energy"))
+        for i in packet.items)
+
+
+def test_two_hubs_are_set_side_by_side(session):
+    packet = built(session, "Is there a big difference between an EU hub like Dublin "
+                            "versus a nearshore GCC hub like Warsaw or Kraków?")
+    assert {i.about for i in packet.items} == {"Ireland", "Poland"}
+    assert {i.category for i in packet.items} == {"money", "domain"}
+    assert "permit" not in packet.message

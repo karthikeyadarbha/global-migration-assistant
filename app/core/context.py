@@ -424,6 +424,76 @@ def _money_items(about, figures, subject, show=()) -> list[Item]:
     ]
 
 
+# A trade-off asked about named places: show what is stored on each side, and
+# leave the choice to the person.
+_WEIGHING = re.compile(
+    r"\b(?:balance|trade[- ]?offs?|worth (?:considering|it|moving))\b|"
+    r"\brating\b.{0,60}\b(?:work )?permit|\bhubs?\b.{0,80}\b(?:versus|vs)\b",
+    re.IGNORECASE)
+WEIGHED = (
+    "I don't pick one or say whether it is worth it. These are the stored "
+    "figures and notes for {places}."
+)
+NO_RATINGS = " Ratings of how hard a work permit is to get are not stored."
+ENGLISH_CAVEAT = (
+    "Language here means what hospitals use: nothing is stored about work or "
+    "daily life."
+)
+
+
+def _weighed(session, question, today) -> Packet | None:
+    names = {p.destination_id: p.name for p in facts.destinations(session)}
+    ids = vocabulary.places(
+        question, names,
+        vocabulary.concepts(question, facts.vocabulary(session)))
+    # "Lower than Northern Europe" is a comparison, not a second place.
+    if not _WEIGHING.search(question) or not 0 < len(ids) <= 3:
+        return None
+    wants_safety = re.search(r"(?i)\bsafe", question)
+    wants_jobs = re.search(r"\bIT\b|(?i:\btech\b|\bjobs?\b|\bhubs?\b)", question)
+    items = []
+    for number in ids:
+        found = facts.destination_facts(session, number, today)
+        about = names[number]
+        for measure in ("gross_pay", "tax_rate"):
+            items += _money_items(
+                about, [f for f in found.money if f.measure == measure], measure)
+        if wants_safety:
+            items += _note_items(about, found.notes, "safety")
+        if wants_jobs:
+            items += _domain_items(about, found.domains)
+    if not items:
+        return None
+    return Packet(
+        "facts", message=WEIGHED.format(places=", ".join(names[n] for n in ids))
+        + (NO_RATINGS if re.search(r"(?i)\bpermit", question) else ""),
+        items=tuple(items), roles_line=any(i.category == "money" for i in items))
+
+
+def _safe_and_english(session, question, today) -> Packet | None:
+    """The safest places whose hospital note says English is enough."""
+    if not (re.search(r"(?i)\bsafe(?:ty|st)?\b", question) and re.search(
+            r"(?i)\blanguage barrier\b|\benglish[- ]speaking\b", question)):
+        return None
+    english = set()
+    for place in facts.destinations(session):
+        notes = facts.destination_facts(
+            session, place.destination_id, today).notes
+        if any(n.topic == "healthcare_language"
+               and n.text.startswith(("100% English", "Fluent English"))
+               for n in notes):
+            english.add(place.name)
+    said = re.search(r"(?i)\b(three|3|five|5)\b", question)
+    count = 5 if said and said[1].lower() in ("five", "5") else 3
+    items = [i for i in _safety_order(session, today) if i.about in english]
+    if not items:
+        return None
+    return Packet(
+        "facts", items=tuple(items[:count]), caveat=ENGLISH_CAVEAT,
+        ranking=f"The {len(items[:count])} highest safety scores among places "
+                "where hospitals work in English:")
+
+
 OWN_PAY_PLACES = 3
 OWN_PAY_LEAD = "Taking {pay} a month as your take-home pay."
 OWN_PAY_CAVEAT = (
@@ -565,6 +635,12 @@ def _domain_items(about, domains) -> list[Item]:
 
 def _matching_domains(items: list[Item], question: str) -> list[Item]:
     """Keep domains sharing a word with the question, if any do."""
+    # "Pharma instead of just banking" is not asking for banking.
+    question = re.sub(
+        r"(?i)\b(?:instead of|other than|outside(?: of)?|apart from|not)\s+"
+        r"(?:just |only )?(?:banking|fintech|finance)\b", " ", question)
+    if re.search(r"(?i)\bshipping\b", question):
+        question += " maritime"
     short = {"semiconductor": "semi", "semiconductors": "semi", "chips": "semi",
              "banking": "bank", "gaming": "gam"}
     words = {w.strip("?.,!'’\"").lower() for w in question.split()}
@@ -887,6 +963,9 @@ def _build(
         return Packet("covered", message=_covered(session, question))
     if says := gaps.gap(question):
         return Packet("not_covered", message=says)
+    if packet := (_safe_and_english(session, question, today)
+                  or _weighed(session, question, today)):
+        return packet
     if _CHECKLIST.search(question):
         if items := _checklist(session, today):
             return Packet("facts", message=CHECKLIST, items=items)

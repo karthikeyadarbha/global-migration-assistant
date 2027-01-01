@@ -33,6 +33,14 @@ _HAZARD = re.compile(r"earthquake|typhoon|bushfire|flood", _I)
 _HAZARDS = _HAZARD.pattern + r"|natural (?:disaster|hazard|risk)"
 
 TOPICS = (
+    _topic(r"\bPPF\b|\bNRE\b|\bNRO\b|\b(?:indian )?bank accounts?\b",
+           "tax_compliance"),
+    _topic(r"(?=.*\b(?:public transport|transit)\b).*\bfree\b",
+           "safety", r"free transit|public transport",
+           "What transport costs, and what free transport saves, are not stored."),
+    _topic(r"\bsnow\w*\b", "weather_diet",
+           caveat="Snow and temperature are not recorded for each destination, "
+                  "so places can't be filtered by them."),
     # A partner's right to work has a note of its own.
     _topic(r"^(?!.*\b(?:spouse|partner|wife|husband)\b).*(?:\bopen work permits?\b|"
            r"\bgold card\b|\bTTPS\b|\btop talent pass\b|"

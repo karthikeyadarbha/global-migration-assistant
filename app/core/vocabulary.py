@@ -154,6 +154,8 @@ def concepts(text: str, terms) -> list[Found]:
 
 def places(text: str, names: dict[int, str], found: list[Found]) -> list[int]:
     """Destination ids named in the text, or implied by a local word."""
+    # "A Dutch-speaking area" of Belgium is not the Netherlands.
+    text = re.sub(r"(?i)\b\w+[- ]speaking\b", " ", text)
     ids = [
         number for number, name in names.items()
         if any(_mentions(text, w) for w in (
