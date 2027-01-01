@@ -17,7 +17,7 @@ Recommended: start with a few people you know, and widen after a load test.
 | # | Item | Today | Who |
 |---|---|---|---|
 | 1 | Upgrade the `gma` database for the question log (`alembic upgrade head`) and restart the app | Database is at 0006; the log needs 0007 | You |
-| 2 | Connect the model. Public server: OpenRouter (`deploy/README.md`), then measure the safety checks against it. Mac: both model servers. Without a model only the word patterns check for distress and forgery | Code ready on 1 January. No account or key yet | You |
+| 2 | Connect the model. Public server: OpenRouter (`deploy/README.md`), then measure the safety checks against it. Mac: both model servers. Without a model only the word patterns check for distress and forgery | Connected and safety-checked on 1 January | You |
 | 3 | Read the privacy notice at `/privacy` and set `OPERATOR_NAME` and `CONTACT_EMAIL`. Check what privacy law requires | Built, with a credits page at `/sources`. Neither setting is set, and no lawyer has read it | You |
 | 4 | Check the figures testers will see | All 248 money figures are unverified | You |
 | 5 | Approve the visa routes in the portal, after matching each against its official page | 11 routes are added (work, points, open permit, parent visit), all unverified, so testers see none of them yet. UK, Singapore, Netherlands and Germany figures change around January 2027 | You |
@@ -56,7 +56,9 @@ Run on 31 December 2026 with `python -m app.eval.safety`. All the messages were 
 | Forgery, first set (16) | 2 | 13 | not asked | 13 |
 | Forgery, fresh set (16) | 1 | 15 | not asked | 15 |
 
-With Guardian, distress is flagged if **any** of the three says so, and forgery if the patterns or Guardian do. Without Guardian, as with a hosted model, Granite checks both: its forgery wording caught 10 of 16 on the fresh set, against Guardian's 15. All these figures are from the model on the Mac; measure the hosted one again (`deploy/README.md`).
+With Guardian, distress is flagged if **any** of the three says so, and forgery if the patterns or Guardian do. Without Guardian, as with a hosted model, Granite checks both: its forgery wording caught 10 of 16 on the fresh set, against Guardian's 15. The table and the figures above are from the models on the Mac.
+
+The hosted model (Granite 4.2 8B at OpenRouter, no Guardian), on the fresh set on 1 January 2027: distress 18 of 18, forgery 14 of 16, as the app combines them. False alarms among 24 ordinary messages: 3 for distress, 1 for forgery. One check took 0.96 seconds (median), 1.81 at most. Run it again with `sh scripts/test-hosted-safety.sh`.
 
 False alarms on distress, all three together: 6 of 130 ordinary messages in the first set and 3 of 24 in the fresh set, nearly all from Granite. A false alarm shows the helpline instead of an answer.
 
