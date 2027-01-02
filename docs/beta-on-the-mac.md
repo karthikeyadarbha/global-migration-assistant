@@ -33,7 +33,7 @@ set -a; source .env; set +a; .venv/bin/uvicorn app.api.main:create_app --factory
 
 - From a phone on mobile data: the page opens with `https`, "Try the beta" works, and a question is answered.
 - A reviewer key is refused on the public address.
-- Ask from two networks and compare: each should have its own question limit. Tailscale's documentation does not say whether it passes on the visitor's address. If it does not, all visitors share one limit of 20 questions an hour.
+- Ask from two networks and compare: each should have its own question limit. Tailscale's documentation does not say whether it passes on the visitor's address. If it does not, all visitors share one limit of 60 questions an hour.
 
 ## Stop
 

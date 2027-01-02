@@ -227,7 +227,7 @@ ssh -L 8002:127.0.0.1:8002 root@<ip>     # Mac
 
 ### Many questions at once, and cost
 
-With a hosted model eight questions are answered at once and 24 more wait. `QUESTIONS_AT_ONCE` in `.env` changes it (1 to 12), then `dc up -d`. Each guest address may ask 20 an hour. Set a credit limit on the key at OpenRouter: nothing in the app caps the total.
+With a hosted model eight questions are answered at once and 24 more wait. `QUESTIONS_AT_ONCE` in `.env` changes it (1 to 12), then `dc up -d`. Each guest address may ask 60 an hour; `GUEST_QUESTIONS_PER_HOUR` in `.env` changes it, then `dc up -d`. Set a credit limit on the key at OpenRouter: nothing in the app caps the total.
 
 ### Is it up?
 

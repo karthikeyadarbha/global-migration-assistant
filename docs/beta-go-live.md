@@ -42,7 +42,7 @@ Updated 2 January 2027. The public site is up at `migrationopedia.duckdns.org`, 
 - Norway and Finland answer "not covered": official pages could not be read, so there is no record. Barcelona has none either; it was not tested on the live site.
 - Denmark, Belgium and the UAE Green visa are held back (`visa-review.md`). Denmark and Belgium were not tested on the live site.
 - The parent and visitor routes for the United Kingdom, Canada and Australia are shown only when a question mentions parents or visiting, by design: "Can my parents visit me in Canada?" Checked on the Mac, not yet on the live site.
-- A guest may ask 20 questions an hour per internet address, so testers on one network share them.
+- A guest may ask 60 questions an hour per internet address, so testers on one network share them. `GUEST_QUESTIONS_PER_HOUR` changes it.
 - Salary and fee records under the 12 routes the operator approved are mostly still unapproved, so those lines are not shown.
 - The UK's usual wait for settlement changes on 27 January 2027: check the record then.
 - The app does not weigh one priority against another, such as permanent residence against savings, and holds little on free schooling.
