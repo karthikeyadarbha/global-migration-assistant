@@ -671,7 +671,23 @@ def _sentences(details) -> str:
     """"Name: value." for each, with one full stop whatever the value ends in."""
     return " ".join(
         f"{name}: {value}" + ("" if str(value).endswith((".", "!", "?")) else ".")
-        for name, value in details)
+        for name, value in (_in_words(*detail) for detail in details))
+
+
+_YEARS = {
+    "Years to pr": "Years to permanent residence",
+    "Years to citizenship": "Years to citizenship",
+}
+
+
+def _in_words(name: str, value) -> tuple[str, str]:
+    """A stored number of years as a person would say it."""
+    if name not in _YEARS:
+        return name, value
+    years = money.number(Decimal(value))
+    if name == "Years to pr" and years == "0":
+        return _YEARS[name], "none, this route grants it directly"
+    return _YEARS[name], f"{years} year" if years == "1" else f"{years} years"
 
 
 _EVERY = {"year": "a year", "month": "a month", "once": "once"}

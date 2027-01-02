@@ -958,3 +958,14 @@ def test_a_visa_answer_says_that_parent_routes_exist(session):
     assert "Super visa" in text(asked) and hint not in asked.caveat
     assert "Parent and visitor" not in ask(
         session, "Visa information of Germany", subject="visa").caveat
+
+
+@pytest.mark.parametrize("name, value, said", [
+    ("Years to pr", "0.0", "Years to permanent residence: none, this route grants it directly."),
+    ("Years to pr", "5.0", "Years to permanent residence: 5 years."),
+    ("Years to pr", "2.3", "Years to permanent residence: 2.3 years."),
+    ("Years to pr", "1.0", "Years to permanent residence: 1 year."),
+    ("Years to citizenship", "6", "Years to citizenship: 6 years."),
+])
+def test_years_in_a_visa_answer_read_as_words(name, value, said):
+    assert context._sentences(((name, value),)) == said
