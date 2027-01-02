@@ -674,6 +674,21 @@ def _sentences(details) -> str:
         for name, value in details)
 
 
+_EVERY = {"year": "a year", "month": "a month", "once": "once"}
+
+
+def _needed(requirement) -> str:
+    """Such as "EUR 59,373 a year", or "70" where no money is meant."""
+    value, currency = requirement.value, requirement.currency
+    if value is not None:
+        value = money.number(value)
+        # Money keeps both places: 48,108.60, not 48,108.6.
+        if currency and value[-2:-1] == ".":
+            value += "0"
+    period = _EVERY.get(requirement.period, requirement.period)
+    return " ".join(str(v) for v in (currency, value, period) if v is not None)
+
+
 def _route_items(about, routes) -> list[Item]:
     items = []
     for route in routes:
@@ -682,10 +697,9 @@ def _route_items(about, routes) -> list[Item]:
             about, "visa", f"Route {route.name} ({route.route_type}). {text}".strip(),
             route.evidence))
         for r in route.requirements:
-            amount = " ".join(str(v) for v in (r.value, r.currency, r.period)
-                              if v is not None)
             items.append(_item(
-                about, "visa", f"{route.name} requires {r.kind}: {amount}".strip(" :"),
+                about, "visa",
+                f"{route.name} requires {r.kind}: {_needed(r)}".strip(" :"),
                 r.evidence))
     return items
 

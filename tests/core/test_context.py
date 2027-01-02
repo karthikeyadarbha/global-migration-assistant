@@ -4,6 +4,10 @@ import json
 from datetime import date
 from pathlib import Path
 
+from decimal import Decimal
+
+from types import SimpleNamespace
+
 import pytest
 from sqlalchemy import select
 
@@ -920,3 +924,18 @@ def test_visa_details_read_as_sentences():
     said = context._sentences(
         (("Purpose", "Work."), ("Fees", "EUR 350"), ("Years", 5)))
     assert said == "Purpose: Work. Fees: EUR 350. Years: 5."
+
+
+@pytest.mark.parametrize("value, currency, period, said", [
+    ("59373.00", "EUR", "year", "EUR 59,373 a year"),
+    ("48108.60", "EUR", "year", "EUR 48,108.60 a year"),
+    ("5148", "EUR", "month", "EUR 5,148 a month"),
+    ("215", "USD", "once", "USD 215 once"),
+    ("70.0000", None, None, "70"),
+    (None, None, None, ""),
+])
+def test_a_visa_requirement_amount_is_readable(value, currency, period, said):
+    need = SimpleNamespace(
+        value=None if value is None else Decimal(value),
+        currency=currency, period=period)
+    assert context._needed(need) == said
