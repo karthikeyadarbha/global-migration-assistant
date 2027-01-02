@@ -29,6 +29,8 @@
 | Japan | Highly Skilled Professional (points) | the source is JETRO's summary, which does not state 70 points as the qualifying mark. Check the immigration agency's own page. |
 | Belgium | Single permit and EU Blue Card (Brussels) | the 2027 pay figures await government approval, the permit wording is from https://economy-employment.brussels/authorisation-work and only Brussels was read. |
 
+Japan's record was later rewritten from JETRO's English pages, with an engineer work route added, and approved by the operator in the server's portal.
+
 ## Not covered by this check
 
 Records a person had already approved, and their requirement records, were left as they were.

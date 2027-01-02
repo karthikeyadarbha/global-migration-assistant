@@ -13,7 +13,8 @@ Updated 2 January 2027. The public site is up at `migrationopedia.duckdns.org`, 
 - **This answer is wrong** under each answer, with room for the right one. Reviewers read reports at `/reports`.
 - Past exchange rates loaded, so a currency's change over one and five years is answered.
 - Other household sizes are recognised: gross pay is shown, and what depends on the family is declined.
-- Visa records for 19 of the 22 destinations. 25 are verified: 12 approved by the operator and 13 by an AI check (`visa-review.md`). These counts are from the Mac's database; confirm the server's in its review portal.
+- Visa questions answered on the live site for 17 of the 22 destinations, checked on 2 January: the United Kingdom, United States, Ireland, Germany, France, Netherlands, Switzerland, Luxembourg, Poland, Canada, Australia, New Zealand, Singapore, Dubai, Hong Kong, Taiwan and Japan. 13 records were approved by an AI check (`visa-review.md`), the others by the operator.
+- Japan's two routes come from JETRO, a government-affiliated trade agency, not the immigration authority, and say so in their text. The operator approved them.
 - A nightly backup, containers that restart after a reboot, no web access log, and capped container logs.
 
 ## Not working
@@ -30,7 +31,7 @@ Updated 2 January 2027. The public site is up at `migrationopedia.duckdns.org`, 
 | 2 | Set a credit limit on the OpenRouter key: nothing in the app caps total cost | You |
 | 3 | Run `sh deploy/test-restore.sh` on the server, and copy one backup off it | You |
 | 4 | Have the privacy notice checked: questions leave India. Read OpenRouter's and the provider's terms | You |
-| 5 | Spot-check the 13 AI-checked visa records against their official pages, starting with the destinations testers ask about | You |
+| 5 | Spot-check the 13 AI-checked visa records against their official pages, starting with the destinations testers ask about. Compare Japan's two with the immigration agency's pages | You |
 | 6 | Run `sh scripts/test-hosted-eval.sh`. The last run, on 1 January, gave 100 of 110, before several changes | You |
 | 7 | Read the model-written answers in that report; those from the 1 January run included unsupported claims | You |
 | 8 | Try it from a phone on mobile data | You |
@@ -38,8 +39,10 @@ Updated 2 January 2027. The public site is up at `migrationopedia.duckdns.org`, 
 ## Gaps to tell testers about
 
 - The money figures come from one source, are for one family type, and are nearly all unverified.
-- No visa record for Norway, Finland or Spain (Barcelona): official pages could not be read.
-- Four records are held back and hidden: the UAE Green visa, Denmark, Japan and Belgium (`visa-review.md`).
+- Norway and Finland answer "not covered": official pages could not be read, so there is no record. Barcelona has none either; it was not tested on the live site.
+- Denmark, Belgium and the UAE Green visa are held back (`visa-review.md`). Denmark and Belgium were not tested on the live site.
+- The parent and visitor routes for the United Kingdom, Canada and Australia did not appear in answers to "Visa information of ...". Not yet looked into.
+- A guest may ask 20 questions an hour per internet address, so testers on one network share them.
 - Salary and fee records under the 12 routes the operator approved are mostly still unapproved, so those lines are not shown.
 - The UK's usual wait for settlement changes on 27 January 2027: check the record then.
 - The app does not weigh one priority against another, such as permanent residence against savings, and holds little on free schooling.
