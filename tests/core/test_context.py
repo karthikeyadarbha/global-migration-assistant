@@ -914,3 +914,9 @@ def test_savings_for_another_household_are_still_declined(session):
     packet = ask(session, "How much would a family of five save in Germany?",
                  subject="savings")
     assert packet.status == "declined" and not packet.items
+
+
+def test_visa_details_read_as_sentences():
+    said = context._sentences(
+        (("Purpose", "Work."), ("Fees", "EUR 350"), ("Years", 5)))
+    assert said == "Purpose: Work. Fees: EUR 350. Years: 5."

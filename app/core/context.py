@@ -667,10 +667,17 @@ def _of_kind(routes, kind: str):
     return [r for r in routes if r.route_type == kind]
 
 
+def _sentences(details) -> str:
+    """"Name: value." for each, with one full stop whatever the value ends in."""
+    return " ".join(
+        f"{name}: {value}" + ("" if str(value).endswith((".", "!", "?")) else ".")
+        for name, value in details)
+
+
 def _route_items(about, routes) -> list[Item]:
     items = []
     for route in routes:
-        text = "; ".join(f"{k}: {v}" for k, v in route.details)
+        text = _sentences(route.details)
         items.append(_item(
             about, "visa", f"Route {route.name} ({route.route_type}). {text}".strip(),
             route.evidence))
@@ -689,7 +696,7 @@ def _visa_items(
     items = []
     if subject == "citizenship":
         for record in found.citizenship:
-            text = "; ".join(f"{k}: {v}" for k, v in record.details)
+            text = _sentences(record.details)
             items.append(_item(about, "visa", f"Citizenship. {text}", record.evidence))
         return items
     routes = found.routes if years is None else _within(found.routes, years)
