@@ -701,6 +701,239 @@ ROUTES += (
 )
 
 
+# Read on 2 January 2027. Norway, Finland and Spain have no record: no official
+# page with their rules could be read.
+_READ2 = date(2027, 1, 2)
+
+
+def _page(link: str, owner: str, name: str, dated: date | None = None):
+    locator = f"{name} (no date on the page; read 2 January 2027)"
+    if dated:
+        locator = f"{name} (dated {dated.day} {dated:%B %Y})"
+    return _source(link, owner, locator, dated or _READ2)
+
+
+_FR = _page(
+    "https://www.service-public.gouv.fr/particuliers/vosdroits/F16922",
+    "Service Public, Government of France", "Talent residence card, French page",
+    date(2026, 12, 21))
+_CH = _page(
+    "https://www.sem.admin.ch/de/nicht-eu-efta-angehoerige",
+    "State Secretariat for Migration, Switzerland",
+    "Non-EU/EFTA nationals, German page", date(2026, 7, 5))
+_BE = _page(
+    "https://economy-employment.brussels/node/387218",
+    "Brussels Economy and Employment", "Minimum remuneration, Brussels")
+_BE_PERMIT = _page(
+    "https://economy-employment.brussels/non-eu-nationals",
+    "Brussels Economy and Employment", "Non-EU nationals, Brussels")
+_LU = (
+    "https://guichet.public.lu/fr/citoyens/immigration/vivre/non-luxembourg/"
+    "immigration/pays-tiers"
+)
+_LU_BLUE = _page(
+    f"{_LU}/hautement-qualifie/salarie-hautement-qualifie.html",
+    "Guichet.lu, Government of Luxembourg", "Highly qualified worker, French page",
+    date(2026, 10, 1))
+_LU_WORK = _page(
+    f"{_LU}/salarie/salarie-pays-tiers.html",
+    "Guichet.lu, Government of Luxembourg", "Salaried worker, French page",
+    date(2026, 12, 7))
+_DK = _page(
+    "https://www.nyidanmark.dk/en-GB/You-want-to-apply/Work/"
+    "Positive-List-Higher-Education/",
+    "Danish Agency for International Recruitment and Integration",
+    "Positive List for people with a higher education", date(2027, 1, 1))
+_PL = (
+    "https://mos.cudzoziemcy.gov.pl/kategorie-informacji/mozliwosci-legalizacji/"
+    "spoza-ue-kontynuacja-pobytu"
+)
+_PL_OWNER = "Office for Foreigners, Poland"
+_PL_BLUE = _page(
+    f"{_PL}/zezwolenie-czasowy/praca/niebieska-karta/", _PL_OWNER,
+    "Blue Card, Polish page")
+_PL_WORK = _page(
+    f"{_PL}/zezwolenie-czasowy/praca/zezwolenie-jednolite/", _PL_OWNER,
+    "Temporary residence and work, Polish page")
+_PL_LONG = f"{_PL}/zezwolenie-na-pobyt-rezydenta-dlugoterminowego-ue/"
+_PL_STAY = (
+    " The EU long-term resident permit needs 5 years of legal, continuous stay "
+    "(time in other EU states can count for Blue Card holders) and Polish at "
+    f"level B1. Source: {_PL_LONG}"
+)
+
+ROUTES += (
+    (
+        "France",
+        dict(
+            route_type="work",
+            name="Talent card: EU Blue Card",
+            purpose="Highly qualified work, with no separate work authorisation.",
+            criteria=(
+                "At least 3 years of higher education, or 5 years of relevant "
+                "experience (3 in the last 7 for some IT occupations), a contract "
+                "of at least 6 months, and a gross salary of at least EUR 59,373 "
+                "a year. A first multi-year card needs a civic exam. Up to 4 years."
+            ),
+            dependant_rules=(
+                "A spouse and minor children get a family card by a simpler "
+                "procedure."
+            ),
+            fees="EUR 350 for the first card.",
+            processing_time="Within 90 days of a complete file; 120 if extended.",
+        ),
+        _FR,
+        (_need("Minimum gross salary", _FR, "59373", "EUR", "year"),),
+    ),
+    (
+        "France",
+        dict(
+            route_type="work",
+            name="Talent card: qualified employee",
+            purpose="Salaried work for the employer named on the card.",
+            criteria=(
+                "A degree obtained in France at master's level or higher, a "
+                "contract of more than 3 months and at least EUR 39,582 a year. "
+                "Up to 4 years."
+            ),
+            dependant_rules=(
+                "A spouse and minor children get a family card by a simpler "
+                "procedure."
+            ),
+            fees="EUR 350 for the first card.",
+        ),
+        _FR,
+        (_need("Minimum gross salary", _FR, "39582", "EUR", "year"),),
+    ),
+    (
+        "Switzerland",
+        dict(
+            route_type="work",
+            name="Work permit L or B (non-EU nationals)",
+            purpose="Work for a Swiss employer; L is short term, B longer.",
+            criteria=(
+                "Only managers, specialists and other qualified workers, usually "
+                "with a degree and several years of experience. Numbers are "
+                "capped, the employer must show that nobody suitable is available "
+                "in Switzerland or the EU/EFTA, and pay must match local norms. "
+                "L is usually for up to 1 year; B is usually issued for 1 year "
+                "and can be extended."
+            ),
+            dependant_rules=(
+                "Family of a B permit holder may work. Family of an L holder needs "
+                "a permit requested by an employer."
+            ),
+        ),
+        _CH,
+        (),
+    ),
+    (
+        "Belgium",
+        dict(
+            route_type="work",
+            name="Single permit and EU Blue Card (Brussels)",
+            purpose="Residence and work for more than 90 days.",
+            criteria=(
+                "Rules read for the Brussels region only. The employer applies "
+                "through the federal portal. Minimum gross pay from 2027, subject "
+                "to government approval: EUR 5,148 a month for an EU Blue Card and "
+                "EUR 4,890.60 for an ICT expert."
+            ),
+        ),
+        _BE_PERMIT,
+        (
+            _need("Minimum gross pay, EU Blue Card, 2027 (awaiting approval)",
+                  _BE, "5148", "EUR", "month"),
+        ),
+    ),
+    (
+        "Luxembourg",
+        dict(
+            route_type="work",
+            name="EU Blue Card (highly qualified worker)",
+            purpose="Highly qualified work for more than 90 days.",
+            criteria=(
+                "A contract of at least 6 months, proof of the qualifications, and "
+                "gross pay of at least EUR 65,652 a year (the page does not name "
+                "the year). A visa D comes first, then the residence permit."
+            ),
+        ),
+        _LU_BLUE,
+        (_need("Minimum gross salary", _LU_BLUE, "65652", "EUR", "year"),),
+    ),
+    (
+        "Luxembourg",
+        dict(
+            route_type="work",
+            name="Salaried worker",
+            purpose="Employed work for more than 90 days.",
+            criteria=(
+                "A contract paying at least the social minimum wage, and an "
+                "employment agency certificate showing no suitable local candidate. "
+                "The first permit lasts up to 2 years."
+            ),
+        ),
+        _LU_WORK,
+        (),
+    ),
+    (
+        "Denmark",
+        dict(
+            route_type="work",
+            name="Positive List (higher education)",
+            purpose="Work in a listed shortage profession.",
+            criteria=(
+                "The job title must be on the list, which includes several IT "
+                "titles and changes on 1 January and 1 July. A relevant higher "
+                "education and pay normal for the field. Valid for the job, up to "
+                "4 years at a time."
+            ),
+            dependant_rules="A spouse or partner and children under 18 can be included.",
+            fees="DKK 6,395.",
+            processing_time="Usually 1 month, up to 3.",
+        ),
+        _DK,
+        (_need("Application fee", _DK, "6395", "DKK", "once"),),
+    ),
+    (
+        "Poland",
+        dict(
+            route_type="work",
+            name="EU Blue Card",
+            purpose="Highly qualified work, on one residence and work permit.",
+            criteria=(
+                "A degree of at least 3 years, or 5 years of experience (3 in the "
+                "last 7 for some occupations), a contract of at least 6 months, "
+                "and at least PLN 160,264.08 a year for applications in 2026; the "
+                "2027 amount was not confirmed. Up to 3 years." + _PL_STAY
+            ),
+            fees="PLN 440 and PLN 100 for the card.",
+            years_to_pr=Decimal("5"),
+        ),
+        _PL_BLUE,
+        (_need("Minimum gross salary (2026)", _PL_BLUE,
+               "160264.08", "PLN", "year"),),
+    ),
+    (
+        "Poland",
+        dict(
+            route_type="work",
+            name="Temporary residence and work permit",
+            purpose="Work for an employer for more than 3 months.",
+            criteria=(
+                "At least PLN 4,950 gross a month from 1 January 2027. No degree "
+                "is required. The job must not be on a local list of oversupplied "
+                "occupations. Up to 3 years." + _PL_STAY
+            ),
+            fees="PLN 440 and PLN 100 for the card.",
+            years_to_pr=Decimal("5"),
+        ),
+        _PL_WORK,
+        (_need("Minimum gross pay from 2027", _PL_WORK, "4950", "PLN", "month"),),
+    ),
+)
+
+
 def _with_source(session: Session, values: dict, source: dict) -> dict:
     return values | dict(
         source_id=rules.find_or_add_source(
