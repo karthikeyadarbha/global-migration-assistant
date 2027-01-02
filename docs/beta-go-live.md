@@ -1,37 +1,55 @@
 # Beta go-live: what is left
 
-Updated 1 January 2027. The public site is up at `migrationopedia.duckdns.org`, on a small server with the model at OpenRouter. `deploy/README.md` has the steps.
+Updated 2 January 2027. The public site is up at `migrationopedia.duckdns.org`, on a small server with the model at OpenRouter. `deploy/README.md` has the steps.
+
+**Where it stands:** ready for a small group of invited people. Not yet for a public announcement.
 
 ## Done
 
 - HTTPS, new secrets and keys on the server, and reviewer sign-in refused on the public site.
 - Privacy notice naming the operator, a contact and OpenRouter, with a credits page.
 - Safety checks measured against the hosted model (below).
-- Up to eight questions answered at once. In a test on the Mac with a stand-in model taking 1 second a call, 30 people asking at the same moment were all answered, the slowest in 6.4 seconds. One at a time, 25 of the 30 were turned away. The server itself has not been load tested.
-- A nightly backup, and containers that restart after a reboot.
-- No web access log, and container logs capped in size.
-- Tests run on every push, and a site check about every 15 minutes (`.github/workflows`).
+- Up to eight questions answered at once. In a test on the Mac with a stand-in model, 30 people asking at the same moment were all answered. The server itself has not been load tested.
+- **This answer is wrong** under each answer, with room for the right one. Reviewers read reports at `/reports`.
+- Past exchange rates loaded, so a currency's change over one and five years is answered.
+- Other household sizes are recognised: gross pay is shown, and what depends on the family is declined.
+- Visa records for 19 of the 22 destinations. 25 are verified: 12 approved by the operator and 13 by an AI check (`visa-review.md`). These counts are from the Mac's database; confirm the server's in its review portal.
+- A nightly backup, containers that restart after a reboot, no web access log, and capped container logs.
+
+## Not working
+
+| What | Why | What to do |
+|---|---|---|
+| Tests on every push, and the site-down check | GitHub does not start them: the account is locked over a billing issue. **There is no alert if the site goes down** | Resolve it at https://github.com/settings/billing, then run **site check** from the Actions tab. Or use an outside uptime monitor |
 
 ## Before sharing widely
 
 | # | Item | Who |
 |---|---|---|
-| 1 | Update the server, and load past exchange rates | You |
-| 2 | Set a credit limit on the OpenRouter key, so that heavy use or abuse cannot run up a bill | You |
+| 1 | Fix the GitHub billing lock, or set up another site monitor | You |
+| 2 | Set a credit limit on the OpenRouter key: nothing in the app caps total cost | You |
 | 3 | Run `sh deploy/test-restore.sh` on the server, and copy one backup off it | You |
 | 4 | Have the privacy notice checked: questions leave India. Read OpenRouter's and the provider's terms | You |
-| 5 | Approve visa routes in the portal after matching each against its official page; until then visa questions are mostly not covered | You |
-| 6 | Check the money figures; all are unverified and labelled so | You |
-| 7 | Run `sh scripts/test-hosted-eval.sh` after the latest changes, and read what is not as expected | You |
+| 5 | Spot-check the 13 AI-checked visa records against their official pages, starting with the destinations testers ask about | You |
+| 6 | Run `sh scripts/test-hosted-eval.sh`. The last run, on 1 January, gave 100 of 110, before several changes | You |
+| 7 | Read the model-written answers in that report; those from the 1 January run included unsupported claims | You |
 | 8 | Try it from a phone on mobile data | You |
-| 9 | Check that GitHub emails you when a workflow fails (GitHub, Settings, Notifications, Actions) | You |
+
+## Gaps to tell testers about
+
+- The money figures come from one source, are for one family type, and are nearly all unverified.
+- No visa record for Norway, Finland or Spain (Barcelona): official pages could not be read.
+- Four records are held back and hidden: the UAE Green visa, Denmark, Japan and Belgium (`visa-review.md`).
+- Salary and fee records under the 12 routes the operator approved are mostly still unapproved, so those lines are not shown.
+- The UK's usual wait for settlement changes on 27 January 2027: check the record then.
+- The app does not weigh one priority against another, such as permanent residence against savings, and holds little on free schooling.
 
 ## In the first weeks
 
-- Read the question log, and fix the questions answered badly.
+- Read the question log and the reported answers, and fix what was answered badly.
 - Watch memory on the server (`free -m`, `dc logs app`): it has 1 GB.
 - A domain name of your own.
-- A regular review of stored facts, with dates shown to users.
+- A regular review of stored facts. Visa records fall due for review monthly.
 
 ## Safety check results
 
