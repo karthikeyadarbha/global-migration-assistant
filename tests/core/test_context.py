@@ -22,6 +22,9 @@ from app.gateway.standin import StandInModel
 BASELINE = Path(__file__).parents[2] / "data" / "baseline"
 TODAY = date(2027, 1, 15)
 
+from app.data.models_facts import VisaRoute
+from app.data.visa_routes import add_routes
+from app.review import rules
 
 @pytest.fixture
 def session(session_factory):
@@ -939,3 +942,19 @@ def test_a_visa_requirement_amount_is_readable(value, currency, period, said):
         value=None if value is None else Decimal(value),
         currency=currency, period=period)
     assert context._needed(need) == said
+
+
+def test_a_visa_answer_says_that_parent_routes_exist(session):
+    add_routes(session, "test")
+    with acting_as("test"):
+        for row in session.scalars(select(VisaRoute)):
+            rules.approve(session, row, reviewer="test", seen=row.updated_at)
+        session.commit()
+    hint = context.PARENTS_TOO.format(places="Canada", first="Canada")
+    packet = ask(session, "Visa information of Canada", subject="visa")
+    assert hint in packet.caveat
+    assert "Super visa" not in text(packet)
+    asked = ask(session, "Can my parents visit me in Canada?")
+    assert "Super visa" in text(asked) and hint not in asked.caveat
+    assert "Parent and visitor" not in ask(
+        session, "Visa information of Germany", subject="visa").caveat

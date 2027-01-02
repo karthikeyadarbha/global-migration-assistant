@@ -955,6 +955,21 @@ TOPIC_ROUTES = (
 # Which visa questions are about relatives visiting.
 _VISITING = re.compile(r"(?i)\b(parents?|grandparents?|visit\w*|super visa)\b")
 ONLY_STORED = "Only the visa routes listed here are stored. Countries have others."
+PARENTS_TOO = (
+    "Parent and visitor routes are also stored for {places}. To see them, ask: "
+    "can my parents visit me in {first}?")
+
+
+def _parents_hint(session, names, understood, question, today) -> str:
+    """A visa answer leaves family routes out, so say that they are there."""
+    if understood.subject != "visa" or _VISITING.search(question):
+        return ""
+    held = [
+        names[number] for number in understood.destinations
+        if _of_kind(facts.destination_facts(session, number, today).routes, "family")]
+    if not held:
+        return ""
+    return PARENTS_TOO.format(places=" and ".join(held), first=held[0])
 
 
 def _on_topic(session, topic, question, today) -> Packet:
@@ -1191,5 +1206,6 @@ def _build(
         rate_line=rate_line if any(i.category == "money" for i in items) else "",
         cities=_cities_behind(question, history, names, understood),
         caveat=" ".join(filter(None, (
-            among, _caveat(question, history, items)))),
+            among, _caveat(question, history, items),
+            _parents_hint(session, names, understood, question, today)))),
     )
